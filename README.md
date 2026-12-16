@@ -8,15 +8,19 @@ Beenden über das Symbol neben der Windows-Uhr.
     npm install
     npm start
 
+## Installieren
+
+`Dynamic-Island-Setup-<Version>.exe` unter Releases herunterladen.
+
 ## Update veröffentlichen
 
-Einmalig: GitHub-Token (fine-grained, nur `Dynamic-Island-autoupdate`, Contents: Read and write)
-hier unter Settings → Secrets and variables → Actions als `RELEASE_TOKEN` speichern.
+Für das Auto-Update einmalig: GitHub-Token (fine-grained, nur `Dynamic-Island-autoupdate`, Contents: Read and write)
+unter Settings → Secrets and variables → Actions als `RELEASE_TOKEN` speichern.
 
 Danach pro Update:
 
-    npm version patch
-    git push --follow-tags
+    npm version patch --no-git-tag-version
+    git commit -am "Neue Version"
+    git push
 
-Installierte Apps laden die neue Version selbst und installieren sie beim Beenden.
-Das erste Mal den Installer aus den Releases von `Dynamic-Island-autoupdate` herunterladen.
+GitHub baut die Setup.exe. Installierte Apps laden die neue Version selbst und installieren sie beim Beenden.
