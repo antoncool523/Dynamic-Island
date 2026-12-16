@@ -1,0 +1,85 @@
+﻿# Dauerprozess: liest Befehle von stdin, meldet Medien und Lautstärke als JSON-Zeilen
+$ErrorActionPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+[Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioEndpointVolume {
+  int f(); int g(); int h(); int i();
+  int SetMasterVolumeLevelScalar(float level, Guid ctx);
+  int j();
+  int GetMasterVolumeLevelScalar(out float level);
+}
+[Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+[Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
+public static class Win {
+  [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  static IAudioEndpointVolume Vol() {
+    IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
+    var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+    return (IAudioEndpointVolume)o;
+  }
+  public static float Get() { float v; Vol().GetMasterVolumeLevelScalar(out v); return v; }
+  public static void Set(float v) { Vol().SetMasterVolumeLevelScalar(v, Guid.Empty); }
+}
+'@
+
+$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); if ($t.Wait(2000)) { $t.Result } }
+$Manager = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime]
+$Props = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime]
+$Stream = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime]
+$mgr = Await ($Manager::RequestAsync()) $Manager
+$lastKey = ''; $art = ''
+
+function Cover($thumb) {
+  if (-not $thumb) { return '' }
+  $s = Await ($thumb.OpenReadAsync()) $Stream
+  if (-not $s) { return '' }
+  $ms = New-Object IO.MemoryStream
+  [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($s).CopyTo($ms)
+  'data:image/png;base64,' + [Convert]::ToBase64String($ms.ToArray())
+}
+
+$reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
+$line = $reader.ReadLineAsync()
+$next = [DateTime]::MinValue
+while ($true) {
+  if ($line.Wait(100)) {
+    if ($null -eq $line.Result) { break }   # App beendet
+    $cmd, $arg = $line.Result -split ' '
+    $s = if ($mgr) { $mgr.GetCurrentSession() }
+    switch ($cmd) {
+      'vol'  { [Win]::Set([float]$arg / 100) }
+      'key'  { [Win]::keybd_event([byte]$arg, 0, 0, [UIntPtr]::Zero); [Win]::keybd_event([byte]$arg, 0, 2, [UIntPtr]::Zero) }
+      'seek' { if ($s) { $null = $s.TryChangePlaybackPositionAsync([long]([double]$arg * 10000000)) } }
+    }
+    $line = $reader.ReadLineAsync()
+    $next = [DateTime]::Now.AddMilliseconds(300)
+  }
+  if ([DateTime]::Now -lt $next) { continue }
+  $next = [DateTime]::Now.AddSeconds(1)
+
+  $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null }
+  $s = if ($mgr) { $mgr.GetCurrentSession() }
+  if ($s) {
+    $p = Await ($s.TryGetMediaPropertiesAsync()) $Props
+    if ($p -and $p.Title) {
+      $key = "$($p.Title)|$($p.Artist)"
+      if ($key -ne $lastKey -or -not $art) { $art = Cover $p.Thumbnail; $lastKey = $key }
+      $t = $s.GetTimelineProperties()
+      $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
+      $pos = $t.Position.TotalSeconds
+      if ($playing) { $pos += ([DateTimeOffset]::Now - $t.LastUpdatedTime).TotalSeconds }
+      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $art; playing = $playing
+        pos = [math]::Min($pos, $t.EndTime.TotalSeconds); dur = $t.EndTime.TotalSeconds }
+    }
+  }
+  [Console]::WriteLine(($out | ConvertTo-Json -Compress -Depth 3))
+}

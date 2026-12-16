@@ -1,61 +1,260 @@
 <!DOCTYPE html>
+<html lang="de">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <style>
-  body { margin: 0; overflow: hidden; font: 14px "Segoe UI", sans-serif; color: #fff; user-select: none; display: flex; justify-content: center; }
-  #island { margin-top: 6px; width: 180px; height: 34px; background: #000; border-radius: 17px; overflow: hidden;
-    transition: all .35s cubic-bezier(.3,1.4,.5,1); }
-  #island.open { width: 380px; height: 150px; border-radius: 36px; }
-  #small { display: flex; justify-content: space-between; padding: 0 18px; line-height: 34px; }
-  #big { opacity: 0; transition: opacity .2s; padding: 4px 24px; text-align: center; }
-  .open #big { opacity: 1; }
-  .row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
-  button { background: #222; color: #fff; border: 0; border-radius: 14px; padding: 6px 14px; cursor: pointer; }
-  button:hover { background: #444; }
+  :root { --accent: #7c8cff; --card: #ffffff0d; --line: #ffffff14; --dim: #ffffff80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; overflow: hidden; font: 13px "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; display: flex; justify-content: center; align-items: flex-start; }
+  #island { position: relative; margin-top: 8px; width: 230px; height: 36px; background: #0a0a0cf7; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px #0007;
+    transition: width .45s cubic-bezier(.25,1.25,.4,1), height .45s cubic-bezier(.25,1.25,.4,1), border-radius .3s; }
+  #island.music { width: 320px; }
+  #island.open { width: 630px; height: 350px; border-radius: 30px; }
+  button { font: inherit; color: inherit; background: var(--card); border: 0; border-radius: 12px; padding: 8px 12px; cursor: pointer; transition: background .15s, transform .1s; }
+  button:hover { background: #ffffff22; } button:active { transform: scale(.95); }
+  button.on { background: var(--accent); }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+
+  #small { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; white-space: nowrap; cursor: pointer; }
+  .open #small { display: none; }
+  #small img { width: 22px; height: 22px; border-radius: 6px; }
+  #stitle { flex: 1; overflow: hidden; text-overflow: ellipsis; text-align: center; color: var(--dim); }
+  #time { font-weight: 600; }
+  .eq { display: flex; gap: 2px; align-items: center; height: 14px; }
+  .eq i { width: 3px; height: 4px; background: var(--accent); border-radius: 2px; }
+  .playing .eq i { animation: eq .9s ease-in-out infinite alternate; } .eq i:nth-child(2) { animation-delay: .3s !important; } .eq i:nth-child(3) { animation-delay: .6s !important; }
+  @keyframes eq { to { height: 14px; } }
+
+  #big { display: none; width: 628px; height: 348px; padding: 12px 14px; flex-direction: column; gap: 12px; }
+  .open #big { display: flex; animation: in .3s .1s both; }
+  @keyframes in { from { opacity: 0; transform: translateY(-6px); } }
+  nav { display: flex; gap: 4px; align-items: center; }
+  nav button { background: none; padding: 7px 11px; color: var(--dim); }
+  nav button.on { background: var(--card); color: #fff; }
+  #clock { margin-left: auto; font-weight: 600; font-size: 15px; padding-right: 6px; }
+  section { display: none; flex: 1; min-height: 0; } section.on { display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+  .dim { color: var(--dim); }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; font-size: 11px; border-radius: 16px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=range] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  input[type=text] { flex: 1; font: inherit; color: #fff; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none; }
+
+  img:not([src]) { visibility: hidden; }
+  #scover[hidden] { display: none; }
+  #cover:not([src]) { visibility: visible; content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M57 84V48l28-6v36'/%3E%3Ccircle cx='50' cy='84' r='7'/%3E%3Ccircle cx='78' cy='78' r='7'/%3E%3C/svg%3E"); }
+  #cover { width: 130px; height: 130px; border-radius: 18px; background: var(--card); object-fit: cover; }
+  #title { font-size: 19px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ctrl { justify-content: center; gap: 16px; } .ctrl button { border-radius: 50%; width: 50px; height: 50px; }
+  .ctrl svg { fill: currentColor; stroke-width: 1; }
+  #temp { font-size: 46px; font-weight: 300; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+  .days .card { padding: 8px 2px; }
+  #clips { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  #clips button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; padding: 0; } .dot.on { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* Feinschliff */
+  #island { background: linear-gradient(180deg,#15151bfa,#08080afa); box-shadow: 0 8px 22px #0008, inset 0 1px 0 #ffffff1a; }
+  #island::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(420px 220px at 12% 0, var(--accent), transparent 70%); }
+  #island.open::before { opacity: .16; }
+  #small, #big { position: relative; }
+  nav { position: relative; }
+  #pill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 12px; background: #ffffff17; transition: transform .35s cubic-bezier(.25,1.3,.4,1), width .35s; }
+  nav button { position: relative; } nav button.on { background: none; color: var(--accent); }
+  .grid button:hover { transform: translateY(-2px); }
+  .grid svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #ffffff12; transition: background .2s; }
+  .grid button:hover svg { background: var(--accent); }
+  .grid button { padding: 8px 4px; }
+  input[type=range] { appearance: none; height: 8px; border-radius: 4px; background: linear-gradient(90deg,var(--accent) var(--fill,0%),#ffffff1c var(--fill,0%)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #0009; }
+  .ctrl button[data-media=play] { background: #fff; color: #000; width: 58px; height: 58px; }
+  #cover:not([src]) { visibility: visible; content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M57 84V48l28-6v36'/%3E%3Ccircle cx='50' cy='84' r='7'/%3E%3Ccircle cx='78' cy='78' r='7'/%3E%3C/svg%3E"); }
+  #cover { box-shadow: 0 10px 30px #0009; }
+  #progress { position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; }
+  #progress i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width 1s linear; }
 </style>
 <div id="island">
-  <div id="small"><span id="time"></span><span id="right"></span></div>
+  <div id="small">
+    <img id="scover" hidden alt=""><span id="time"></span><span id="stitle"></span>
+    <span id="right" class="dim"></span><span class="eq" id="eq" hidden><i></i><i></i><i></i></span>
+    <span id="progress"><i></i></span>
+  </div>
   <div id="big">
-    <div id="date"></div>
-    <div class="row">
-      <button data-media="prev">⏮</button><button data-media="play">⏯</button><button data-media="next">⏭</button>
-    </div>
-    <div class="row">
-      <button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="0">Stopp</button>
-    </div>
+    <nav id="nav"></nav>
+    <section id="home">
+      <div class="row"><span id="date" class="dim"></span></div>
+      <div class="grid" id="tiles"></div>
+      <div class="card row"><span>Lautstärke</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:38px">–</span></div>
+      <div class="row"><span class="dim">Timer</span><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="25">25 min</button><button data-min="0">Stopp</button><span id="timer"></span></div>
+    </section>
+    <section id="music">
+      <div class="row" style="gap:18px"><img id="cover" alt="">
+        <div style="flex:1;min-width:0"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div>
+      </div>
+      <div class="row"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
+      <div class="row ctrl" id="ctrl"></div>
+    </section>
+    <section id="weather">
+      <div class="card row" style="gap:20px"><span id="temp">–°</span><span id="now" hidden></span><div><div id="city"></div><div id="cond" class="dim">Lädt …</div><div id="more" class="dim"></div></div></div>
+      <div class="days" id="days"></div>
+    </section>
+    <section id="clip">
+      <div class="row"><span class="dim" style="flex:1">Klicken zum Kopieren</span><button id="clear">Leeren</button></div>
+      <div id="clips"><span class="dim">Noch nichts kopiert</span></div>
+    </section>
+    <section id="settings">
+      <div class="card row"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
+      <div class="card row"><span style="flex:1">Farbe</span><span id="colors" class="row"></span></div>
+      <div class="card row"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
+      <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
+      <div class="dim">Version <span id="version">–</span></div>
+    </section>
   </div>
 </div>
 <script>
   const $ = id => document.getElementById(id);
+  const api = window.api;
   const box = $('island');
-  let end = 0, battery = '';
+  const store = {
+    get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+  };
+  const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
-  box.onmouseenter = () => { box.classList.add('open'); window.api?.hover(true); };
-  box.onmouseleave = () => { box.classList.remove('open'); window.api?.hover(false); };
+  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z' };
+  const TILES = [
+    ['wifi', 'WLAN', 'M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01'],
+    ['bluetooth', 'Bluetooth', 'M7 7l10 10-5 4V3l5 4L7 17'],
+    ['focus', 'Nicht stören', 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z'],
+    ['dark', 'Design', 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18'],
+    ['display', 'Anzeige', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+    ['sound', 'Ton', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'],
+    ['snip', 'Screenshot', 'M6 2v16h16M2 6h16v16'],
+    ['record', 'Aufnahme', 'M3 7h12v10H3zM15 11l6-4v10l-6-4'],
+    ['calc', 'Rechner', 'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01'],
+    ['files', 'Dateien', 'M3 6h6l2 2h10v11H3z'],
+    ['tasks', 'Task-Manager', 'M3 12h4l3-7 4 14 3-7h4'],
+    ['lock', 'Sperren', 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3']
+  ];
 
-  document.onclick = e => {
-    const { media, min } = e.target.dataset;
-    if (media) window.api?.media(media);
-    if (min) { end = min > 0 ? Date.now() + min * 60000 : 0; tick(); }
+  $('nav').innerHTML = Object.entries(TABS).map(([k, d]) => `<button data-tab="${k}">${icon(d)}</button>`).join('') + '<span id="clock"></span><span id="pill"></span>';
+  $('tiles').innerHTML = TILES.map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
+  $('ctrl').innerHTML = [['prev', 'M7 6v12M19 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M17 6v12M5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
+  $('colors').innerHTML = ['#7c8cff', '#ff6b8a', '#2fc58a', '#ff9f43', '#b47cff'].map(c => `<button class="dot" data-color="${c}" style="background:${c}"></button>`).join('');
+
+  const mark = (sel, fn) => document.querySelectorAll(sel).forEach(e => e.classList.toggle('on', fn(e)));
+  function show(tab) {
+    mark('[data-tab]', e => e.dataset.tab === tab);
+    mark('section', e => e.id === tab);
+    api?.typing(tab === 'settings');
+    movePill();
+  }
+  function movePill() {
+    const b = document.querySelector('nav button.on');
+    if (b?.offsetWidth) { $('pill').style.width = b.offsetWidth + 'px'; $('pill').style.transform = `translateX(${b.offsetLeft}px)`; }
+  }
+  const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
+  let mode = store.get('mode', 'hover');
+  function setMode(m) { mode = m; store.set('mode', m); mark('[data-mode]', e => e.dataset.mode === m); }
+  function setColor(c) { document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
+
+  const open = () => { box.classList.add('open'); movePill(); api?.typing($('settings').classList.contains('on')); };
+  const close = () => { box.classList.remove('open'); api?.typing(false); };
+  box.onmouseenter = () => { api?.hover(true); if (mode === 'hover') open(); };
+  box.onmouseleave = () => { api?.hover(false); if (document.activeElement !== $('place')) close(); };
+  $('small').onclick = open;
+
+  let end = 0, battery = '', media = null, dragging = null;
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.tab) show(d.tab);
+    if (d.action) { api?.action(d.action); close(); }
+    if (d.media) api?.media(d.media);
+    if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; tick(); }
+    if (d.mode) setMode(d.mode);
+    if (d.color) setColor(d.color);
   };
 
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function tick() {
     const now = new Date();
-    $('time').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    $('time').textContent = $('clock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     $('date').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-    let text = battery;
-    if (end) {
-      const s = Math.max(0, Math.ceil((end - now) / 1000));
-      text = s ? `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '⏰ Fertig!';
-    }
-    $('right').textContent = text;
+    const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
+    const timer = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
+    $('timer').textContent = timer;
+    $('right').textContent = timer || [$('now').dataset.short, battery].filter(Boolean).join(' · ');
   }
 
+  for (const id of ['volume', 'seek']) {
+    $(id).onpointerdown = () => dragging = id;
+    $(id).onchange = e => { id === 'volume' ? api?.volume(e.target.value) : api?.seek(e.target.value); dragging = null; };
+  }
+  $('volume').oninput = e => { $('vtext').textContent = e.target.value + '%'; paint(e.target); };
+  $('seek').oninput = e => paint(e.target);
+
+  api?.on('state', s => {
+    if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; }
+    media = s.media;
+    box.classList.toggle('music', !!media);
+    box.classList.toggle('playing', !!media?.playing);
+    $('eq').hidden = !media;
+    $('title').textContent = media?.title || 'Keine Wiedergabe';
+    $('stitle').textContent = media?.title || '';
+    $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
+    for (const img of [$('cover'), $('scover')]) media?.art ? img.src = media.art : img.removeAttribute('src');
+    $('scover').hidden = !media?.art;
+    if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
+    paint($('volume')); paint($('seek'));
+    $('progress').firstChild.style.width = media?.dur ? media.pos / media.dur * 100 + '%' : '0';
+    $('pos').textContent = mmss(media?.pos || 0);
+    $('dur').textContent = mmss(media?.dur || 0);
+  });
+
+  api?.on('clips', list => {
+    $('clips').replaceChildren(...list.map(t => {
+      const b = document.createElement('button');
+      b.textContent = t; b.onclick = () => api.copy(t);
+      return b;
+    }));
+  });
+  $('clear').onclick = () => api?.clearClips();
+
+  // Wettercodes: https://open-meteo.com/en/docs
+  const sky = c => c === 0 ? ['☀️', 'Klar'] : c <= 2 ? ['🌤️', 'Leicht bewölkt'] : c === 3 ? ['☁️', 'Bewölkt'] : c <= 48 ? ['🌫️', 'Nebel'] : c <= 67 ? ['🌧️', 'Regen'] : c <= 77 ? ['❄️', 'Schnee'] : c <= 82 ? ['🌧️', 'Schauer'] : c <= 86 ? ['❄️', 'Schneeschauer'] : ['⛈️', 'Gewitter'];
+
+  async function weather() {
+    try {
+      const name = store.get('place', 'Berlin');
+      const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(name))).json();
+      const p = g.results?.[0];
+      if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min`)).json();
+      const c = w.current, [emoji, text] = sky(c.weather_code), t = Math.round(c.temperature_2m) + '°';
+      $('temp').textContent = t; $('city').textContent = p.name; $('cond').textContent = `${emoji} ${text}`;
+      $('more').textContent = `Gefühlt ${Math.round(c.apparent_temperature)}° · Feuchte ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
+      $('now').dataset.short = `${emoji} ${t}`;
+      $('days').innerHTML = w.daily.time.map((d, i) => `<div class="card"><div class="dim">${new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div><div style="font-size:22px">${sky(w.daily.weather_code[i])[0]}</div>${Math.round(w.daily.temperature_2m_max[i])}° <span class="dim">${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
+      tick();
+    } catch { $('cond').textContent = 'Kein Internet'; }
+  }
+  $('place').value = store.get('place', 'Berlin');
+  $('save').onclick = () => { store.set('place', $('place').value.trim() || 'Berlin'); weather(); };
+
+  api?.autostart().then(on => $('auto').textContent = on ? 'An' : 'Aus');
+  $('auto').onclick = async () => $('auto').textContent = await api?.autostart($('auto').textContent === 'Aus') ? 'An' : 'Aus';
+  api?.version().then(v => $('version').textContent = v);
+
   navigator.getBattery?.().then(b => {
-    const update = () => { battery = `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; tick(); };
+    const update = () => { battery = b.charging && b.level === 1 ? '' : `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; tick(); };
     b.onlevelchange = b.onchargingchange = update;
     update();
   });
-  setInterval(tick, 500);
-  tick();
+
+  setMode(mode); setColor(store.get('color', '#7c8cff')); show('home');
+  setInterval(tick, 500); tick();
+  setInterval(weather, 15 * 60 * 1000); weather();
 </script>

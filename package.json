@@ -1,7 +1,7 @@
 {
   "name": "dynamic-island",
   "productName": "Dynamic Island",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dynamic Island für Windows",
   "author": "antoncool523",
   "main": "main.js",
@@ -14,7 +14,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "index.html"
+      "index.html",
+      "helper.ps1"
     ],
     "win": {
       "target": "nsis",
@@ -25,7 +26,10 @@
       "owner": "antoncool523",
       "repo": "Dynamic-Island-autoupdate",
       "releaseType": "release"
-    }
+    },
+    "asarUnpack": [
+      "helper.ps1"
+    ]
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

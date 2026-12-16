@@ -1,7 +1,7 @@
 # Dynamic Island für Windows
 
-Pille oben in der Mitte; Maus darüber öffnet sie: Datum, Medientasten, Timer, Akku.
-Beenden und Autostart über das Symbol neben der Windows-Uhr.
+Pille oben in der Mitte mit Tabs: Start (Schnellzugriffe, Lautstärke, Timer), Musik, Wetter, Zwischenablage, Einstellungen.
+Beenden über das Symbol neben der Windows-Uhr.
 
 ## Starten (Node.js nötig)
 
