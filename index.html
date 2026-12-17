@@ -74,6 +74,37 @@
   #cover { box-shadow: 0 10px 30px #0009; }
   #progress { position: absolute; left: 18px; right: 18px; bottom: 0; height: 2px; }
   #progress i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width 1s linear; }
+
+  /* Modern v2 */
+  #island { background: #000000f2; border-color: #ffffff1f; box-shadow: 0 14px 40px #000a, 0 0 0 .5px #000, inset 0 1px 0 #ffffff22; }
+  #island.open { border-radius: 34px; }
+  #hello { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+  .open #big > * { animation: rise .5s cubic-bezier(.2,.9,.3,1) both; }
+  .open #big > :nth-child(2) { animation-delay: .04s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98); filter: blur(4px); } }
+  section.on { animation: rise .35s cubic-bezier(.2,.9,.3,1) both; }
+  .grid { gap: 10px; }
+  .grid button { background: #ffffff0a; border: 1px solid var(--line); border-radius: 20px; padding: 10px 4px 9px; }
+  .grid button:hover { background: #ffffff16; border-color: #ffffff30; }
+  .grid button:hover svg { background: var(--accent); box-shadow: 0 0 18px var(--accent); }
+  .card { background: #ffffff0a; border-radius: 20px; backdrop-filter: blur(20px); }
+  button { border-radius: 14px; }
+  #music { position: relative; border-radius: 22px; padding: 14px; overflow: hidden; background: #ffffff08; border: 1px solid var(--line); }
+  #music > :not(#bg) { position: relative; }
+  #bg { position: absolute; inset: -40px; background: center/cover; filter: blur(40px) saturate(1.6); opacity: .45; transition: background-image .6s; }
+  #cover { width: 112px; height: 112px; border-radius: 20px; }
+  .playing #cover { animation: pulse 3s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.04); } }
+  #title { font-size: 22px; letter-spacing: -.02em; }
+  .ctrl button { background: #ffffff14; transition: transform .15s, background .15s; } .ctrl button:hover { transform: scale(1.1); }
+  .ctrl button[data-media=play] { box-shadow: 0 0 24px #ffffff55; }
+  #small { transition: padding .3s; } #stitle { color: #fffc; font-weight: 500; }
+  #temp { background: linear-gradient(135deg,#fff,var(--accent)); -webkit-background-clip: text; color: transparent; font-weight: 200; }
+  .days .card { transition: transform .2s; } .days .card:hover { transform: translateY(-3px); }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #ffffff30; border-radius: 3px; }
+  .grid svg { width: 30px; height: 30px; padding: 6px; } .grid button { padding: 7px 4px 6px; gap: 4px; } .grid { gap: 8px; }
+  #home { gap: 8px; } #home .card { padding: 8px 14px; }
+  #music { justify-content: center; gap: 16px; }
 </style>
 <div id="island">
   <div id="small">
@@ -84,12 +115,12 @@
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
-      <div class="row"><span id="date" class="dim"></span></div>
+      <div class="row" style="align-items:baseline"><span id="hello">Hallo</span><span id="date" class="dim" style="margin-left:auto"></span></div>
       <div class="grid" id="tiles"></div>
       <div class="card row"><span>Lautstärke</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:38px">–</span></div>
       <div class="row"><span class="dim">Timer</span><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="25">25 min</button><button data-min="0">Stopp</button><span id="timer"></span></div>
     </section>
-    <section id="music">
+    <section id="music"><div id="bg"></div>
       <div class="row" style="gap:18px"><img id="cover" alt="">
         <div style="flex:1;min-width:0"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div>
       </div>
@@ -165,6 +196,7 @@
   box.onmouseenter = () => { bridge?.hover(true); if (mode === 'hover') open(); };
   box.onmouseleave = () => { bridge?.hover(false); if (document.activeElement !== $('place')) close(); };
   $('small').onclick = open;
+  document.onkeydown = e => e.key === 'Escape' && close();
 
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
@@ -186,6 +218,7 @@
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     const timer = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
     $('timer').textContent = timer;
+    const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('right').textContent = timer || [$('now').dataset.short, battery].filter(Boolean).join(' · ');
   }
 
@@ -207,6 +240,7 @@
     $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
     for (const img of [$('cover'), $('scover')]) media?.art ? img.src = media.art : img.removeAttribute('src');
     $('scover').hidden = !media?.art;
+    $('bg').style.backgroundImage = media?.art ? `url(${media.art})` : 'none';
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
     paint($('volume')); paint($('seek'));
     $('progress').firstChild.style.width = media?.dur ? media.pos / media.dur * 100 + '%' : '0';
