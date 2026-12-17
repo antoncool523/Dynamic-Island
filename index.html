@@ -105,11 +105,32 @@
   .grid svg { width: 30px; height: 30px; padding: 6px; } .grid button { padding: 7px 4px 6px; gap: 4px; } .grid { gap: 8px; }
   #home { gap: 8px; } #home .card { padding: 8px 14px; }
   #music { justify-content: center; gap: 16px; }
+
+  /* v3 */
+  #island { zoom: var(--s, 1); margin-top: var(--top, 8px); }
+  #settings.on { overflow-y: auto; padding-right: 4px; flex: 1; display: flex; }
+  #settings .card { padding: 8px 14px; flex: none; }
+  input[type=color] { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; overflow: hidden; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 2px solid #fff6; border-radius: 50%; }
+  #opts button { padding: 5px 10px; font-size: 12px; }
+  .no-title #stitle, .no-wave #eq, .no-cover #scover, .no-info #right { display: none; }
+  .no-title #small { justify-content: space-between; }
+  /* Welle klein */
+  .eq { gap: 2px; height: 18px; } .eq i { width: 3px; height: 3px; background: linear-gradient(var(--accent), #fff); transition: height .3s; }
+  .playing .eq i { animation: bar var(--d,.7s) ease-in-out infinite alternate; }
+  .eq i:nth-child(1){--d:.62s;--h:10px} .eq i:nth-child(2){--d:.48s;--h:17px;animation-delay:-.2s!important}
+  .eq i:nth-child(3){--d:.8s;--h:13px;animation-delay:-.4s!important} .eq i:nth-child(4){--d:.55s;--h:18px;animation-delay:-.1s!important} .eq i:nth-child(5){--d:.7s;--h:8px;animation-delay:-.3s!important}
+  @keyframes bar { from { height: 3px; } to { height: var(--h); } }
+  /* Welle im Player */
+  #wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 34px; }
+  #wave i { width: 4px; height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), #ffffffcc); opacity: .85; transition: height .4s; }
+  .playing #wave i { animation: wv var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
+  @keyframes wv { from { height: 4px; } to { height: var(--h); } }
 </style>
 <div id="island">
   <div id="small">
     <img id="scover" hidden alt=""><span id="time"></span><span id="stitle"></span>
-    <span id="right" class="dim"></span><span class="eq" id="eq" hidden><i></i><i></i><i></i></span>
+    <span id="right" class="dim"></span><span class="eq" id="eq" hidden><i></i><i></i><i></i><i></i><i></i></span>
     <span id="progress"><i></i></span>
   </div>
   <div id="big">
@@ -124,6 +145,7 @@
       <div class="row" style="gap:18px"><img id="cover" alt="">
         <div style="flex:1;min-width:0"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div>
       </div>
+      <div id="wave"></div>
       <div class="row"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
       <div class="row ctrl" id="ctrl"></div>
     </section>
@@ -137,10 +159,14 @@
     </section>
     <section id="settings">
       <div class="card row"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
-      <div class="card row"><span style="flex:1">Farbe</span><span id="colors" class="row"></span></div>
+      <div class="card row"><span style="flex:1">Farbe</span><span id="colors" class="row"></span><input type="color" id="custom" title="Eigene Farbe"></div>
+      <div class="card row"><span style="flex:1">Kleine Insel zeigt</span><span class="row" id="opts"></span></div>
+      <div class="card row"><span style="width:118px">Größe</span><input type="range" id="scale" min="85" max="115"><span id="scaleT" class="dim" style="width:42px"></span></div>
+      <div class="card row"><span style="width:118px">Abstand oben</span><input type="range" id="top" min="0" max="40"><span id="topT" class="dim" style="width:42px"></span></div>
+      <div class="card row"><span style="width:118px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
       <div class="card row"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
       <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
-      <div class="dim">Version <span id="version">–</span></div>
+      <div class="card row"><span style="flex:1" class="dim">Version <span id="version">–</span></span><button id="reset">Zurücksetzen</button></div>
     </section>
   </div>
 </div>
@@ -152,6 +178,7 @@
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
   };
+  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); e.target.hidden = e.target.id === 'scover'; } }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
   const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z' };
@@ -189,15 +216,16 @@
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
   let mode = store.get('mode', 'hover');
   function setMode(m) { mode = m; store.set('mode', m); mark('[data-mode]', e => e.dataset.mode === m); }
-  function setColor(c) { document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
+  function setColor(c) { $('custom').value = c; document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
 
   const open = () => { box.classList.add('open'); movePill(); bridge?.typing($('settings').classList.contains('on')); };
   const close = () => { box.classList.remove('open'); bridge?.typing(false); };
-  box.onmouseenter = () => { bridge?.hover(true); if (mode === 'hover') open(); };
-  box.onmouseleave = () => { bridge?.hover(false); if (document.activeElement !== $('place')) close(); };
+  box.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (mode === 'hover') open(); };
+  box.onmouseleave = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (document.activeElement !== $('place')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   $('small').onclick = open;
   document.onkeydown = e => e.key === 'Escape' && close();
 
+  let closeTimer, lastKey = '', lastArt = '';
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -238,9 +266,12 @@
     $('title').textContent = media?.title || 'Keine Wiedergabe';
     $('stitle').textContent = media?.title || '';
     $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
-    for (const img of [$('cover'), $('scover')]) media?.art ? img.src = media.art : img.removeAttribute('src');
-    $('scover').hidden = !media?.art;
-    $('bg').style.backgroundImage = media?.art ? `url(${media.art})` : 'none';
+    const key = media ? media.title + '|' + media.artist : '';
+    if (key !== lastKey) { lastKey = key; lastArt = ''; }
+    if (media?.art) lastArt = media.art;
+    for (const img of [$('cover'), $('scover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
+    $('scover').hidden = !lastArt;
+    $('bg').style.backgroundImage = lastArt ? `url(${lastArt})` : 'none';
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
     paint($('volume')); paint($('seek'));
     $('progress').firstChild.style.width = media?.dur ? media.pos / media.dur * 100 + '%' : '0';
@@ -288,6 +319,33 @@
     update();
   });
 
+
+  // Welle im Player
+  $('wave').innerHTML = Array.from({ length: 48 }, (_, i) => {
+    const env = Math.sin(i / 47 * Math.PI) ** 0.8, r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    return `<i style="--h:${Math.round(5 + env * (8 + r * 20))}px;--d:${(.45 + r * .6).toFixed(2)}s;--l:-${(r * 1.2).toFixed(2)}s"></i>`;
+  }).join('');
+
+  // Einstellungen
+  const OPTS = { title: 'Titel', cover: 'Cover', wave: 'Welle', info: 'Akku/Wetter' };
+  const defaults = { title: 1, cover: 1, wave: 1, info: 1, scale: 100, top: 8, delay: 0 };
+  let cfg = { ...defaults, ...JSON.parse(store.get('cfg', '{}')) };
+  $('opts').innerHTML = Object.entries(OPTS).map(([k, v]) => `<button data-opt="${k}">${v}</button>`).join('');
+  function applyCfg() {
+    store.set('cfg', JSON.stringify(cfg));
+    for (const k of Object.keys(OPTS)) document.body.classList.toggle('no-' + k, !cfg[k]);
+    mark('[data-opt]', e => cfg[e.dataset.opt]);
+    const r = document.documentElement.style;
+    r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px');
+    for (const k of ['scale', 'top', 'delay']) $(k).value = cfg[k];
+    $('scaleT').textContent = cfg.scale + '%'; $('topT').textContent = cfg.top + ' px'; $('delayT').textContent = cfg.delay ? cfg.delay + ' s' : 'sofort';
+    for (const k of ['scale', 'top', 'delay']) paint($(k));
+  }
+  box.addEventListener('click', e => { const o = e.target.closest('[data-opt]')?.dataset.opt; if (o) { cfg[o] = cfg[o] ? 0 : 1; applyCfg(); } });
+  for (const k of ['scale', 'top', 'delay']) $(k).addEventListener('input', e => { cfg[k] = +e.target.value; applyCfg(); });
+  $('custom').oninput = e => setColor(e.target.value);
+  $('reset').onclick = () => { cfg = { ...defaults }; applyCfg(); setColor('#7c8cff'); setMode('hover'); };
+  applyCfg();
   setMode(mode); setColor(store.get('color', '#7c8cff')); show('home');
   setInterval(tick, 500); tick();
   setInterval(weather, 15 * 60 * 1000); weather();

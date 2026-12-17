@@ -3,7 +3,7 @@ const { spawn, execFile } = require('child_process');
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
-const W = 660, H = 400;
+const W = 780, H = 460;
 const KEYS = { prev: 0xB1, play: 0xB3, next: 0xB0 };
 // Feste Liste: die Oberfläche kann nur diese Aktionen auslösen
 const OPEN = {

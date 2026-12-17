@@ -36,15 +36,19 @@ $Manager = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManag
 $Props = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime]
 $Stream = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime]
 $mgr = Await ($Manager::RequestAsync()) $Manager
-$lastKey = ''; $art = ''
+$lastKey = ''; $art = ''; $send = $false
 
+$Reader = [Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType=WindowsRuntime]
 function Cover($thumb) {
   if (-not $thumb) { return '' }
   $s = Await ($thumb.OpenReadAsync()) $Stream
-  if (-not $s) { return '' }
-  $ms = New-Object IO.MemoryStream
-  [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($s).CopyTo($ms)
-  'data:image/png;base64,' + [Convert]::ToBase64String($ms.ToArray())
+  if (-not $s -or $s.Size -eq 0 -or $s.Size -gt 8MB) { return '' }
+  $r = $Reader::new($s)
+  $n = Await ($r.LoadAsync([uint32]$s.Size)) ([uint32])
+  $bytes = New-Object byte[] $s.Size
+  $r.ReadBytes($bytes)
+  $mime = if ($s.ContentType) { $s.ContentType } else { 'image/png' }
+  "data:$mime;base64," + [Convert]::ToBase64String($bytes)
 }
 
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
@@ -72,14 +76,16 @@ while ($true) {
     $p = Await ($s.TryGetMediaPropertiesAsync()) $Props
     if ($p -and $p.Title) {
       $key = "$($p.Title)|$($p.Artist)"
-      if ($key -ne $lastKey -or -not $art) { $art = Cover $p.Thumbnail; $lastKey = $key }
+      if ($key -ne $lastKey) { $art = ''; $lastKey = $key }
+      if (-not $art) { $art = Cover $p.Thumbnail; $send = [bool]$art }
       $t = $s.GetTimelineProperties()
       $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
       $pos = $t.Position.TotalSeconds
       if ($playing) { $pos += ([DateTimeOffset]::Now - $t.LastUpdatedTime).TotalSeconds }
-      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $art; playing = $playing
+      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $(if ($send) { $art } else { '' }); playing = $playing
         pos = [math]::Min($pos, $t.EndTime.TotalSeconds); dur = $t.EndTime.TotalSeconds }
     }
   }
+  $send = $false
   [Console]::WriteLine(($out | ConvertTo-Json -Compress -Depth 3))
 }
