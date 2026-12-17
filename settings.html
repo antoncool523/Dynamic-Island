@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<title>Dynamic Island – Einstellungen</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<style>
+  :root { --accent: #7c8cff; --bg: #0d0f15; --side: #11141c; --card: #171a24; --line: #ffffff12; --dim: #8b91a3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; background: var(--bg); color: #fff; font: 14px "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; user-select: none; overflow: hidden; }
+  #drag { position: fixed; top: 0; left: 0; right: 150px; height: 40px; -webkit-app-region: drag; z-index: 5; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  aside { width: 236px; background: var(--side); border-right: 1px solid var(--line); padding: 46px 12px 14px; display: flex; flex-direction: column; gap: 2px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 600; font-size: 15px; }
+  .logo { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #fff3); display: grid; place-items: center; } .logo i { width: 16px; height: 6px; border-radius: 3px; background: #000; }
+  .nav { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: #c7cbd8; cursor: pointer; transition: background .15s, color .15s; }
+  .nav:hover { background: #ffffff0d; } .nav.on { background: color-mix(in srgb, var(--accent) 20%, transparent); color: #fff; } .nav.on svg { color: var(--accent); }
+  .grow { flex: 1; } .ver { color: var(--dim); font-size: 12px; padding: 0 12px; }
+  main { flex: 1; overflow-y: auto; padding: 52px 28px 28px; }
+  h1 { margin: 22px 0 14px; font-size: 24px; letter-spacing: -.02em; }
+  .stage { position: relative; height: 128px; border-radius: 22px; background: linear-gradient(120deg, #1f3a8a, #5b2a86 55%, #a8325e); overflow: hidden; display: flex; justify-content: center; padding-top: 14px; border: 1px solid var(--line); }
+  .stage .cap { position: absolute; left: 14px; bottom: 10px; font-size: 12px; color: #fffa; }
+  .stage { zoom: .85; } #pill { margin-left: -100px; }
+  #pill, .pb { height: 36px; border-radius: 18px; background: rgb(0 0 0 / var(--op, .95)); border: 1px solid #ffffff1f; box-shadow: 0 8px 20px #0007; display: flex; align-items: center; white-space: nowrap; position: relative; }
+  #pill { width: 230px; justify-content: space-between; padding: 0 18px; font-weight: 600; font-size: 14px; }
+  #pill.lights::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 3px dotted #ff4d4d; animation: lights 1.2s steps(1) infinite; }
+  @keyframes lights { 0% { border-color: #ff4d4d; } 25% { border-color: #ffd23f; } 50% { border-color: #4dff88; } 75% { border-color: #4da6ff; } }
+  .pb { position: absolute; top: 14px; padding: 0 14px 0 8px; gap: 8px; font-size: 12px; }
+  .pb b { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); margin-left: 4px; }
+  .pb img { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #ff5f6d, #ffc371); }
+  .wv { display: flex; gap: 2px; align-items: center; height: 16px; } .wv i { width: 3px; border-radius: 2px; background: linear-gradient(var(--accent), #fff); }
+  .section { margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+  .item { display: flex; align-items: center; gap: 16px; padding: 14px 18px; min-height: 58px; } .item + .item { border-top: 1px solid var(--line); }
+  .item .l { flex: 1; min-width: 0; } .item .d { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .ctl { display: flex; align-items: center; gap: 10px; }
+  .sw { width: 44px; height: 26px; border-radius: 13px; background: #ffffff22; position: relative; cursor: pointer; transition: background .2s; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+  .sw.on { background: var(--accent); } .sw.on::after { transform: translateX(18px); }
+  .seg { display: flex; background: #ffffff0d; border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; color: var(--dim); font: inherit; padding: 6px 14px; border-radius: 9px; cursor: pointer; } .seg button.on { background: var(--accent); color: #fff; }
+  input[type=range] { appearance: none; width: 200px; height: 8px; border-radius: 4px; cursor: pointer; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), #ffffff1c var(--fill, 0%)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #0009; }
+  .val { width: 64px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+  input[type=text], select { font: inherit; color: #fff; background: #ffffff0d; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none; min-width: 200px; user-select: text; }
+  input[type=text]:focus, select:focus { border-color: var(--accent); } select option { background: #171a24; }
+  button.b { font: inherit; color: #fff; background: #ffffff14; border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; transition: background .15s, transform .1s; } button.b:hover { background: #ffffff24; } button.b:active { transform: scale(.96); }
+  button.p { background: var(--accent); } button.p:hover { background: var(--accent); filter: brightness(1.1); }
+  .dot { width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; } .dot.on { outline: 2px solid #fff; outline-offset: 2px; }
+  input[type=color] { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; overflow: hidden; } input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 2px solid #fff6; border-radius: 50%; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; background: #ffffff09; border: 1px solid var(--line); cursor: pointer; position: relative; transition: transform .15s, background .15s; } .tile:hover { transform: translateY(-2px); }
+  .tile.on { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  .tile.on::after { content: "✓"; position: absolute; top: 6px; right: 9px; color: var(--accent); font-weight: 700; }
+  .note { color: var(--dim); font-size: 12px; padding: 0 18px 14px; }
+  .big { font-size: 34px; font-weight: 300; letter-spacing: -.02em; }
+  ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: #ffffff25; border-radius: 4px; }
+  #page { animation: in .3s cubic-bezier(.2,.9,.3,1); } @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  body.noanim *, body.noanim *::after { transition: none !important; animation: none !important; }
+</style>
+<div id="drag"></div>
+<aside>
+  <div class="brand"><span class="logo"><i></i></span>Dynamic Island</div>
+  <div id="side"></div><div class="grow"></div>
+  <div class="ver">Version <span id="ver">–</span></div>
+</aside>
+<main>
+  <div class="stage">
+    <div id="pill"><span id="pt">23:20</span><span id="pw">⛅ 7°</span></div>
+    <div class="pb" id="pb1"><b></b><span style="font-weight:600">4:57</span></div>
+    <div class="pb" id="pb2"><img id="pcv" alt=""><span>Beispiel Song</span><span class="wv" id="pwv"></span></div>
+    <span class="cap">Live-Vorschau der kleinen Insel</span>
+  </div>
+  <h1 id="title"></h1>
+  <div id="page"></div>
+</main>
+<script>
+  const bridge = window.api;
+  const $ = id => document.getElementById(id);
+  const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
+  const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  let cfg = {}, page = 'general';
+
+  const T = (k, label, desc) => ({ k, type: 'toggle', label, desc });
+  const PAGES = [
+    { id: 'general', title: 'Allgemein', icon: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z', items: [
+      { k: 'mode', type: 'seg', label: 'Insel öffnen', desc: 'Wie sich die Insel aufklappt', opts: [['hover', 'Mit Maus darüber'], ['click', 'Mit Klick']] },
+      { k: 'delay', type: 'range', min: 0, max: 20, label: 'Schließen nach', desc: 'Wie lange sie nach dem Wegbewegen der Maus offen bleibt', fmt: v => v ? v + ' s' : 'sofort' },
+      T('autostart', 'Mit Windows starten', 'Startet automatisch nach der Anmeldung'),
+      { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel von überall' },
+      { k: 'display', type: 'display', label: 'Bildschirm', desc: 'Auf welchem Monitor die Insel sitzt' },
+      T('anim', 'Animationen', 'Weiche Übergänge in der Einstellungsansicht')
+    ] },
+    { id: 'look', title: 'Aussehen', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12z', items: [
+      { k: 'color', type: 'color', label: 'Farbe', desc: 'Akzentfarbe für Regler, Tabs und Wellen' },
+      { k: 'scale', type: 'range', min: 85, max: 115, label: 'Größe', fmt: v => v + ' %' },
+      { k: 'top', type: 'range', min: 0, max: 40, label: 'Abstand zum oberen Rand', fmt: v => v + ' px' },
+      { k: 'opacity', type: 'range', min: 50, max: 100, label: 'Deckkraft', desc: 'Wie undurchsichtig der Hintergrund ist', fmt: v => v + ' %' },
+      T('lights', 'Lichterkette', 'Bunte, blinkende Punkte rund um die Insel')
+    ] },
+    { id: 'small', title: 'Kleine Insel', icon: 'M3 9h18v6H3z', items: [
+      T('weather', 'Wetter', 'Symbol und Temperatur in der Pille'),
+      T('battery', 'Akku', 'Ladestand bei Laptops'),
+      T('seconds', 'Sekunden', 'Uhrzeit mit Sekunden'),
+      T('bubble', 'Musik-Bubble', 'Kleine Blase mit dem aktuellen Titel'),
+      T('cover', 'Cover im Bubble', 'Albumbild neben dem Titel'),
+      T('wave', 'Welle im Bubble', 'Bewegte Balken während der Wiedergabe')
+    ] },
+    { id: 'tiles', title: 'Schnellzugriffe', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', custom: 'tiles' },
+    { id: 'timer', title: 'Timer', icon: 'M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', items: [
+      { k: 'timers', type: 'timers', label: 'Voreinstellungen in Minuten', desc: 'Bis zu 6 Werte, getrennt durch Komma' },
+      T('beep', 'Ton am Ende', 'Spielt einen Signalton, wenn der Timer abgelaufen ist')
+    ] },
+    { id: 'clip', title: 'Zwischenablage', icon: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', items: [
+      T('clipOn', 'Verlauf aufzeichnen', 'Merkt sich kopierte Texte, nur im Arbeitsspeicher. Passwörter aus Passwortmanagern können dabei auftauchen.'),
+      { k: 'clipMax', type: 'range', min: 3, max: 30, label: 'Anzahl Einträge', fmt: v => v }
+    ] },
+    { id: 'weather', title: 'Wetter und Einheiten', icon: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', items: [
+      { k: 'place', type: 'text', label: 'Ort', desc: 'Stadt für das Wetter, z. B. Hamburg' },
+      T('hour12', '12-Stunden-Uhr', 'Zeigt AM/PM statt 24 Stunden'),
+      T('fahrenheit', 'Fahrenheit', 'Temperatur in °F statt °C')
+    ] },
+    { id: 'update', title: 'Updates', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', custom: 'update' },
+    { id: 'about', title: 'Über', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01', custom: 'about' }
+  ];
+
+  $('side').innerHTML = PAGES.map(p => `<div class="nav" data-p="${p.id}">${icon(p.icon)}${p.title}</div>`).join('');
+  $('side').onclick = e => { const n = e.target.closest('.nav'); if (n) go(n.dataset.p); };
+
+  const set = patch => bridge.setCfg(patch);
+  const paint = el => el.style.setProperty('--fill', (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + '%');
+
+  function go(id) {
+    page = id;
+    const p = PAGES.find(x => x.id === id);
+    document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.p === id));
+    $('title').textContent = p.title;
+    const el = document.createElement('div'); el.id = 'page';
+    if (p.custom) { el.innerHTML = CUSTOM[p.custom](); }
+    else el.innerHTML = '<div class="card">' + p.items.map(item).join('') + '</div>';
+    $('page').replaceWith(el);
+    bind(el); sync();
+  }
+
+  function item(i) {
+    const ctl = {
+      toggle: `<div class="sw" data-k="${i.k}"></div>`,
+      seg: `<div class="seg" data-k="${i.k}">${(i.opts || []).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`,
+      range: `<input type="range" data-k="${i.k}" min="${i.min}" max="${i.max}"><span class="val" data-val="${i.k}"></span>`,
+      color: `<span class="ctl" id="colors">${['#7c8cff', '#ff6b8a', '#2fc58a', '#ff9f43', '#b47cff', '#38bdf8'].map(c => `<button class="dot" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="${i.k}"></span>`,
+      text: `<input type="text" data-k="${i.k}" spellcheck="false">`,
+      timers: `<input type="text" data-k="${i.k}" spellcheck="false">`,
+      hotkey: `<span class="ctl"><button class="b" data-k="${i.k}" id="hk"></button><button class="b" id="hkx">Entfernen</button></span>`,
+      display: `<select data-k="${i.k}" id="disp"></select>`
+    }[i.type];
+    return `<div class="item"><div class="l"><div>${i.label}</div>${i.desc ? `<div class="d">${i.desc}</div>` : ''}</div><div class="ctl">${ctl}</div></div>`;
+  }
+
+  let upd = { state: '' };
+  const CUSTOM = {
+    tiles: () => `<div class="card"><div class="item"><div class="l"><div>Schnellzugriffe auf der Startseite</div><div class="d">Bis zu 12 antippen. <span id="tcount"></span></div></div></div>
+      <div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}">${icon(d)}<span>${label}</span></div>`).join('')}</div></div>`,
+    update: () => `<div class="card"><div class="item"><div class="l"><div class="big" id="uv"></div><div class="d" id="us"></div></div><button class="b p" id="ub">Nach Updates suchen</button></div>
+      ${item(T('autoinstall', 'Automatisch installieren', 'Neue Versionen werden im Hintergrund geladen, installiert und die App startet neu'))}</div>
+      <div class="note">Die App sucht beim Start und danach alle 4 Stunden selbst nach Updates.</div>`,
+    about: () => `<div class="card"><div class="item"><div class="l"><div>Dynamic Island für Windows</div><div class="d">Version <span id="av"></span></div></div></div>
+      <div class="item"><div class="l"><div>Alle Einstellungen zurücksetzen</div><div class="d">Stellt die Standardwerte wieder her</div></div><button class="b" id="rst">Zurücksetzen</button></div></div>`
+  };
+
+  function bind(root) {
+    root.querySelectorAll('.sw').forEach(s => s.onclick = () => set({ [s.dataset.k]: !cfg[s.dataset.k] }));
+    root.querySelectorAll('.seg').forEach(s => s.onclick = e => e.target.dataset.v && set({ [s.dataset.k]: e.target.dataset.v }));
+    root.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => { paint(r); set({ [r.dataset.k]: +r.value }); });
+    root.querySelectorAll('.dot').forEach(d => d.onclick = () => set({ color: d.dataset.c }));
+    root.querySelectorAll('input[type=color]').forEach(c => c.oninput = () => set({ color: c.value }));
+    root.querySelectorAll('input[type=text]').forEach(t => t.onchange = () => {
+      if (t.dataset.k === 'timers') {
+        const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6);
+        set({ timers: v.length ? v : [1, 5, 10, 25] });
+      } else set({ [t.dataset.k]: t.value.trim() || 'Berlin' });
+    });
+    root.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+      const id = t.dataset.t, has = cfg.tiles.includes(id);
+      if (!has && cfg.tiles.length >= 12) return;
+      set({ tiles: has ? cfg.tiles.filter(x => x !== id) : [...cfg.tiles, id] });
+    });
+    root.querySelector('#disp') && bridge.displays().then(l => { $('disp').innerHTML = l.map((t, i) => `<option value="${i}">${t}</option>`).join(''); $('disp').value = cfg.display; $('disp').onchange = e => set({ display: +e.target.value }); });
+    const hk = root.querySelector('#hk');
+    if (hk) {
+      hk.onclick = () => { hk.textContent = 'Taste drücken …'; hk.focus(); hk.onkeydown = e => {
+        e.preventDefault();
+        if (e.key === 'Escape') { hk.onkeydown = null; sync(); return; }
+        const m = [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super'].filter(Boolean);
+        const c = e.code, key = /^Key./.test(c) ? c.slice(3) : /^Digit./.test(c) ? c.slice(5) : /^F\d+$/.test(c) ? c : c === 'Space' ? 'Space' : '';
+        if (m.length && key) { hk.onkeydown = null; set({ hotkey: [...m, key].join('+') }); }
+      }; };
+      $('hkx').onclick = () => set({ hotkey: '' });
+    }
+    root.querySelector('#ub') && (root.querySelector('#ub').onclick = () => upd.state === 'ready' ? bridge.installUpdate() : bridge.checkUpdate());
+    root.querySelector('#rst') && (root.querySelector('#rst').onclick = () => confirm('Wirklich alle Einstellungen zurücksetzen?') && bridge.resetCfg());
+  }
+
+  function sync() {
+    if (!cfg.tiles) return;
+    const r = document.documentElement.style;
+    r.setProperty('--accent', cfg.color); r.setProperty('--op', cfg.opacity / 100);
+    document.body.classList.toggle('noanim', !cfg.anim);
+    document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
+    document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', cfg[s.dataset.k] === b.dataset.v)));
+    const items = PAGES.flatMap(p => p.items || []);
+    document.querySelectorAll('input[type=range]').forEach(rg => { if (document.activeElement !== rg) rg.value = cfg[rg.dataset.k]; paint(rg); const f = items.find(i => i.k === rg.dataset.k)?.fmt; const v = document.querySelector(`[data-val=${rg.dataset.k}]`); if (v) v.textContent = f ? f(+rg.value) : rg.value; });
+    document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d.dataset.c === cfg.color));
+    document.querySelectorAll('input[type=color]').forEach(c => c.value = cfg.color);
+    document.querySelectorAll('input[type=text]').forEach(t => { if (document.activeElement !== t) t.value = t.dataset.k === 'timers' ? cfg.timers.join(', ') : cfg[t.dataset.k]; });
+    document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', cfg.tiles.includes(t.dataset.t)));
+    if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' von 12 gewählt';
+    if ($('hk') && !$('hk').onkeydown) $('hk').textContent = cfg.hotkey ? cfg.hotkey.replace('Control', 'Strg') : 'Nicht belegt';
+    if ($('disp')) $('disp').value = cfg.display;
+    const U = { checking: 'Suche …', latest: 'Du hast die neueste Version ✓', error: 'Suche fehlgeschlagen', dev: 'Nur in der installierten App möglich' };
+    if ($('us')) {
+      $('us').textContent = upd.state === 'downloading' ? `Lade ${Math.round(upd.percent || 0)} % …` : upd.state === 'ready' ? `Version ${upd.version} ist bereit` : U[upd.state] || 'Noch nicht gesucht';
+      $('ub').textContent = upd.state === 'ready' ? 'Jetzt installieren' : 'Nach Updates suchen';
+    }
+    preview();
+  }
+
+  function preview() {
+    const now = new Date();
+    $('pt').textContent = now.toLocaleTimeString(cfg.hour12 ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit', ...(cfg.seconds && { second: '2-digit' }), hour12: !!cfg.hour12 });
+    $('pw').textContent = cfg.weather ? '⛅ ' + (cfg.fahrenheit ? '45°' : '7°') : '';
+    $('pill').classList.toggle('lights', !!cfg.lights);
+    const w = $('pill').offsetWidth; const mid = $('pill').offsetLeft;
+    $('pb1').style.left = mid + w + 8 + 'px';
+    $('pb2').style.left = mid + w + 8 + 84 + 'px';
+    $('pb2').style.display = cfg.bubble ? '' : 'none';
+    $('pcv').style.display = cfg.cover ? '' : 'none';
+    $('pwv').style.display = cfg.wave ? '' : 'none';
+  }
+  $('pwv').innerHTML = [8, 14, 10, 16, 6].map(h => `<i style="height:${h}px"></i>`).join('');
+  setInterval(() => cfg.tiles && preview(), 1000);
+
+  bridge.on('cfg', c => { cfg = c; sync(); });
+  bridge.on('update', u => { upd = u; sync(); });
+  bridge.version().then(v => { $('ver').textContent = v; document.documentElement.dataset.v = v; });
+  bridge.getCfg().then(c => { cfg = c; go(page); });
+  const orig = go;
+  go = id => { orig(id); bridge.version().then(v => { for (const e of document.querySelectorAll('#av, #uv')) e.textContent = (e.id === 'uv' ? 'v' : '') + v; }); };
+</script>

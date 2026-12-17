@@ -166,6 +166,10 @@
   #settings.on { grid-template-columns: minmax(0,1fr) minmax(0,1fr); overflow-x: hidden; } #settings .card { min-width: 0; }
   #settings .card > span:first-child { white-space: nowrap; } #settings input[type=text] { min-width: 0; width: 100%; }
   #hmusic button { font-size: 16px; }
+  #island { background: rgb(0 0 0 / var(--op, .95)); }
+  body.no-anim *, body.no-anim *::after { transition: none !important; animation: none !important; }
+  #gear { background: none; padding: 7px 9px; color: var(--dim); margin-left: auto; } #gear:hover { color: #fff; background: var(--card); }
+  #clock { margin-left: 6px !important; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
@@ -178,7 +182,7 @@
         <div class="card row" id="hmusic"><img id="hcover" alt=""><div style="flex:1;min-width:0"><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><button data-media="prev">⏮</button><button data-media="play">⏯</button><button data-media="next">⏭</button></div>
         <div class="card row"><span>Ton</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:36px">–</span></div>
       </div>
-      <div class="row"><span class="dim">Timer</span><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="25">25 min</button><button data-min="0">Stopp</button><span id="timer"></span></div>
+      <div class="row" id="timers"></div>
     </section>
     <section id="music"><div id="bg"></div>
       <div class="row" style="gap:18px"><img id="cover" alt="">
@@ -197,26 +201,7 @@
       <div id="clips"><span class="dim">Noch nichts kopiert</span></div>
     </section>
     <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
-    <section id="settings">
-      <h4>Verhalten</h4>
-      <div class="card row wide"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
-      <div class="card row"><span style="width:92px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
-      <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
-      <h4>Aussehen</h4>
-      <div class="card row wide"><span style="flex:1">Farbe</span><span id="colors" class="row"></span><input type="color" id="custom" title="Eigene Farbe"></div>
-      <div class="card row"><span style="width:92px">Größe</span><input type="range" id="scale" min="85" max="115"><span id="scaleT" class="dim" style="width:42px"></span></div>
-      <div class="card row"><span style="width:92px">Abstand oben</span><input type="range" id="top" min="0" max="40"><span id="topT" class="dim" style="width:42px"></span></div>
-      <div class="card row"><span style="flex:1">Lichterkette</span><button data-opt="lights">Aus</button></div>
-      <h4>Kleine Insel</h4>
-      <div class="card row wide" style="flex-wrap:wrap" id="opts"></div>
-      <h4>Einheiten und Ort</h4>
-      <div class="card row wide"><span style="flex:1">Uhr und Temperatur</span><button data-opt="hour12">12-Stunden</button><button data-opt="fahrenheit">°F</button></div>
-      <div class="card row wide"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
-      <h4>Updates</h4>
-      <div class="card row"><span style="flex:1">Version <span id="version">–</span> <span id="ustate" class="dim"></span></span><button id="upd">Nach Updates suchen</button></div>
-      <div class="card row"><span style="flex:1">Updates automatisch installieren</span><button data-opt="autoinstall">An</button></div>
-      <div class="card row"><span style="flex:1" class="dim">Alle Einstellungen</span><button id="reset">Zurücksetzen</button></div>
-    </section>
+    
   </div>
 </div>
   <div id="bubbles">
@@ -235,32 +220,17 @@
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); } }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
-  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4', settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z' };
-  const TILES = [
-    ['wifi', 'WLAN', 'M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01'],
-    ['bluetooth', 'Bluetooth', 'M7 7l10 10-5 4V3l5 4L7 17'],
-    ['focus', 'Nicht stören', 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z'],
-    ['dark', 'Design', 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18'],
-    ['display', 'Anzeige', 'M3 5h18v11H3zM8 20h8M12 16v4'],
-    ['sound', 'Ton', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'],
-    ['snip', 'Screenshot', 'M6 2v16h16M2 6h16v16'],
-    ['record', 'Aufnahme', 'M3 7h12v10H3zM15 11l6-4v10l-6-4'],
-    ['calc', 'Rechner', 'M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01'],
-    ['files', 'Dateien', 'M3 6h6l2 2h10v11H3z'],
-    ['tasks', 'Task-Manager', 'M3 12h4l3-7 4 14 3-7h4'],
-    ['lock', 'Sperren', 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3']
-  ];
+  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
+  const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
-  $('nav').innerHTML = Object.entries(TABS).map(([k, d]) => `<button data-tab="${k}">${icon(d)}</button>`).join('') + '<span id="clock"></span><span id="pill"></span>';
-  $('tiles').innerHTML = TILES.map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
+  $('nav').innerHTML = Object.entries(TABS).map(([k, d]) => `<button data-tab="${k}">${icon(d)}</button>`).join('') + '<button id="gear" title="Einstellungen">' + icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2') + '</button><span id="clock"></span><span id="pill"></span>';
   $('ctrl').innerHTML = [['prev', 'M7 6v12M19 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M17 6v12M5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
-  $('colors').innerHTML = ['#7c8cff', '#ff6b8a', '#2fc58a', '#ff9f43', '#b47cff'].map(c => `<button class="dot" data-color="${c}" style="background:${c}"></button>`).join('');
 
   const mark = (sel, fn) => document.querySelectorAll(sel).forEach(e => e.classList.toggle('on', fn(e)));
   function show(tab) {
     mark('[data-tab]', e => e.dataset.tab === tab);
     mark('section', e => e.id === tab);
-    bridge?.typing(tab === 'settings' || tab === 'notes');
+    bridge?.typing(tab === 'notes');
     movePill();
   }
   function movePill() {
@@ -268,19 +238,17 @@
     if (b?.offsetWidth) { $('pill').style.width = b.offsetWidth + 'px'; $('pill').style.transform = `translateX(${b.offsetLeft}px)`; }
   }
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
-  let mode = store.get('mode', 'hover');
-  function setMode(m) { mode = m; store.set('mode', m); mark('[data-mode]', e => e.dataset.mode === m); }
-  function setColor(c) { $('custom').value = c; document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
 
-  const open = () => { box.classList.add('open'); movePill(); bridge?.typing($('settings').classList.contains('on') || $('notes').classList.contains('on')); };
+  const open = () => { box.classList.add('open'); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on')); };
   const close = () => { box.classList.remove('open'); bridge?.typing(false); };
-  wrap.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (mode === 'hover') open(); };
+  bridge?.on('toggle', () => box.classList.contains('open') ? (close(), bridge?.hover(false)) : open());
+  wrap.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
   wrap.onmouseleave = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   $('small').onclick = open;
   $('bmusic').onclick = () => { show('music'); open(); }; $('bTimer').onclick = () => { show('home'); open(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let closeTimer, lastKey = '', lastArt = '';
+  let closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -288,9 +256,7 @@
     if (d.tab) show(d.tab);
     if (d.action) { bridge?.action(d.action); close(); }
     if (d.media) bridge?.media(d.media);
-    if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; tick(); }
-    if (d.mode) setMode(d.mode);
-    if (d.color) setColor(d.color);
+    if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; fired = false; tick(); }
   };
 
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -301,6 +267,7 @@
     $('date').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
+    if (end && !left && !fired) { fired = true; if (cfg.beep) bridge?.beep(); }
     $('bTimer').hidden = !end; $('btimer').textContent = left ? mmss(left) : 'Fertig!';
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || ''; $('bat').textContent = battery;
@@ -347,7 +314,7 @@
 
   async function weather() {
     try {
-      const name = store.get('place', 'Berlin');
+      const name = cfg.place;
       const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(name))).json();
       const p = g.results?.[0];
       if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
@@ -360,12 +327,7 @@
       tick();
     } catch { $('cond').textContent = 'Kein Internet'; }
   }
-  $('place').value = store.get('place', 'Berlin');
-  $('save').onclick = () => { store.set('place', $('place').value.trim() || 'Berlin'); weather(); };
 
-  bridge?.autostart().then(on => $('auto').textContent = on ? 'An' : 'Aus');
-  $('auto').onclick = async () => $('auto').textContent = await bridge?.autostart($('auto').textContent === 'Aus') ? 'An' : 'Aus';
-  bridge?.version().then(v => $('version').textContent = v);
 
   navigator.getBattery?.().then(b => {
     const update = () => { battery = b.charging && b.level === 1 ? '' : `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; tick(); };
@@ -380,43 +342,25 @@
     return `<i style="--h:${Math.round(5 + env * (8 + r * 20))}px;--d:${(.45 + r * .6).toFixed(2)}s;--l:-${(r * 1.2).toFixed(2)}s"></i>`;
   }).join('');
 
-  // Einstellungen
-  const OPTS = { weather: 'Wetter', battery: 'Akku', bubble: 'Musik-Bubble', wave: 'Welle', cover: 'Cover', seconds: 'Sekunden' };
-  const SLIDERS = ['scale', 'top', 'delay'];
-  const defaults = { weather: 1, battery: 1, bubble: 1, wave: 1, cover: 1, seconds: 0, lights: 0, hour12: 0, fahrenheit: 0, autoinstall: 1, scale: 100, top: 8, delay: 0 };
-  let cfg = { ...defaults, ...JSON.parse(store.get('cfg', '{}')) };
-  $('opts').innerHTML = Object.entries(OPTS).map(([k, v]) => `<button data-opt="${k}">${v}</button>`).join('');
-  let prevUnit = cfg.fahrenheit;
+  // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
+  let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: 'Berlin', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
+  let prevKey = '';
   function applyCfg() {
-    store.set('cfg', JSON.stringify(cfg));
     for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover']) document.body.classList.toggle('no-' + k, !cfg[k]);
+    document.body.classList.toggle('no-anim', cfg.anim === false);
     box.classList.toggle('lights', !!cfg.lights);
-    mark('[data-opt]', e => cfg[e.dataset.opt]);
-    for (const e of document.querySelectorAll('[data-opt=lights],[data-opt=autoinstall]')) e.textContent = cfg[e.dataset.opt] ? 'An' : 'Aus';
     const r = document.documentElement.style;
-    r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px');
-    for (const k of SLIDERS) { $(k).value = cfg[k]; paint($(k)); }
-    $('scaleT').textContent = cfg.scale + '%'; $('topT').textContent = cfg.top + ' px'; $('delayT').textContent = cfg.delay ? cfg.delay + ' s' : 'sofort';
-    bridge?.autoinstall(!!cfg.autoinstall);
-    if (prevUnit !== cfg.fahrenheit) { prevUnit = cfg.fahrenheit; weather(); }
+    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', cfg.opacity / 100);
+    $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
+    $('timers').innerHTML = '<span class="dim">Timer</span>' + cfg.timers.map(m => `<button data-min="${m}">${m} min</button>`).join('') + '<button data-min="0">Stopp</button><span id="timer"></span>';
+    const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }
-  box.addEventListener('click', e => { const o = e.target.closest('[data-opt]')?.dataset.opt; if (o) { cfg[o] = cfg[o] ? 0 : 1; applyCfg(); } });
-  for (const k of SLIDERS) $(k).addEventListener('input', e => { cfg[k] = +e.target.value; applyCfg(); });
-  $('custom').oninput = e => setColor(e.target.value);
-  $('reset').onclick = () => { cfg = { ...defaults }; applyCfg(); setColor('#7c8cff'); setMode('hover'); };
+  $('gear').onclick = () => bridge?.openSettings();
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
-
-  // Updates
-  const U = { checking: 'Suche …', latest: 'Aktuell ✓', error: 'Fehler beim Suchen', dev: 'Nur in der installierten App' };
-  bridge?.on('update', u => {
-    const ready = u.state === 'ready';
-    $('ustate').textContent = ready ? `· ${u.version || 'Neue Version'} bereit` : u.state === 'downloading' ? `· Lade ${Math.round(u.percent || 0)} %` : U[u.state] ? '· ' + U[u.state] : '';
-    $('upd').textContent = ready ? 'Jetzt installieren' : 'Nach Updates suchen'; $('upd').dataset.ready = ready ? '1' : '';
-  });
-  $('upd').onclick = () => $('upd').dataset.ready ? bridge?.installUpdate() : bridge?.checkUpdate();
-  applyCfg();
-  setMode(mode); setColor(store.get('color', '#7c8cff')); show('home');
+  bridge?.getCfg().then(c => { cfg = c; applyCfg(); });
+  bridge?.on('cfg', c => { cfg = c; applyCfg(); });
+  show('home'); applyCfg();
   setInterval(tick, 500); tick();
   setInterval(weather, 15 * 60 * 1000); weather();
 </script>

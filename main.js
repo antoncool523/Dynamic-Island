@@ -1,22 +1,63 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut } = require('electron');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
+const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
 const W = 780, H = 460;
 const KEYS = { prev: 0xB1, play: 0xB3, next: 0xB0 };
-// Feste Liste: die Oberfläche kann nur diese Aktionen auslösen
+// Feste Listen: die Oberfläche kann nur diese Aktionen auslösen
 const OPEN = {
   wifi: 'ms-settings:network', bluetooth: 'ms-settings:bluetooth', focus: 'ms-settings:quiethours',
   dark: 'ms-settings:colors', sound: 'ms-settings:sound', display: 'ms-settings:display',
-  snip: 'ms-screenclip:', record: 'ms-screenclip:?type=recording', calc: 'calculator:'
+  snip: 'ms-screenclip:', record: 'ms-screenclip:?type=recording', calc: 'calculator:',
+  winsettings: 'ms-settings:', alarm: 'ms-clock:', camera: 'microsoft.windows.camera:'
 };
 const RUN = {
   lock: ['rundll32.exe', ['user32.dll,LockWorkStation']],
-  tasks: ['taskmgr.exe', []],
-  files: ['explorer.exe', []]
+  tasks: ['taskmgr.exe', []], files: ['explorer.exe', []], notepad: ['notepad.exe', []]
 };
-let win, tray, helper, clips = [];
+const DEFAULTS = {
+  mode: 'hover', delay: 0, autostart: false, hotkey: 'Control+Alt+I', display: 0, anim: true,
+  color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
+  weather: true, battery: true, bubble: true, wave: true, cover: true, seconds: false,
+  hour12: false, fahrenheit: false, place: 'Berlin',
+  tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
+  timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true
+};
+let cfg = { ...DEFAULTS };
+let win, settingsWin, tray, helper, clips = [];
+
+const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
+function loadCfg() {
+  try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
+}
+// Nur bekannte Schlüssel mit passendem Typ übernehmen
+function setCfg(patch, save = true) {
+  const prev = cfg;
+  const next = { ...cfg };
+  for (const [k, v] of Object.entries(patch || {})) {
+    if (!(k in DEFAULTS) || typeof v !== typeof DEFAULTS[k] || Array.isArray(v) !== Array.isArray(DEFAULTS[k])) continue;
+    next[k] = Array.isArray(v) ? v.slice(0, 20) : v;
+  }
+  cfg = next;
+  if (save) {
+    try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {}
+    for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('cfg', cfg);
+    applyCfg(prev);
+  }
+  return cfg;
+}
+function applyCfg(prev) {
+  if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
+  if (prev.hotkey !== cfg.hotkey) registerHotkey();
+  if (prev.display !== cfg.display && win) place();
+}
+function registerHotkey() {
+  globalShortcut.unregisterAll();
+  if (!cfg.hotkey) return;
+  try { globalShortcut.register(cfg.hotkey, () => send('toggle')); } catch {}
+}
 
 const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch, data);
 const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n');
@@ -35,12 +76,27 @@ function startHelper() {
 }
 
 function place() {
-  const { x, y, width } = screen.getPrimaryDisplay().workArea;
+  const all = screen.getAllDisplays();
+  const d = all[cfg.display] || screen.getPrimaryDisplay();
+  const { x, y, width } = d.workArea;
   win.setBounds({ x: Math.round(x + (width - W) / 2), y, width: W, height: H });
+}
+
+function openSettings() {
+  if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
+  settingsWin = new BrowserWindow({
+    width: 980, height: 700, minWidth: 780, minHeight: 520, title: 'Dynamic Island – Einstellungen',
+    backgroundColor: '#0d0f15', titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#0d0f15', symbolColor: '#ffffff', height: 40 },
+    webPreferences: { preload: path.join(__dirname, 'preload.js') }
+  });
+  settingsWin.removeMenu();
+  settingsWin.loadFile('settings.html');
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
+  loadCfg();
   win = new BrowserWindow({
     width: W, height: H, frame: false, transparent: true, resizable: false,
     skipTaskbar: true, alwaysOnTop: true, hasShadow: false, focusable: false,
@@ -52,6 +108,7 @@ else app.whenReady().then(() => {
   place();
   screen.on('display-metrics-changed', place);
   startHelper();
+  registerHotkey();
 
   ipcMain.on('hover', (_, over) => win.setIgnoreMouseEvents(!over, { forward: true }));
   ipcMain.on('typing', (_, on) => { win.setFocusable(on); win.setSkipTaskbar(true); if (on) win.focus(); });
@@ -64,17 +121,20 @@ else app.whenReady().then(() => {
   });
   ipcMain.on('copy', (_, t) => clipboard.writeText(String(t)));
   ipcMain.on('clearClips', () => { clips = []; clipboard.clear(); send('clips', clips); });
-  ipcMain.handle('autostart', (_, on) => {
-    if (typeof on === 'boolean') app.setLoginItemSettings({ openAtLogin: on });
-    return app.getLoginItemSettings().openAtLogin;
-  });
+  ipcMain.on('beep', () => shell.beep());
+  ipcMain.on('openSettings', openSettings);
+  ipcMain.handle('cfg:get', () => cfg);
+  ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
+  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS }));
+  ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `Bildschirm ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
 
   // Verlauf bleibt nur im Arbeitsspeicher
   setInterval(async () => {
+    if (!cfg.clipOn) return;
     const t = await clipboard.readText().catch(() => '');
     if (!t.trim() || t === clips[0] || t.length > 5000) return;
-    clips = [t, ...clips.filter(c => c !== t)].slice(0, 12);
+    clips = [t, ...clips.filter(c => c !== t)].slice(0, Math.max(1, cfg.clipMax));
     send('clips', clips);
   }, 800);
 
@@ -82,29 +142,32 @@ else app.whenReady().then(() => {
   for (let i = 0; i < 256; i++) if (Math.hypot(i % 16 - 7.5, Math.floor(i / 16) - 7.5) < 7) px[i * 4 + 3] = 255;
   tray = new Tray(nativeImage.createFromBitmap(px, { width: 16, height: 16 }));
   tray.setToolTip('Dynamic Island ' + app.getVersion());
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Beenden', click: () => app.quit() }]));
+  tray.on('click', openSettings);
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Einstellungen', click: openSettings },
+    { label: 'Beenden', click: () => app.quit() }
+  ]));
 
-  let autoInstall = true;
-  ipcMain.on('autoinstall', (_, on) => autoInstall = !!on);
   ipcMain.on('installUpdate', () => autoUpdater.quitAndInstall(true, true));
   ipcMain.on('checkUpdate', () => {
-    if (!app.isPackaged) return send('update', { state: 'dev' });
-    autoUpdater.checkForUpdates().catch(() => send('update', { state: 'error' }));
+    if (!app.isPackaged) return pushUpdate({ state: 'dev' });
+    autoUpdater.checkForUpdates().catch(() => pushUpdate({ state: 'error' }));
   });
+  const pushUpdate = u => { for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('update', u); };
   if (app.isPackaged) {
-    autoUpdater.on('checking-for-update', () => send('update', { state: 'checking' }));
-    autoUpdater.on('update-available', i => send('update', { state: 'downloading', version: i.version, percent: 0 }));
-    autoUpdater.on('download-progress', p => send('update', { state: 'downloading', percent: p.percent }));
-    autoUpdater.on('update-not-available', () => send('update', { state: 'latest' }));
-    autoUpdater.on('error', () => send('update', { state: 'error' }));
+    autoUpdater.on('checking-for-update', () => pushUpdate({ state: 'checking' }));
+    autoUpdater.on('update-available', i => pushUpdate({ state: 'downloading', version: i.version, percent: 0 }));
+    autoUpdater.on('download-progress', p => pushUpdate({ state: 'downloading', percent: p.percent }));
+    autoUpdater.on('update-not-available', () => pushUpdate({ state: 'latest' }));
+    autoUpdater.on('error', () => pushUpdate({ state: 'error' }));
     autoUpdater.on('update-downloaded', i => {
-      if (autoInstall) autoUpdater.quitAndInstall(true, true);
-      else send('update', { state: 'ready', version: i.version });
+      if (cfg.autoinstall) autoUpdater.quitAndInstall(true, true);
+      else pushUpdate({ state: 'ready', version: i.version });
     });
     const check = () => autoUpdater.checkForUpdates().catch(() => {});
     check();
     setInterval(check, 4 * 60 * 60 * 1000);
   }
 });
-app.on('will-quit', () => helper?.kill());
-// Build für Auto-Update
+app.on('window-all-closed', e => e.preventDefault());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); helper?.kill(); });
