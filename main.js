@@ -84,10 +84,24 @@ else app.whenReady().then(() => {
   tray.setToolTip('Dynamic Island ' + app.getVersion());
   tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Beenden', click: () => app.quit() }]));
 
+  let autoInstall = true;
+  ipcMain.on('autoinstall', (_, on) => autoInstall = !!on);
+  ipcMain.on('installUpdate', () => autoUpdater.quitAndInstall(true, true));
+  ipcMain.on('checkUpdate', () => {
+    if (!app.isPackaged) return send('update', { state: 'dev' });
+    autoUpdater.checkForUpdates().catch(() => send('update', { state: 'error' }));
+  });
   if (app.isPackaged) {
-    // still installieren und neu starten
-    autoUpdater.on('update-downloaded', () => autoUpdater.quitAndInstall(true, true));
-    const check = () => autoUpdater.checkForUpdates().catch(console.error);
+    autoUpdater.on('checking-for-update', () => send('update', { state: 'checking' }));
+    autoUpdater.on('update-available', i => send('update', { state: 'downloading', version: i.version, percent: 0 }));
+    autoUpdater.on('download-progress', p => send('update', { state: 'downloading', percent: p.percent }));
+    autoUpdater.on('update-not-available', () => send('update', { state: 'latest' }));
+    autoUpdater.on('error', () => send('update', { state: 'error' }));
+    autoUpdater.on('update-downloaded', i => {
+      if (autoInstall) autoUpdater.quitAndInstall(true, true);
+      else send('update', { state: 'ready', version: i.version });
+    });
+    const check = () => autoUpdater.checkForUpdates().catch(() => {});
     check();
     setInterval(check, 4 * 60 * 60 * 1000);
   }

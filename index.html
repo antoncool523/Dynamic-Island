@@ -126,13 +126,35 @@
   #wave i { width: 4px; height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), #ffffffcc); opacity: .85; transition: height .4s; }
   .playing #wave i { animation: wv var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
   @keyframes wv { from { height: 4px; } to { height: var(--h); } }
+
+  /* v4 */
+  #wrap { position: relative; margin-top: var(--top, 8px); zoom: var(--s, 1); }
+  #island { zoom: 1; margin-top: 0; }
+  #small { justify-content: space-between; padding: 0 18px; gap: 8px; cursor: pointer; }
+  #time { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } #wx { font-weight: 500; }
+  #bubbles { position: absolute; left: calc(100% + 8px); top: 0; display: flex; gap: 8px; }
+  .open ~ #bubbles { display: none; }
+  .bub { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 18px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 8px 20px #0007, inset 0 1px 0 #ffffff1a; white-space: nowrap; cursor: pointer; animation: pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+  .bub[hidden] { display: none; }
+  @keyframes pop { from { opacity: 0; transform: translateX(-24px) scale(.6); } }
+  .bub img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; } .bub img:not([src]) { display: none; }
+  #btitle { max-width: 100px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: #fffc; }
+  #btimer { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dotp { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: blink 1s ease-in-out infinite alternate; margin-left: 4px; }
+  @keyframes blink { to { opacity: .35; } }
+  .no-weather #wx, .no-battery #bat, .no-bubble #bmusic, .no-wave .eq, .no-cover #bcover { display: none; }
+  #island.lights::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none;
+    background: repeating-linear-gradient(90deg,#ff4d4d 0 5px,transparent 5px 15px,#ffd23f 15px 20px,transparent 20px 30px,#4dff88 30px 35px,transparent 35px 45px,#4da6ff 45px 50px,transparent 50px 60px),
+                repeating-linear-gradient(0deg,#ff4d4d 0 5px,transparent 5px 15px,#ffd23f 15px 20px,transparent 20px 30px,#4dff88 30px 35px,transparent 35px 45px,#4da6ff 45px 50px,transparent 50px 60px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: lights 1.4s steps(1) infinite; }
+  @keyframes lights { 0% { filter: hue-rotate(0); } 50% { filter: hue-rotate(120deg); } }
+  h4 { margin: 8px 2px 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); flex: none; } h4:first-child { margin-top: 0; }
+  textarea { flex: 1; resize: none; font: inherit; font-size: 14px; color: #fff; background: #ffffff0a; border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; outline: none; line-height: 1.5; }
+  textarea:focus { border-color: var(--accent); }
+  button[data-opt] { padding: 5px 10px; font-size: 12px; }
 </style>
-<div id="island">
-  <div id="small">
-    <img id="scover" hidden alt=""><span id="time"></span><span id="stitle"></span>
-    <span id="right" class="dim"></span><span class="eq" id="eq" hidden><i></i><i></i><i></i><i></i><i></i></span>
-    <span id="progress"><i></i></span>
-  </div>
+<div id="wrap"><div id="island">
+  <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
@@ -157,31 +179,46 @@
       <div class="row"><span class="dim" style="flex:1">Klicken zum Kopieren</span><button id="clear">Leeren</button></div>
       <div id="clips"><span class="dim">Noch nichts kopiert</span></div>
     </section>
+    <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
     <section id="settings">
+      <h4>Verhalten</h4>
       <div class="card row"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
+      <div class="card row"><span style="width:118px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
+      <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
+      <h4>Aussehen</h4>
       <div class="card row"><span style="flex:1">Farbe</span><span id="colors" class="row"></span><input type="color" id="custom" title="Eigene Farbe"></div>
-      <div class="card row"><span style="flex:1">Kleine Insel zeigt</span><span class="row" id="opts"></span></div>
       <div class="card row"><span style="width:118px">Größe</span><input type="range" id="scale" min="85" max="115"><span id="scaleT" class="dim" style="width:42px"></span></div>
       <div class="card row"><span style="width:118px">Abstand oben</span><input type="range" id="top" min="0" max="40"><span id="topT" class="dim" style="width:42px"></span></div>
-      <div class="card row"><span style="width:118px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
+      <div class="card row"><span style="flex:1">Lichterkette</span><button data-opt="lights">Aus</button></div>
+      <h4>Kleine Insel</h4>
+      <div class="card row" style="flex-wrap:wrap" id="opts"></div>
+      <h4>Einheiten und Ort</h4>
+      <div class="card row"><span style="flex:1">Uhr und Temperatur</span><button data-opt="hour12">12-Stunden</button><button data-opt="fahrenheit">°F</button></div>
       <div class="card row"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
-      <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
-      <div class="card row"><span style="flex:1" class="dim">Version <span id="version">–</span></span><button id="reset">Zurücksetzen</button></div>
+      <h4>Updates</h4>
+      <div class="card row"><span style="flex:1">Version <span id="version">–</span> <span id="ustate" class="dim"></span></span><button id="upd">Nach Updates suchen</button></div>
+      <div class="card row"><span style="flex:1">Updates automatisch installieren</span><button data-opt="autoinstall">An</button></div>
+      <div class="card row"><span style="flex:1" class="dim">Alle Einstellungen</span><button id="reset">Zurücksetzen</button></div>
     </section>
+  </div>
+</div>
+  <div id="bubbles">
+    <div class="bub" id="bTimer" hidden><span class="dotp"></span><span id="btimer"></span></div>
+    <div class="bub" id="bmusic" hidden><img id="bcover" alt=""><span id="btitle"></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
 </div>
 <script>
   const $ = id => document.getElementById(id);
   const bridge = window.api; // nicht "api" nennen: kollidiert mit dem contextBridge-Global
-  const box = $('island');
+  const box = $('island'), wrap = $('wrap');
   const store = {
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
   };
-  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); e.target.hidden = e.target.id === 'scover'; } }, true);
+  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); } }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
-  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z' };
+  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4', settings: 'M4 7h9m4 0h3M4 17h3m4 0h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z' };
   const TILES = [
     ['wifi', 'WLAN', 'M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01'],
     ['bluetooth', 'Bluetooth', 'M7 7l10 10-5 4V3l5 4L7 17'],
@@ -206,7 +243,7 @@
   function show(tab) {
     mark('[data-tab]', e => e.dataset.tab === tab);
     mark('section', e => e.id === tab);
-    bridge?.typing(tab === 'settings');
+    bridge?.typing(tab === 'settings' || tab === 'notes');
     movePill();
   }
   function movePill() {
@@ -218,11 +255,12 @@
   function setMode(m) { mode = m; store.set('mode', m); mark('[data-mode]', e => e.dataset.mode === m); }
   function setColor(c) { $('custom').value = c; document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
 
-  const open = () => { box.classList.add('open'); movePill(); bridge?.typing($('settings').classList.contains('on')); };
+  const open = () => { box.classList.add('open'); movePill(); bridge?.typing($('settings').classList.contains('on') || $('notes').classList.contains('on')); };
   const close = () => { box.classList.remove('open'); bridge?.typing(false); };
-  box.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (mode === 'hover') open(); };
-  box.onmouseleave = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (document.activeElement !== $('place')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
+  wrap.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (mode === 'hover') open(); };
+  wrap.onmouseleave = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   $('small').onclick = open;
+  $('bmusic').onclick = () => { show('music'); open(); }; $('bTimer').onclick = () => { show('home'); open(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
   let closeTimer, lastKey = '', lastArt = '';
@@ -241,13 +279,14 @@
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function tick() {
     const now = new Date();
-    $('time').textContent = $('clock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const fmt = sec => now.toLocaleTimeString(cfg.hour12 ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit', ...(sec && { second: '2-digit' }), hour12: !!cfg.hour12 });
+    $('time').textContent = fmt(cfg.seconds); $('clock').textContent = fmt(false);
     $('date').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
-    const timer = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
-    $('timer').textContent = timer;
+    $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
+    $('bTimer').hidden = !end; $('btimer').textContent = left ? mmss(left) : 'Fertig!';
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
-    $('right').textContent = timer || [$('now').dataset.short, battery].filter(Boolean).join(' · ');
+    $('wx').textContent = $('now').dataset.short || ''; $('bat').textContent = battery;
   }
 
   for (const id of ['volume', 'seek']) {
@@ -258,23 +297,20 @@
   $('seek').oninput = e => paint(e.target);
 
   bridge?.on('state', s => {
-    if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; }
+    if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
-    box.classList.toggle('music', !!media);
-    box.classList.toggle('playing', !!media?.playing);
-    $('eq').hidden = !media;
+    document.body.classList.toggle('playing', !!media?.playing);
+    $('bmusic').hidden = !media;
     $('title').textContent = media?.title || 'Keine Wiedergabe';
-    $('stitle').textContent = media?.title || '';
+    $('btitle').textContent = media?.title || '';
     $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
     const key = media ? media.title + '|' + media.artist : '';
     if (key !== lastKey) { lastKey = key; lastArt = ''; }
     if (media?.art) lastArt = media.art;
-    for (const img of [$('cover'), $('scover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
-    $('scover').hidden = !lastArt;
+    for (const img of [$('cover'), $('bcover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
     $('bg').style.backgroundImage = lastArt ? `url(${lastArt})` : 'none';
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
-    paint($('volume')); paint($('seek'));
-    $('progress').firstChild.style.width = media?.dur ? media.pos / media.dur * 100 + '%' : '0';
+    paint($('seek'));
     $('pos').textContent = mmss(media?.pos || 0);
     $('dur').textContent = mmss(media?.dur || 0);
   });
@@ -297,10 +333,10 @@
       const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(name))).json();
       const p = g.results?.[0];
       if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
-      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min`)).json();
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
       const c = w.current, [emoji, text] = sky(c.weather_code), t = Math.round(c.temperature_2m) + '°';
       $('temp').textContent = t; $('city').textContent = p.name; $('cond').textContent = `${emoji} ${text}`;
-      $('more').textContent = `Gefühlt ${Math.round(c.apparent_temperature)}° · Feuchte ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
+      $('more').textContent = `Gefühlt ${Math.round(c.apparent_temperature)}° · Feuchte ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h · Sonne ${w.daily.sunrise[0].slice(11)}–${w.daily.sunset[0].slice(11)}`;
       $('now').dataset.short = `${emoji} ${t}`;
       $('days').innerHTML = w.daily.time.map((d, i) => `<div class="card"><div class="dim">${new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div><div style="font-size:22px">${sky(w.daily.weather_code[i])[0]}</div>${Math.round(w.daily.temperature_2m_max[i])}° <span class="dim">${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
       tick();
@@ -327,24 +363,40 @@
   }).join('');
 
   // Einstellungen
-  const OPTS = { title: 'Titel', cover: 'Cover', wave: 'Welle', info: 'Akku/Wetter' };
-  const defaults = { title: 1, cover: 1, wave: 1, info: 1, scale: 100, top: 8, delay: 0 };
+  const OPTS = { weather: 'Wetter', battery: 'Akku', bubble: 'Musik-Bubble', wave: 'Welle', cover: 'Cover', seconds: 'Sekunden' };
+  const SLIDERS = ['scale', 'top', 'delay'];
+  const defaults = { weather: 1, battery: 1, bubble: 1, wave: 1, cover: 1, seconds: 0, lights: 0, hour12: 0, fahrenheit: 0, autoinstall: 1, scale: 100, top: 8, delay: 0 };
   let cfg = { ...defaults, ...JSON.parse(store.get('cfg', '{}')) };
   $('opts').innerHTML = Object.entries(OPTS).map(([k, v]) => `<button data-opt="${k}">${v}</button>`).join('');
+  let prevUnit = cfg.fahrenheit;
   function applyCfg() {
     store.set('cfg', JSON.stringify(cfg));
-    for (const k of Object.keys(OPTS)) document.body.classList.toggle('no-' + k, !cfg[k]);
+    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover']) document.body.classList.toggle('no-' + k, !cfg[k]);
+    box.classList.toggle('lights', !!cfg.lights);
     mark('[data-opt]', e => cfg[e.dataset.opt]);
+    for (const e of document.querySelectorAll('[data-opt=lights],[data-opt=autoinstall]')) e.textContent = cfg[e.dataset.opt] ? 'An' : 'Aus';
     const r = document.documentElement.style;
     r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px');
-    for (const k of ['scale', 'top', 'delay']) $(k).value = cfg[k];
+    for (const k of SLIDERS) { $(k).value = cfg[k]; paint($(k)); }
     $('scaleT').textContent = cfg.scale + '%'; $('topT').textContent = cfg.top + ' px'; $('delayT').textContent = cfg.delay ? cfg.delay + ' s' : 'sofort';
-    for (const k of ['scale', 'top', 'delay']) paint($(k));
+    bridge?.autoinstall(!!cfg.autoinstall);
+    if (prevUnit !== cfg.fahrenheit) { prevUnit = cfg.fahrenheit; weather(); }
+    tick();
   }
   box.addEventListener('click', e => { const o = e.target.closest('[data-opt]')?.dataset.opt; if (o) { cfg[o] = cfg[o] ? 0 : 1; applyCfg(); } });
-  for (const k of ['scale', 'top', 'delay']) $(k).addEventListener('input', e => { cfg[k] = +e.target.value; applyCfg(); });
+  for (const k of SLIDERS) $(k).addEventListener('input', e => { cfg[k] = +e.target.value; applyCfg(); });
   $('custom').oninput = e => setColor(e.target.value);
   $('reset').onclick = () => { cfg = { ...defaults }; applyCfg(); setColor('#7c8cff'); setMode('hover'); };
+  $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
+
+  // Updates
+  const U = { checking: 'Suche …', latest: 'Aktuell ✓', error: 'Fehler beim Suchen', dev: 'Nur in der installierten App' };
+  bridge?.on('update', u => {
+    const ready = u.state === 'ready';
+    $('ustate').textContent = ready ? `· ${u.version || 'Neue Version'} bereit` : u.state === 'downloading' ? `· Lade ${Math.round(u.percent || 0)} %` : U[u.state] ? '· ' + U[u.state] : '';
+    $('upd').textContent = ready ? 'Jetzt installieren' : 'Nach Updates suchen'; $('upd').dataset.ready = ready ? '1' : '';
+  });
+  $('upd').onclick = () => $('upd').dataset.ready ? bridge?.installUpdate() : bridge?.checkUpdate();
   applyCfg();
   setMode(mode); setColor(store.get('color', '#7c8cff')); show('home');
   setInterval(tick, 500); tick();
