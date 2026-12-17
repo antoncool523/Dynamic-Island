@@ -29,7 +29,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          UPDATE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           v=v$(node -p "require('./package.json').version")
           files="dist/*.exe dist/*.exe.blockmap dist/latest.yml"
           gh release view $v >/dev/null 2>&1 || gh release create $v $files --target $GITHUB_SHA --title $v --notes "Dynamic Island $v"
+          if [ -n "$UPDATE_TOKEN" ]; then
+            export GH_TOKEN=$UPDATE_TOKEN
+            r=antoncool523/Dynamic-Island-autoupdate
+            gh release view $v -R $r >/dev/null 2>&1 || gh release create $v $files -R $r --title $v --notes "Dynamic Island $v"
+          fi

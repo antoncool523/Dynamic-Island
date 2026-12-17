@@ -14,5 +14,8 @@ Beenden über das Symbol neben der Windows-Uhr.
 
 ## Updates
 
-Code ändern und pushen. GitHub baut die Setup.exe, `Dynamic-Island-autoupdate` holt sie (stündlich oder
-sofort über Actions → Sync → Run workflow), und die App installiert sie selbst. Kein Token nötig.
+Einmalig: GitHub-Token (fine-grained, nur `Dynamic-Island-autoupdate`, Contents: Read and write)
+unter Settings → Secrets and variables → Actions als `RELEASE_TOKEN` speichern.
+
+Danach: Code ändern und pushen. GitHub baut die Setup.exe, legt sie in `Dynamic-Island-autoupdate` ab,
+und die App installiert sie selbst.
