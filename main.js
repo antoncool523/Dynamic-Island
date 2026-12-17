@@ -71,8 +71,8 @@ else app.whenReady().then(() => {
   ipcMain.handle('version', () => app.getVersion());
 
   // Verlauf bleibt nur im Arbeitsspeicher
-  setInterval(() => {
-    const t = clipboard.readText();
+  setInterval(async () => {
+    const t = await clipboard.readText().catch(() => '');
     if (!t.trim() || t === clips[0] || t.length > 5000) return;
     clips = [t, ...clips.filter(c => c !== t)].slice(0, 12);
     send('clips', clips);
