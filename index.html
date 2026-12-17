@@ -42,7 +42,7 @@
   input[type=text] { flex: 1; font: inherit; color: #fff; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none; }
 
   img:not([src]) { visibility: hidden; }
-  #scover[hidden] { display: none; }
+  #scover[hidden], .eq[hidden] { display: none; }
   #cover:not([src]) { visibility: visible; content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M57 84V48l28-6v36'/%3E%3Ccircle cx='50' cy='84' r='7'/%3E%3Ccircle cx='78' cy='78' r='7'/%3E%3C/svg%3E"); }
   #cover { width: 130px; height: 130px; border-radius: 18px; background: var(--card); object-fit: cover; }
   #title { font-size: 19px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -115,7 +115,7 @@
 </div>
 <script>
   const $ = id => document.getElementById(id);
-  const api = window.api;
+  const bridge = window.api; // nicht "api" nennen: kollidiert mit dem contextBridge-Global
   const box = $('island');
   const store = {
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -148,7 +148,7 @@
   function show(tab) {
     mark('[data-tab]', e => e.dataset.tab === tab);
     mark('section', e => e.id === tab);
-    api?.typing(tab === 'settings');
+    bridge?.typing(tab === 'settings');
     movePill();
   }
   function movePill() {
@@ -160,10 +160,10 @@
   function setMode(m) { mode = m; store.set('mode', m); mark('[data-mode]', e => e.dataset.mode === m); }
   function setColor(c) { document.documentElement.style.setProperty('--accent', c); store.set('color', c); mark('[data-color]', e => e.dataset.color === c); }
 
-  const open = () => { box.classList.add('open'); movePill(); api?.typing($('settings').classList.contains('on')); };
-  const close = () => { box.classList.remove('open'); api?.typing(false); };
-  box.onmouseenter = () => { api?.hover(true); if (mode === 'hover') open(); };
-  box.onmouseleave = () => { api?.hover(false); if (document.activeElement !== $('place')) close(); };
+  const open = () => { box.classList.add('open'); movePill(); bridge?.typing($('settings').classList.contains('on')); };
+  const close = () => { box.classList.remove('open'); bridge?.typing(false); };
+  box.onmouseenter = () => { bridge?.hover(true); if (mode === 'hover') open(); };
+  box.onmouseleave = () => { bridge?.hover(false); if (document.activeElement !== $('place')) close(); };
   $('small').onclick = open;
 
   let end = 0, battery = '', media = null, dragging = null;
@@ -171,8 +171,8 @@
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     if (d.tab) show(d.tab);
-    if (d.action) { api?.action(d.action); close(); }
-    if (d.media) api?.media(d.media);
+    if (d.action) { bridge?.action(d.action); close(); }
+    if (d.media) bridge?.media(d.media);
     if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; tick(); }
     if (d.mode) setMode(d.mode);
     if (d.color) setColor(d.color);
@@ -191,12 +191,12 @@
 
   for (const id of ['volume', 'seek']) {
     $(id).onpointerdown = () => dragging = id;
-    $(id).onchange = e => { id === 'volume' ? api?.volume(e.target.value) : api?.seek(e.target.value); dragging = null; };
+    $(id).onchange = e => { id === 'volume' ? bridge?.volume(e.target.value) : bridge?.seek(e.target.value); dragging = null; };
   }
   $('volume').oninput = e => { $('vtext').textContent = e.target.value + '%'; paint(e.target); };
   $('seek').oninput = e => paint(e.target);
 
-  api?.on('state', s => {
+  bridge?.on('state', s => {
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; }
     media = s.media;
     box.classList.toggle('music', !!media);
@@ -214,14 +214,14 @@
     $('dur').textContent = mmss(media?.dur || 0);
   });
 
-  api?.on('clips', list => {
+  bridge?.on('clips', list => {
     $('clips').replaceChildren(...list.map(t => {
       const b = document.createElement('button');
-      b.textContent = t; b.onclick = () => api.copy(t);
+      b.textContent = t; b.onclick = () => bridge.copy(t);
       return b;
     }));
   });
-  $('clear').onclick = () => api?.clearClips();
+  $('clear').onclick = () => bridge?.clearClips();
 
   // Wettercodes: https://open-meteo.com/en/docs
   const sky = c => c === 0 ? ['☀️', 'Klar'] : c <= 2 ? ['🌤️', 'Leicht bewölkt'] : c === 3 ? ['☁️', 'Bewölkt'] : c <= 48 ? ['🌫️', 'Nebel'] : c <= 67 ? ['🌧️', 'Regen'] : c <= 77 ? ['❄️', 'Schnee'] : c <= 82 ? ['🌧️', 'Schauer'] : c <= 86 ? ['❄️', 'Schneeschauer'] : ['⛈️', 'Gewitter'];
@@ -244,9 +244,9 @@
   $('place').value = store.get('place', 'Berlin');
   $('save').onclick = () => { store.set('place', $('place').value.trim() || 'Berlin'); weather(); };
 
-  api?.autostart().then(on => $('auto').textContent = on ? 'An' : 'Aus');
-  $('auto').onclick = async () => $('auto').textContent = await api?.autostart($('auto').textContent === 'Aus') ? 'An' : 'Aus';
-  api?.version().then(v => $('version').textContent = v);
+  bridge?.autostart().then(on => $('auto').textContent = on ? 'An' : 'Aus');
+  $('auto').onclick = async () => $('auto').textContent = await bridge?.autostart($('auto').textContent === 'Aus') ? 'An' : 'Aus';
+  bridge?.version().then(v => $('version').textContent = v);
 
   navigator.getBattery?.().then(b => {
     const update = () => { battery = b.charging && b.level === 1 ? '' : `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; tick(); };
