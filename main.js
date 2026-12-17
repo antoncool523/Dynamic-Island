@@ -93,3 +93,4 @@ else app.whenReady().then(() => {
   }
 });
 app.on('will-quit', () => helper?.kill());
+// Build für Auto-Update
