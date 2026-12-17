@@ -152,6 +152,20 @@
   textarea { flex: 1; resize: none; font: inherit; font-size: 14px; color: #fff; background: #ffffff0a; border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; outline: none; line-height: 1.5; }
   textarea:focus { border-color: var(--accent); }
   button[data-opt] { padding: 5px 10px; font-size: 12px; }
+
+  /* v5 */
+  .duo { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+  #hmusic { gap: 8px; min-width: 0; } #hmusic button { padding: 4px 6px; background: none; font-size: 13px; }
+  #hcover { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: #ffffff10; } #hcover:not([src]) { visibility: hidden; }
+  #htitle { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #hartist { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid svg { width: 34px; height: 34px; padding: 7px; } .grid button { padding: 9px 4px 8px; }
+  #settings.on { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  #settings h4, #settings .wide { grid-column: 1 / -1; }
+  #island.lights::after { background: none; -webkit-mask: none; mask: none; padding: 0; border: 3px dotted #ff4d4d; box-sizing: border-box; animation: lights 1.2s steps(1) infinite; }
+  @keyframes lights { 0% { border-color: #ff4d4d; } 25% { border-color: #ffd23f; } 50% { border-color: #4dff88; } 75% { border-color: #4da6ff; } }
+  #settings.on { grid-template-columns: minmax(0,1fr) minmax(0,1fr); overflow-x: hidden; } #settings .card { min-width: 0; }
+  #settings .card > span:first-child { white-space: nowrap; } #settings input[type=text] { min-width: 0; width: 100%; }
+  #hmusic button { font-size: 16px; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
@@ -160,7 +174,10 @@
     <section id="home">
       <div class="row" style="align-items:baseline"><span id="hello">Hallo</span><span id="date" class="dim" style="margin-left:auto"></span></div>
       <div class="grid" id="tiles"></div>
-      <div class="card row"><span>Lautstärke</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:38px">–</span></div>
+      <div class="duo">
+        <div class="card row" id="hmusic"><img id="hcover" alt=""><div style="flex:1;min-width:0"><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><button data-media="prev">⏮</button><button data-media="play">⏯</button><button data-media="next">⏭</button></div>
+        <div class="card row"><span>Ton</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:36px">–</span></div>
+      </div>
       <div class="row"><span class="dim">Timer</span><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="25">25 min</button><button data-min="0">Stopp</button><span id="timer"></span></div>
     </section>
     <section id="music"><div id="bg"></div>
@@ -182,19 +199,19 @@
     <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
     <section id="settings">
       <h4>Verhalten</h4>
-      <div class="card row"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
-      <div class="card row"><span style="width:118px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
+      <div class="card row wide"><span style="flex:1">Öffnen</span><button data-mode="hover">Mit Maus darüber</button><button data-mode="click">Mit Klick</button></div>
+      <div class="card row"><span style="width:92px">Schließen nach</span><input type="range" id="delay" min="0" max="20"><span id="delayT" class="dim" style="width:42px"></span></div>
       <div class="card row"><span style="flex:1">Mit Windows starten</span><button id="auto">Aus</button></div>
       <h4>Aussehen</h4>
-      <div class="card row"><span style="flex:1">Farbe</span><span id="colors" class="row"></span><input type="color" id="custom" title="Eigene Farbe"></div>
-      <div class="card row"><span style="width:118px">Größe</span><input type="range" id="scale" min="85" max="115"><span id="scaleT" class="dim" style="width:42px"></span></div>
-      <div class="card row"><span style="width:118px">Abstand oben</span><input type="range" id="top" min="0" max="40"><span id="topT" class="dim" style="width:42px"></span></div>
+      <div class="card row wide"><span style="flex:1">Farbe</span><span id="colors" class="row"></span><input type="color" id="custom" title="Eigene Farbe"></div>
+      <div class="card row"><span style="width:92px">Größe</span><input type="range" id="scale" min="85" max="115"><span id="scaleT" class="dim" style="width:42px"></span></div>
+      <div class="card row"><span style="width:92px">Abstand oben</span><input type="range" id="top" min="0" max="40"><span id="topT" class="dim" style="width:42px"></span></div>
       <div class="card row"><span style="flex:1">Lichterkette</span><button data-opt="lights">Aus</button></div>
       <h4>Kleine Insel</h4>
-      <div class="card row" style="flex-wrap:wrap" id="opts"></div>
+      <div class="card row wide" style="flex-wrap:wrap" id="opts"></div>
       <h4>Einheiten und Ort</h4>
-      <div class="card row"><span style="flex:1">Uhr und Temperatur</span><button data-opt="hour12">12-Stunden</button><button data-opt="fahrenheit">°F</button></div>
-      <div class="card row"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
+      <div class="card row wide"><span style="flex:1">Uhr und Temperatur</span><button data-opt="hour12">12-Stunden</button><button data-opt="fahrenheit">°F</button></div>
+      <div class="card row wide"><span>Wetter-Ort</span><input type="text" id="place"><button id="save">Speichern</button></div>
       <h4>Updates</h4>
       <div class="card row"><span style="flex:1">Version <span id="version">–</span> <span id="ustate" class="dim"></span></span><button id="upd">Nach Updates suchen</button></div>
       <div class="card row"><span style="flex:1">Updates automatisch installieren</span><button data-opt="autoinstall">An</button></div>
@@ -303,11 +320,12 @@
     $('bmusic').hidden = !media;
     $('title').textContent = media?.title || 'Keine Wiedergabe';
     $('btitle').textContent = media?.title || '';
+    $('htitle').textContent = media?.title || 'Keine Wiedergabe'; $('hartist').textContent = media?.artist || '';
     $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
     const key = media ? media.title + '|' + media.artist : '';
     if (key !== lastKey) { lastKey = key; lastArt = ''; }
     if (media?.art) lastArt = media.art;
-    for (const img of [$('cover'), $('bcover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
+    for (const img of [$('cover'), $('bcover'), $('hcover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
     $('bg').style.backgroundImage = lastArt ? `url(${lastArt})` : 'none';
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
     paint($('seek'));
