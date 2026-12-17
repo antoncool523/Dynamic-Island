@@ -85,7 +85,9 @@ else app.whenReady().then(() => {
   tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Beenden', click: () => app.quit() }]));
 
   if (app.isPackaged) {
-    const check = () => autoUpdater.checkForUpdatesAndNotify().catch(console.error);
+    // still installieren und neu starten
+    autoUpdater.on('update-downloaded', () => autoUpdater.quitAndInstall(true, true));
+    const check = () => autoUpdater.checkForUpdates().catch(console.error);
     check();
     setInterval(check, 4 * 60 * 60 * 1000);
   }

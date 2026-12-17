@@ -2,6 +2,7 @@ name: Release
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,18 +22,14 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile("$PWD\helper.ps1", [ref]$null, [ref]$e) | Out-Null
           if ($e) { $e; exit 1 }
       - run: npm ci
+      - name: Version setzen
+        run: npm version 1.2.${{ github.run_number }} --no-git-tag-version
       - run: npx electron-builder --win --publish never
       - name: Release erstellen
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          UPDATE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           v=v$(node -p "require('./package.json').version")
           files="dist/*.exe dist/*.exe.blockmap dist/latest.yml"
           gh release view $v >/dev/null 2>&1 || gh release create $v $files --target $GITHUB_SHA --title $v --notes "Dynamic Island $v"
-          if [ -n "$UPDATE_TOKEN" ]; then
-            export GH_TOKEN=$UPDATE_TOKEN
-            r=antoncool523/Dynamic-Island-autoupdate
-            gh release view $v -R $r >/dev/null 2>&1 || gh release create $v $files -R $r --title $v --notes "Dynamic Island $v"
-          fi

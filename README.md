@@ -10,17 +10,9 @@ Beenden über das Symbol neben der Windows-Uhr.
 
 ## Installieren
 
-`Dynamic-Island-Setup-<Version>.exe` unter Releases herunterladen.
+`Dynamic-Island-Setup-<Version>.exe` einmal unter Releases von `Dynamic-Island-autoupdate` herunterladen.
 
-## Update veröffentlichen
+## Updates
 
-Für das Auto-Update einmalig: GitHub-Token (fine-grained, nur `Dynamic-Island-autoupdate`, Contents: Read and write)
-unter Settings → Secrets and variables → Actions als `RELEASE_TOKEN` speichern.
-
-Danach pro Update:
-
-    npm version patch --no-git-tag-version
-    git commit -am "Neue Version"
-    git push
-
-GitHub baut die Setup.exe. Installierte Apps laden die neue Version selbst und installieren sie beim Beenden.
+Code ändern und pushen. GitHub baut die Setup.exe, `Dynamic-Island-autoupdate` holt sie (stündlich oder
+sofort über Actions → Sync → Run workflow), und die App installiert sie selbst. Kein Token nötig.
