@@ -204,6 +204,13 @@
   #tip { position: absolute; top: 48px; left: 50%; width: 360px; margin-left: -180px; padding: 12px 16px; border-radius: 18px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 28px #000a; font-size: 12.5px; line-height: 1.45; color: #fffd; animation: pop .5s cubic-bezier(.3,1.5,.5,1) both; }
   #tip[hidden] { display: none; } .open ~ #tip { display: none; }
   body.snapped #island { box-shadow: 0 0 0 2px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent), 0 8px 22px #0008; }
+  /* Anruf-Bubble */
+  .no-call #bCall { display: none; }
+  .app { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .app.dc { background: #5865f2; } .app.gen { background: #ffffff22; }
+  .app::before { content: ""; width: 14px; height: 14px; background: #fff; -webkit-mask: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v-2a8 8 0 0 1 16 0v2'/%3E%3Cpath d='M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1z'/%3E%3C/svg%3E"); }
+  #cdur { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .micon { width: 18px; height: 18px; fill: none; stroke: #ff9f43; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: blink 1.4s ease-in-out infinite alternate; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
@@ -256,6 +263,7 @@
 </div>
   <div id="tip" hidden><b>Willkommen!</b> Zieh die Pille, um sie zu verschieben. <b>Strg+Alt+I</b> öffnet sie überall, das Zahnrad die Einstellungen.</div>
   <div id="bubbles">
+    <div class="bub" id="bCall" hidden><span class="app" id="capp"></span><span id="cdur"></span><svg class="micon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div>
     <div class="bub" id="bTimer" hidden><span class="dotp"></span><span id="btimer"></span></div>
     <div class="bub" id="bmusic" hidden><img id="bcover" alt=""><span id="btitle"></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
@@ -301,6 +309,7 @@
   const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
   wrap.onmouseenter = () => { if (!away()) enter(); };
   wrap.onmousemove = () => { if (!inside && !away()) enter(); };
+  bridge?.on('mic', l => { calls = l; tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
   bridge?.on('hidden', v => document.body.classList.toggle('away', v));
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
@@ -323,7 +332,7 @@
   $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
+  let calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -344,6 +353,13 @@
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
     if (end && !left && !fired) { fired = true; if (cfg.beep) bridge?.beep(); }
+    const call = calls.find(c => c.name === 'discord') || calls[0];
+    $('bCall').hidden = !call;
+    if (call) {
+      const s = Math.max(0, Math.floor((Date.now() - call.since) / 1000)), hh = Math.floor(s / 3600);
+      $('cdur').textContent = (hh ? hh + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
+      $('capp').className = 'app ' + (call.name === 'discord' ? 'dc' : 'gen'); $('bCall').title = call.name;
+    }
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || '';
@@ -423,7 +439,7 @@
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: 'Berlin', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
   function applyCfg() {
-    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover']) document.body.classList.toggle('no-' + k, !cfg[k]);
+    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
     const r = document.documentElement.style;

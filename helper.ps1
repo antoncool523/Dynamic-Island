@@ -67,6 +67,9 @@ $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
 $lastFg = ''; $fgNext = [DateTime]::MinValue
+$micNext = [DateTime]::MinValue; $lastMic = ''
+$micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
+$micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
 while ($true) {
   if ($line.Wait(100)) {
     if ($null -eq $line.Result) { break }   # App beendet
@@ -86,6 +89,26 @@ while ($true) {
     $pidStr, $full = $fg -split '\|'
     $name = if ($pidStr) { (Get-Process -Id ([int]$pidStr) -ErrorAction SilentlyContinue).ProcessName } else { '' }
     [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
+  }
+  # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
+  if ([DateTime]::Now -ge $micNext) {
+    $micNext = [DateTime]::Now.AddSeconds(2)
+    $apps = @()
+    try {
+      $keys = @(Get-ChildItem $micBase) + @(Get-ChildItem "$micBase\NonPackaged")
+      foreach ($k in $keys) {
+        if ($k.PSChildName -eq 'NonPackaged') { continue }
+        $p = Get-ItemProperty $k.PSPath
+        if ($p.LastUsedTimeStart -gt 0 -and $p.LastUsedTimeStop -eq 0) {
+          $n = (($k.PSChildName -split '#')[-1] -replace '\.exe$', '').ToLower()
+          if ($n -match $micSkip) { continue }
+          $since = ([DateTimeOffset][DateTime]::FromFileTimeUtc([long]$p.LastUsedTimeStart)).ToUnixTimeMilliseconds()
+          $apps += @{ name = $n; since = $since }
+        }
+      }
+    } catch {}
+    $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps) }
+    if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
   }
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)

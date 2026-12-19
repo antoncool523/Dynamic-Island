@@ -6,5 +6,5 @@ contextBridge.exposeInMainWorld('api', {
   seek: send('seek'), action: send('action'), copy: send('copy'), clearClips: send('clearClips'),
   beep: send('beep'), openLog: send('openLog'), dragStart: send('dragStart'), dragMove: send('dragMove'), dragEnd: send('dragEnd'), openState: send('openState'), openSettings: send('openSettings'), checkUpdate: send('checkUpdate'), installUpdate: send('installUpdate'),
   getCfg: call('cfg:get'), setCfg: call('cfg:set'), resetCfg: call('cfg:reset'), displays: call('displays'), version: call('version'),
-  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
+  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap', 'mic'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
 });
