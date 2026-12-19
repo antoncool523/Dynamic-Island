@@ -86,6 +86,7 @@
       { k: 'mode', type: 'seg', label: 'Insel öffnen', desc: 'Wie sich die Insel aufklappt', opts: [['hover', 'Mit Maus darüber'], ['click', 'Mit Klick']] },
       { k: 'delay', type: 'range', min: 0, max: 20, label: 'Schließen nach', desc: 'Wie lange sie nach dem Wegbewegen der Maus offen bleibt', fmt: v => v ? v + ' s' : 'sofort' },
       T('autostart', 'Mit Windows starten', 'Startet automatisch nach der Anmeldung'),
+      T('magnet', 'Magnetische Position', 'Beim Verschieben rastet die Insel oben in der Mitte ein und leuchtet kurz auf'),
       T('lockPos', 'Position sperren', 'Die Insel lässt sich dann nicht mehr verschieben. Zum Verschieben die Pille oder die Tab-Leiste ziehen.'),
       { type: 'btn', btn: 'Zurücksetzen', act: 'pos', label: 'Position zurücksetzen', desc: 'Setzt die Insel wieder oben in die Mitte' },
       { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel von überall' },

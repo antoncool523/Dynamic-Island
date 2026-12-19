@@ -203,6 +203,7 @@
   #cgrid i { padding: 4px 0 !important; }
   #tip { position: absolute; top: 48px; left: 50%; width: 360px; margin-left: -180px; padding: 12px 16px; border-radius: 18px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 28px #000a; font-size: 12.5px; line-height: 1.45; color: #fffd; animation: pop .5s cubic-bezier(.3,1.5,.5,1) both; }
   #tip[hidden] { display: none; } .open ~ #tip { display: none; }
+  body.snapped #island { box-shadow: 0 0 0 2px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent), 0 8px 22px #0008; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
@@ -300,6 +301,7 @@
   const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
   wrap.onmouseenter = () => { if (!away()) enter(); };
   wrap.onmousemove = () => { if (!inside && !away()) enter(); };
+  bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
   bridge?.on('hidden', v => document.body.classList.toggle('away', v));
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
@@ -315,7 +317,7 @@
     if (drag.on) bridge?.dragMove({ dx, dy });
   });
   document.addEventListener('pointerup', () => {
-    if (drag?.on) { bridge?.dragEnd(); document.body.classList.remove('dragging'); setTimeout(() => moved = false, 80); }
+    if (drag?.on) { bridge?.dragEnd(); document.body.classList.remove('dragging', 'snapped'); setTimeout(() => moved = false, 80); }
     drag = null;
   });
   $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };

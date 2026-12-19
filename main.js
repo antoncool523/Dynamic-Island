@@ -26,7 +26,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false
+  startTab: 'home', theme: 'black', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
@@ -162,7 +162,19 @@ else app.whenReady().then(() => {
   // Insel per Maus verschieben
   let dragStart = null;
   ipcMain.on('dragStart', () => { const b = win.getBounds(); dragStart = { x: b.x, y: b.y }; });
-  ipcMain.on('dragMove', (_, d) => { if (dragStart) win.setBounds({ x: Math.round(dragStart.x + (+d.dx || 0)), y: Math.round(dragStart.y + (+d.dy || 0)), width: W, height: H }); });
+  ipcMain.on('dragMove', (_, d) => {
+    if (!dragStart) return;
+    let x = Math.round(dragStart.x + (+d.dx || 0)), y = Math.round(dragStart.y + (+d.dy || 0));
+    let sx = false, sy = false;
+    if (cfg.magnet) {
+      // Magnetisch: rastet an der Hauptposition (oben, Mitte) des Bildschirms ein
+      const wa = screen.getDisplayNearestPoint({ x: x + W / 2, y: y + 20 }).workArea, cx = wa.x + (wa.width - W) / 2;
+      if (Math.abs(x - cx) < 32) { x = Math.round(cx); sx = true; }
+      if (Math.abs(y - wa.y) < 32) { y = wa.y; sy = true; }
+    }
+    win.setBounds({ x, y, width: W, height: H });
+    send('snap', sx && sy);
+  });
   ipcMain.on('dragEnd', () => {
     if (!dragStart) return; dragStart = null;
     const b = win.getBounds(), disp = screen.getDisplayNearestPoint({ x: b.x + W / 2, y: b.y + 20 }), wa = disp.workArea;
