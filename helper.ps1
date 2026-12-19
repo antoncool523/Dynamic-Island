@@ -18,6 +18,18 @@ interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(Un
 interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
 public static class Win {
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+  public struct RECT { public int L, T, R, B; }
+  // "pid|1" wenn das Fenster den ganzen Bildschirm füllt
+  public static string Fg() {
+    IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return "";
+    uint pid; GetWindowThreadProcessId(h, out pid); RECT r; GetWindowRect(h, out r);
+    bool full = r.L <= 0 && r.T <= 0 && r.R >= GetSystemMetrics(0) && r.B >= GetSystemMetrics(1);
+    return pid + "|" + (full ? 1 : 0);
+  }
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   static IAudioEndpointVolume Vol() {
     IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
@@ -54,6 +66,7 @@ function Cover($thumb) {
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
+$lastFg = ''
 while ($true) {
   if ($line.Wait(100)) {
     if ($null -eq $line.Result) { break }   # App beendet
@@ -66,6 +79,13 @@ while ($true) {
     }
     $line = $reader.ReadLineAsync()
     $next = [DateTime]::Now.AddMilliseconds(300)
+  }
+  $fg = [Win]::Fg()
+  if ($fg -ne $lastFg) {
+    $lastFg = $fg
+    $pidStr, $full = $fg -split '\|'
+    $name = if ($pidStr) { (Get-Process -Id ([int]$pidStr) -ErrorAction SilentlyContinue).ProcessName } else { '' }
+    [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
   }
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)

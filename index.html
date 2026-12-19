@@ -170,6 +170,19 @@
   body.no-anim *, body.no-anim *::after { transition: none !important; animation: none !important; }
   #gear { background: none; padding: 7px 9px; color: var(--dim); margin-left: auto; } #gear:hover { color: #fff; background: var(--card); }
   #clock { margin-left: 6px !important; }
+  /* v6 */
+  #wrap { transition: transform .5s cubic-bezier(.3,1.25,.4,1), opacity .35s; }
+  body.away #wrap { transform: translateY(-64px) scale(.92); opacity: 0; pointer-events: none; }
+  body.theme-tint #island { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, #000) 0%, #000 65%); }
+  #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
+  #cgrid i { font-style: normal; padding: 6px 0; border-radius: 10px; } .day:hover { background: #ffffff14; }
+  .wd { font-size: 11px; padding: 2px 0 !important; } .today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
+  .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+  .ringw svg { width: 110px; height: 110px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
+  .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1); filter: drop-shadow(0 0 6px var(--accent)); }
+  .ringw svg { overflow: visible; }
+  .rnum { position: absolute; top: 50%; margin-top: -26px; font-size: 22px; font-weight: 600; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
@@ -200,6 +213,14 @@
       <div class="row"><span class="dim" style="flex:1">Klicken zum Kopieren</span><button id="clear">Leeren</button></div>
       <div id="clips"><span class="dim">Noch nichts kopiert</span></div>
     </section>
+    <section id="calendar">
+      <div class="row"><button id="cprev">‹</button><b id="cmonth" style="flex:1;text-align:center;font-size:16px"></b><button id="ctoday">Heute</button><button id="cnext">›</button></div>
+      <div id="cgrid"></div>
+    </section>
+    <section id="system">
+      <div class="rings" id="rings"></div>
+      <div class="card row"><span class="dim">Laufzeit des PCs</span><span id="uptime" style="margin-left:auto;font-weight:600">–</span></div>
+    </section>
     <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
     
   </div>
@@ -220,7 +241,7 @@
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); } }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
-  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
+  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
   const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
   $('nav').innerHTML = Object.entries(TABS).map(([k, d]) => `<button data-tab="${k}">${icon(d)}</button>`).join('') + '<button id="gear" title="Einstellungen">' + icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2') + '</button><span id="clock"></span><span id="pill"></span>';
@@ -239,16 +260,22 @@
   }
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
 
-  const open = () => { box.classList.add('open'); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on')); };
-  const close = () => { box.classList.remove('open'); bridge?.typing(false); };
+  let tabKept = false;
+  const open = (keep) => { if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on')); };
+  const close = () => { box.classList.remove('open'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => box.classList.contains('open') ? (close(), bridge?.hover(false)) : open());
-  wrap.onmouseenter = () => { clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
-  wrap.onmouseleave = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
+  let inside = false;
+  const away = () => document.body.classList.contains('away');
+  const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
+  wrap.onmouseenter = () => { if (!away()) enter(); };
+  wrap.onmousemove = () => { if (!inside && !away()) enter(); };
+  bridge?.on('hidden', v => document.body.classList.toggle('away', v));
+  wrap.onmouseleave = () => { inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   $('small').onclick = open;
-  $('bmusic').onclick = () => { show('music'); open(); }; $('bTimer').onclick = () => { show('home'); open(); };
+  $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let closeTimer, lastKey = '', lastArt = '', fired = false;
+  let sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -256,7 +283,8 @@
     if (d.tab) show(d.tab);
     if (d.action) { bridge?.action(d.action); close(); }
     if (d.media) bridge?.media(d.media);
-    if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; fired = false; tick(); }
+    if (d.min) { end = d.min > 0 ? Date.now() + d.min * 60000 : 0; if (!(+d.min)) sw = 0; fired = false; tick(); }
+    if ('sw' in d) { sw = sw ? 0 : Date.now(); tick(); }
   };
 
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -268,7 +296,7 @@
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
     if (end && !left && !fired) { fired = true; if (cfg.beep) bridge?.beep(); }
-    $('bTimer').hidden = !end; $('btimer').textContent = left ? mmss(left) : 'Fertig!';
+    $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || ''; $('bat').textContent = battery;
   }
@@ -348,14 +376,38 @@
   function applyCfg() {
     for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
-    box.classList.toggle('lights', !!cfg.lights);
+    box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', cfg.opacity / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
-    $('timers').innerHTML = '<span class="dim">Timer</span>' + cfg.timers.map(m => `<button data-min="${m}">${m} min</button>`).join('') + '<button data-min="0">Stopp</button><span id="timer"></span>';
+    $('timers').innerHTML = '<span class="dim">Timer</span>' + cfg.timers.map(m => `<button data-min="${m}">${m} min</button>`).join('') + '<button data-sw>⏱ Stoppuhr</button><button data-min="0">Stopp</button><span id="timer"></span>';
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }
+  // Kalender
+  let cal = new Date(); cal.setDate(1);
+  function drawCal() {
+    const y = cal.getFullYear(), m = cal.getMonth(), t = new Date();
+    $('cmonth').textContent = cal.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    let cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<i class="dim wd">${d}</i>`).join('') + '<i></i>'.repeat(first);
+    for (let d = 1; d <= days; d++) cells += `<i class="day${d === t.getDate() && m === t.getMonth() && y === t.getFullYear() ? ' today' : ''}">${d}</i>`;
+    $('cgrid').innerHTML = cells;
+  }
+  $('cprev').onclick = () => { cal.setMonth(cal.getMonth() - 1); drawCal(); };
+  $('cnext').onclick = () => { cal.setMonth(cal.getMonth() + 1); drawCal(); };
+  $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); drawCal(); };
+  drawCal();
+  // System
+  const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div></div>`;
+  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher') + ring('bat', 'Akku');
+  const setRing = (id, v) => { $('r_' + id).style.strokeDashoffset = 213.6 * (1 - Math.min(100, v) / 100); $('n_' + id).textContent = Math.round(v) + '%'; };
+  bridge?.on('sys', s => {
+    setRing('cpu', s.cpu); setRing('ram', s.ram);
+    const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
+    $('uptime').textContent = (d ? d + ' Tg ' : '') + hh + ' Std ' + mm + ' Min';
+  });
+  navigator.getBattery?.().then(b => { const f = () => setRing('bat', b.level * 100); b.onlevelchange = f; f(); });
   $('gear').onclick = () => bridge?.openSettings();
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); });

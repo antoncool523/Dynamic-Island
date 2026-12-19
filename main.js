@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut } = require('electron');
 const { spawn, execFile } = require('child_process');
+const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
@@ -23,8 +24,12 @@ const DEFAULTS = {
   weather: true, battery: true, bubble: true, wave: true, cover: true, seconds: false,
   hour12: false, fahrenheit: false, place: 'Berlin',
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
-  timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true
+  timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
+  hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
+  startTab: 'home', theme: 'black'
 };
+const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
+let fg = { name: '', full: false }, hidden = false, islandOpen = false;
 let cfg = { ...DEFAULTS };
 let win, settingsWin, tray, helper, clips = [];
 
@@ -70,9 +75,32 @@ function startHelper() {
   helper.stdout.setEncoding('utf8').on('data', d => {
     const lines = (buf + d).split('\n');
     buf = lines.pop();
-    for (const l of lines) try { send('state', JSON.parse(l)); } catch {}
+    for (const l of lines) try {
+      const o = JSON.parse(l);
+      if (o.fg) { fg = o.fg; updateHidden(); } else send('state', o);
+    } catch {}
   });
   helper.stderr.on('data', d => console.error(String(d)));
+}
+
+// Automatisch verstecken: bei Browser/Vollbild/Wunschliste, solange die Maus nicht oben in der Nähe ist
+function updateHidden() {
+  if (!win || win.isDestroyed()) return;
+  const apps = cfg.hideApps.map(a => String(a).toLowerCase().replace(/\.exe$/, ''));
+  const should = cfg.hideAlways || (cfg.hideBrowser && BROWSERS.includes(fg.name)) || (cfg.hideFullscreen && fg.full && fg.name !== 'explorer') || apps.includes(fg.name);
+  let hide = false;
+  if (should && !islandOpen) {
+    const c = screen.getCursorScreenPoint(), b = win.getBounds(), mid = b.x + b.width / 2;
+    const near = c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
+    hide = !near;
+  }
+  if (hide !== hidden) { hidden = hide; send('hidden', hidden); }
+}
+let prevCpu = cpuTimes();
+function cpuTimes() {
+  let idle = 0, total = 0;
+  for (const c of os.cpus()) { for (const k in c.times) total += c.times[k]; idle += c.times.idle; }
+  return { idle, total };
 }
 
 function place() {
@@ -122,6 +150,12 @@ else app.whenReady().then(() => {
   ipcMain.on('copy', (_, t) => clipboard.writeText(String(t)));
   ipcMain.on('clearClips', () => { clips = []; clipboard.clear(); send('clips', clips); });
   ipcMain.on('beep', () => shell.beep());
+  ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
+  setInterval(updateHidden, 100);
+  setInterval(() => {
+    const n = cpuTimes(), d = n.total - prevCpu.total, idle = n.idle - prevCpu.idle; prevCpu = n;
+    if (islandOpen) send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round((1 - os.freemem() / os.totalmem()) * 100), up: os.uptime() });
+  }, 2000);
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
