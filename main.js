@@ -26,7 +26,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black'
+  startTab: 'home', theme: 'black', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
@@ -62,7 +62,7 @@ function setCfg(patch, save = true) {
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
   if (prev.hotkey !== cfg.hotkey) registerHotkey();
-  if (prev.display !== cfg.display && win) place();
+  if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY) && win) place();
 }
 function registerHotkey() {
   globalShortcut.unregisterAll();
@@ -100,7 +100,7 @@ function updateHidden() {
   let hide = false;
   if (should && !islandOpen) {
     const c = screen.getCursorScreenPoint(), b = win.getBounds(), mid = b.x + b.width / 2;
-    const near = c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
+    const near = cfg.hideReveal && c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
     hide = !near;
   }
   if (hide !== hidden) { hidden = hide; send('hidden', hidden); }
@@ -116,7 +116,7 @@ function place() {
   const all = screen.getAllDisplays();
   const d = all[cfg.display] || screen.getPrimaryDisplay();
   const { x, y, width } = d.workArea;
-  win.setBounds({ x: Math.round(x + (width - W) / 2), y, width: W, height: H });
+  win.setBounds({ x: Math.round(x + (width - W) / 2 + cfg.offsetX), y: y + cfg.offsetY, width: W, height: H });
 }
 
 function openSettings() {
@@ -159,6 +159,17 @@ else app.whenReady().then(() => {
   });
   ipcMain.on('copy', (_, t) => clipboard.writeText(String(t)));
   ipcMain.on('clearClips', () => { clips = []; clipboard.clear(); send('clips', clips); });
+  // Insel per Maus verschieben
+  let dragStart = null;
+  ipcMain.on('dragStart', () => { const b = win.getBounds(); dragStart = { x: b.x, y: b.y }; });
+  ipcMain.on('dragMove', (_, d) => { if (dragStart) win.setBounds({ x: Math.round(dragStart.x + (+d.dx || 0)), y: Math.round(dragStart.y + (+d.dy || 0)), width: W, height: H }); });
+  ipcMain.on('dragEnd', () => {
+    if (!dragStart) return; dragStart = null;
+    const b = win.getBounds(), disp = screen.getDisplayNearestPoint({ x: b.x + W / 2, y: b.y + 20 }), wa = disp.workArea;
+    const idx = screen.getAllDisplays().findIndex(x => x.id === disp.id);
+    setCfg({ display: idx < 0 ? cfg.display : idx, offsetX: Math.round(b.x - (wa.x + (wa.width - W) / 2)), offsetY: Math.max(0, Math.round(b.y - wa.y)) });
+    place();
+  });
   ipcMain.on('beep', () => shell.beep());
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
   setInterval(updateHidden, 200);

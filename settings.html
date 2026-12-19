@@ -86,6 +86,8 @@
       { k: 'mode', type: 'seg', label: 'Insel öffnen', desc: 'Wie sich die Insel aufklappt', opts: [['hover', 'Mit Maus darüber'], ['click', 'Mit Klick']] },
       { k: 'delay', type: 'range', min: 0, max: 20, label: 'Schließen nach', desc: 'Wie lange sie nach dem Wegbewegen der Maus offen bleibt', fmt: v => v ? v + ' s' : 'sofort' },
       T('autostart', 'Mit Windows starten', 'Startet automatisch nach der Anmeldung'),
+      T('lockPos', 'Position sperren', 'Die Insel lässt sich dann nicht mehr verschieben. Zum Verschieben die Pille oder die Tab-Leiste ziehen.'),
+      { type: 'btn', btn: 'Zurücksetzen', act: 'pos', label: 'Position zurücksetzen', desc: 'Setzt die Insel wieder oben in die Mitte' },
       { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel von überall' },
       { k: 'display', type: 'display', label: 'Bildschirm', desc: 'Auf welchem Monitor die Insel sitzt' },
       { k: 'startTab', type: 'seg', label: 'Beim Öffnen zeigen', desc: 'Welcher Tab zuerst erscheint', opts: [['home', 'Start'], ['music', 'Musik'], ['last', 'Zuletzt']] },
@@ -108,11 +110,12 @@
       T('wave', 'Welle im Bubble', 'Bewegte Balken während der Wiedergabe')
     ] },
     { id: 'hide', title: 'Automatisch verstecken', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', items: [
-      T('hideBrowser', 'Im Browser verstecken', 'Chrome, Edge, Firefox, Opera, Brave, Vivaldi und weitere'),
-      T('hideFullscreen', 'Bei Vollbild verstecken', 'Spiele, Videos und Präsentationen'),
+      T('hideBrowser', 'Im Browser verschwinden', 'Die Insel verschwindet, solange ein Browser im Vordergrund ist (Chrome, Edge, Firefox, Opera, Brave, Vivaldi und weitere)'),
+      T('hideFullscreen', 'Bei Vollbild verschwinden', 'Spiele, Videos und Präsentationen'),
       { k: 'hideApps', type: 'applist', label: 'Weitere Programme', desc: 'Programmnamen ohne .exe, getrennt durch Komma, z. B. discord, code' },
-      T('hideAlways', 'Immer verstecken', 'Die Insel erscheint nur, wenn die Maus oben in der Nähe ist'),
-      { k: 'hideZone', type: 'range', min: 0, max: 200, label: 'Reichweite der Maus', desc: 'Wie nah die Maus am oberen Rand sein muss, damit die Insel erscheint', fmt: v => v + ' px' }
+      T('hideAlways', 'Immer verschwinden', 'Die Insel ist nur über das Tastenkürzel sichtbar'),
+      T('hideReveal', 'Bei Mausnähe wieder zeigen', 'Aus: Die Insel bleibt weg, bis du das Fenster wechselst oder das Tastenkürzel drückst'),
+      { k: 'hideZone', type: 'range', min: 0, max: 200, label: 'Reichweite der Maus', desc: 'Nur wirksam, wenn "Bei Mausnähe wieder zeigen" an ist', fmt: v => v + ' px' }
     ] },
     { id: 'tiles', title: 'Schnellzugriffe', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', custom: 'tiles' },
     { id: 'timer', title: 'Timer', icon: 'M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', items: [
@@ -160,6 +163,7 @@
       timers: `<input type="text" data-k="${i.k}" spellcheck="false">`,
       applist: `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="keine">`,
       hotkey: `<span class="ctl"><button class="b" data-k="${i.k}" id="hk"></button><button class="b" id="hkx">Entfernen</button></span>`,
+      btn: `<button class="b" data-act="${i.act}">${i.btn}</button>`,
       display: `<select data-k="${i.k}" id="disp"></select>`
     }[i.type];
     return `<div class="item"><div class="l"><div>${i.label}</div>${i.desc ? `<div class="d">${i.desc}</div>` : ''}</div><div class="ctl">${ctl}</div></div>`;
@@ -180,6 +184,7 @@
     root.querySelectorAll('.sw').forEach(s => s.onclick = () => set({ [s.dataset.k]: !cfg[s.dataset.k] }));
     root.querySelectorAll('.seg').forEach(s => s.onclick = e => e.target.dataset.v && set({ [s.dataset.k]: e.target.dataset.v }));
     root.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => { paint(r); set({ [r.dataset.k]: +r.value }); });
+    root.querySelectorAll('[data-act=pos]').forEach(b => b.onclick = () => set({ offsetX: 0, offsetY: 0 }));
     root.querySelectorAll('.dot').forEach(d => d.onclick = () => set({ color: d.dataset.c }));
     root.querySelectorAll('input[type=color]').forEach(c => c.oninput = () => set({ color: c.value }));
     root.querySelectorAll('input[type=text]').forEach(t => t.onchange = () => {
