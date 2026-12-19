@@ -26,7 +26,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false
+  startTab: 'home', theme: 'black', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
@@ -170,6 +170,7 @@ else app.whenReady().then(() => {
     setCfg({ display: idx < 0 ? cfg.display : idx, offsetX: Math.round(b.x - (wa.x + (wa.width - W) / 2)), offsetY: Math.max(0, Math.round(b.y - wa.y)) });
     place();
   });
+  ipcMain.on('openLog', () => shell.openPath(app.getPath('userData')));
   ipcMain.on('beep', () => shell.beep());
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
   setInterval(updateHidden, 200);
@@ -199,7 +200,11 @@ else app.whenReady().then(() => {
   tray.setToolTip('Dynamic Island ' + app.getVersion());
   tray.on('click', openSettings);
   tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Insel zeigen oder schließen', click: () => send('toggle') },
+    { label: 'Position zurücksetzen', click: () => setCfg({ offsetX: 0, offsetY: 0 }) },
     { label: 'Einstellungen', click: openSettings },
+    { label: 'Protokoll-Ordner öffnen', click: () => shell.openPath(app.getPath('userData')) },
+    { type: 'separator' },
     { label: 'Beenden', click: () => app.quit() }
   ]));
 

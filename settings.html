@@ -177,7 +177,8 @@
       ${item(T('autoinstall', 'Automatisch installieren', 'Neue Versionen werden im Hintergrund geladen, installiert und die App startet neu'))}</div>
       <div class="note">Die App sucht beim Start und danach alle 4 Stunden selbst nach Updates.</div>`,
     about: () => `<div class="card"><div class="item"><div class="l"><div>Dynamic Island für Windows</div><div class="d">Version <span id="av"></span></div></div></div>
-      <div class="item"><div class="l"><div>Alle Einstellungen zurücksetzen</div><div class="d">Stellt die Standardwerte wieder her</div></div><button class="b" id="rst">Zurücksetzen</button></div></div>`
+      <div class="item"><div class="l"><div>Alle Einstellungen zurücksetzen</div><div class="d">Stellt die Standardwerte wieder her</div></div><button class="b" id="rst">Zurücksetzen</button></div>
+      <div class="item"><div class="l"><div>Protokoll-Ordner öffnen</div><div class="d">Enthält crash.log, falls etwas schiefgeht</div></div><button class="b" id="logb">Öffnen</button></div></div>`
   };
 
   function bind(root) {
@@ -212,6 +213,7 @@
       $('hkx').onclick = () => set({ hotkey: '' });
     }
     root.querySelector('#ub') && (root.querySelector('#ub').onclick = () => upd.state === 'ready' ? bridge.installUpdate() : bridge.checkUpdate());
+    root.querySelector('#logb') && (root.querySelector('#logb').onclick = () => bridge.openLog());
     root.querySelector('#rst') && (root.querySelector('#rst').onclick = () => confirm('Wirklich alle Einstellungen zurücksetzen?') && bridge.resetCfg());
   }
 

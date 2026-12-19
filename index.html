@@ -9,7 +9,7 @@
   #island { position: relative; margin-top: 8px; width: 230px; height: 36px; background: #0a0a0cf7; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px #0007;
     transition: width .45s cubic-bezier(.25,1.25,.4,1), height .45s cubic-bezier(.25,1.25,.4,1), border-radius .3s; }
   #island.music { width: 320px; }
-  #island.open { width: 630px; height: 350px; border-radius: 30px; }
+  #island.open { width: 630px; height: 372px; border-radius: 30px; }
   button { font: inherit; color: inherit; background: var(--card); border: 0; border-radius: 12px; padding: 8px 12px; cursor: pointer; transition: background .15s, transform .1s; }
   button:hover { background: #ffffff22; } button:active { transform: scale(.95); }
   button.on { background: var(--accent); }
@@ -25,7 +25,7 @@
   .playing .eq i { animation: eq .9s ease-in-out infinite alternate; } .eq i:nth-child(2) { animation-delay: .3s !important; } .eq i:nth-child(3) { animation-delay: .6s !important; }
   @keyframes eq { to { height: 14px; } }
 
-  #big { display: none; width: 628px; height: 348px; padding: 12px 14px; flex-direction: column; gap: 12px; }
+  #big { display: none; width: 628px; height: 370px; padding: 12px 14px; flex-direction: column; gap: 12px; }
   .open #big { display: flex; animation: in .3s .1s both; }
   @keyframes in { from { opacity: 0; transform: translateY(-6px); } }
   nav { display: flex; gap: 4px; align-items: center; }
@@ -189,14 +189,35 @@
   body.dragging, body.dragging * { cursor: grabbing !important; }
   #small, nav { cursor: pointer; } #small:active { cursor: grabbing; }
   #island { transition: width .45s cubic-bezier(.25,1.25,.4,1), height .45s cubic-bezier(.25,1.25,.4,1), border-radius .3s, box-shadow .6s; }
+  /* v8 Bento */
+  .bento { display: grid; grid-template-columns: 188px 1fr; gap: 8px; }
+  .hero { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 22%, #0000), #ffffff08 60%); }
+  #hello { font-size: 13px; font-weight: 500; } #date { font-size: 12px; }
+  #bigtime { font-size: 40px; font-weight: 200; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #hwx { margin-top: 8px; font-size: 13px; color: #fffc; }
+  .grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid button { padding: 6px 2px 5px; gap: 3px; font-size: 10.5px; border-radius: 16px; } .grid svg { width: 28px; height: 28px; padding: 6px; }
+  #clips button.done { background: var(--accent); }
+  #cnote { flex: none; }
+  .day { cursor: pointer; position: relative; } .day.sel { outline: 1px solid var(--accent); } .has::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+  #cgrid i { padding: 4px 0 !important; }
+  #tip { position: absolute; top: 48px; left: 50%; width: 360px; margin-left: -180px; padding: 12px 16px; border-radius: 18px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 28px #000a; font-size: 12.5px; line-height: 1.45; color: #fffd; animation: pop .5s cubic-bezier(.3,1.5,.5,1) both; }
+  #tip[hidden] { display: none; } .open ~ #tip { display: none; }
 </style>
 <div id="wrap"><div id="island">
   <div id="small"><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
-      <div class="row" style="align-items:baseline"><span id="hello">Hallo</span><span id="date" class="dim" style="margin-left:auto"></span></div>
-      <div class="grid" id="tiles"></div>
+      <div class="bento">
+        <div class="hero">
+          <div id="hello" class="dim">Hallo</div>
+          <div id="bigtime">--:--</div>
+          <div id="date" class="dim"></div>
+          <div id="hwx"></div>
+        </div>
+        <div class="grid" id="tiles"></div>
+      </div>
       <div class="duo">
         <div class="card row" id="hmusic"><img id="hcover" alt=""><div style="flex:1;min-width:0"><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><button data-media="prev">⏮</button><button data-media="play">⏯</button><button data-media="next">⏭</button></div>
         <div class="card row"><span>Ton</span><input type="range" id="volume" max="100"><span id="vtext" class="dim" style="width:36px">–</span></div>
@@ -222,6 +243,7 @@
     <section id="calendar">
       <div class="row"><button id="cprev">‹</button><b id="cmonth" style="flex:1;text-align:center;font-size:16px"></b><button id="ctoday">Heute</button><button id="cnext">›</button></div>
       <div id="cgrid"></div>
+      <input type="text" id="cnote" spellcheck="false" placeholder="Notiz zum gewählten Tag …">
     </section>
     <section id="system">
       <div class="rings" id="rings"></div>
@@ -231,6 +253,7 @@
     
   </div>
 </div>
+  <div id="tip" hidden><b>Willkommen!</b> Zieh die Pille, um sie zu verschieben. <b>Strg+Alt+I</b> öffnet sie überall, das Zahnrad die Einstellungen.</div>
   <div id="bubbles">
     <div class="bub" id="bTimer" hidden><span class="dotp"></span><span id="btimer"></span></div>
     <div class="bub" id="bmusic" hidden><img id="bcover" alt=""><span id="btitle"></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -258,7 +281,7 @@
   function show(tab) {
     mark('[data-tab]', e => e.dataset.tab === tab);
     mark('section', e => e.id === tab);
-    bridge?.typing(tab === 'notes');
+    bridge?.typing(tab === 'notes' || tab === 'calendar');
     $('tabname').textContent = TABNAMES[tab] || '';
     movePill();
   }
@@ -269,7 +292,7 @@
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
 
   let tabKept = false;
-  const open = (keep) => { if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on')); };
+  const open = (keep) => { $('tip').hidden = true; if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on') || $('calendar').classList.contains('on')); };
   const close = () => { box.classList.remove('open'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => { if (box.classList.contains('open')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
@@ -321,7 +344,8 @@
     if (end && !left && !fired) { fired = true; if (cfg.beep) bridge?.beep(); }
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
-    $('wx').textContent = $('now').dataset.short || ''; $('bat').textContent = battery;
+    $('wx').textContent = $('now').dataset.short || '';
+    $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); $('bat').textContent = battery;
   }
 
   for (const id of ['volume', 'seek']) {
@@ -354,7 +378,7 @@
   bridge?.on('clips', list => {
     $('clips').replaceChildren(...list.map(t => {
       const b = document.createElement('button');
-      b.textContent = t; b.onclick = () => bridge.copy(t);
+      b.textContent = t; b.onclick = () => { bridge.copy(t); b.classList.add('done'); b.dataset.t = t; b.textContent = '✓ Kopiert'; setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 900); };
       return b;
     }));
   });
@@ -407,19 +431,30 @@
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }
-  // Kalender
+  // Kalender mit Notizen pro Tag
   let cal = new Date(); cal.setDate(1);
+  let sel = new Date().toISOString().slice(0, 10);
+  const events = () => { try { return JSON.parse(store.get('events', '{}')); } catch { return {}; } };
+  const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   function drawCal() {
-    const y = cal.getFullYear(), m = cal.getMonth(), t = new Date();
+    const y = cal.getFullYear(), m = cal.getMonth(), t = new Date(), ev = events();
     $('cmonth').textContent = cal.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
     const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
     let cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<i class="dim wd">${d}</i>`).join('') + '<i></i>'.repeat(first);
-    for (let d = 1; d <= days; d++) cells += `<i class="day${d === t.getDate() && m === t.getMonth() && y === t.getFullYear() ? ' today' : ''}">${d}</i>`;
+    for (let d = 1; d <= days; d++) {
+      const k = key(y, m, d), today = d === t.getDate() && m === t.getMonth() && y === t.getFullYear();
+      cells += `<i class="day${today ? ' today' : ''}${ev[k] ? ' has' : ''}${k === sel ? ' sel' : ''}" data-d="${k}">${d}</i>`;
+    }
     $('cgrid').innerHTML = cells;
+    const [sy, sm, sd] = sel.split('-').map(Number);
+    $('cnote').placeholder = `Notiz für ${new Date(sy, sm - 1, sd).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} …`;
+    if (document.activeElement !== $('cnote')) $('cnote').value = ev[sel] || '';
   }
+  $('cgrid').onclick = e => { const d = e.target.dataset.d; if (d) { sel = d; drawCal(); } };
+  $('cnote').onchange = () => { const ev = events(); if ($('cnote').value.trim()) ev[sel] = $('cnote').value.trim(); else delete ev[sel]; store.set('events', JSON.stringify(ev)); drawCal(); };
   $('cprev').onclick = () => { cal.setMonth(cal.getMonth() - 1); drawCal(); };
   $('cnext').onclick = () => { cal.setMonth(cal.getMonth() + 1); drawCal(); };
-  $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); drawCal(); };
+  $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); sel = new Date().toISOString().slice(0, 10); drawCal(); };
   drawCal();
   // System
   const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div></div>`;
@@ -433,7 +468,7 @@
   navigator.getBattery?.().then(b => { const f = () => setRing('bat', b.level * 100); b.onlevelchange = f; f(); });
   $('gear').onclick = () => bridge?.openSettings();
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
-  bridge?.getCfg().then(c => { cfg = c; applyCfg(); });
+  bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });
   bridge?.on('cfg', c => { cfg = c; applyCfg(); });
   show('home'); applyCfg();
   setInterval(tick, 500); tick();
