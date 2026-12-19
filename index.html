@@ -81,13 +81,13 @@
   #hello { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
   .open #big > * { animation: rise .5s cubic-bezier(.2,.9,.3,1) both; }
   .open #big > :nth-child(2) { animation-delay: .04s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98); filter: blur(4px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98) } }
   section.on { animation: rise .35s cubic-bezier(.2,.9,.3,1) both; }
   .grid { gap: 10px; }
   .grid button { background: #ffffff0a; border: 1px solid var(--line); border-radius: 20px; padding: 10px 4px 9px; }
   .grid button:hover { background: #ffffff16; border-color: #ffffff30; }
   .grid button:hover svg { background: var(--accent); box-shadow: 0 0 18px var(--accent); }
-  .card { background: #ffffff0a; border-radius: 20px; backdrop-filter: blur(20px); }
+  .card { background: #ffffff0a; border-radius: 20px;  }
   button { border-radius: 14px; }
   #music { position: relative; border-radius: 22px; padding: 14px; overflow: hidden; background: #ffffff08; border: 1px solid var(--line); }
   #music > :not(#bg) { position: relative; }
@@ -116,16 +116,16 @@
   .no-title #stitle, .no-wave #eq, .no-cover #scover, .no-info #right { display: none; }
   .no-title #small { justify-content: space-between; }
   /* Welle klein */
-  .eq { gap: 2px; height: 18px; } .eq i { width: 3px; height: 3px; background: linear-gradient(var(--accent), #fff); transition: height .3s; }
+  .eq { gap: 2px; height: 18px; } .eq i { width: 3px; height: var(--h, 12px); transform: scaleY(.18); background: linear-gradient(var(--accent), #fff); transition: height .3s; }
   .playing .eq i { animation: bar var(--d,.7s) ease-in-out infinite alternate; }
   .eq i:nth-child(1){--d:.62s;--h:10px} .eq i:nth-child(2){--d:.48s;--h:17px;animation-delay:-.2s!important}
   .eq i:nth-child(3){--d:.8s;--h:13px;animation-delay:-.4s!important} .eq i:nth-child(4){--d:.55s;--h:18px;animation-delay:-.1s!important} .eq i:nth-child(5){--d:.7s;--h:8px;animation-delay:-.3s!important}
-  @keyframes bar { from { height: 3px; } to { height: var(--h); } }
+  @keyframes bar { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
   /* Welle im Player */
   #wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 34px; }
-  #wave i { width: 4px; height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), #ffffffcc); opacity: .85; transition: height .4s; }
+  #wave i { width: 4px; height: var(--h, 20px); transform: scaleY(.15); border-radius: 2px; background: linear-gradient(var(--accent), #ffffffcc); opacity: .85; transition: transform .4s; will-change: transform; }
   .playing #wave i { animation: wv var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
-  @keyframes wv { from { height: 4px; } to { height: var(--h); } }
+  @keyframes wv { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
 
   /* v4 */
   #wrap { position: relative; margin-top: var(--top, 8px); zoom: var(--s, 1); }
@@ -180,7 +180,7 @@
   .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
   .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
   .ringw svg { width: 110px; height: 110px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
-  .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1); filter: drop-shadow(0 0 6px var(--accent)); }
+  .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1);  }
   .ringw svg { overflow: visible; }
   .rnum { position: absolute; top: 50%; margin-top: -26px; font-size: 22px; font-weight: 600; }
 </style>

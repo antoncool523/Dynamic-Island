@@ -66,7 +66,7 @@ function Cover($thumb) {
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
-$lastFg = ''
+$lastFg = ''; $fgNext = [DateTime]::MinValue
 while ($true) {
   if ($line.Wait(100)) {
     if ($null -eq $line.Result) { break }   # App beendet
@@ -80,7 +80,7 @@ while ($true) {
     $line = $reader.ReadLineAsync()
     $next = [DateTime]::Now.AddMilliseconds(300)
   }
-  $fg = [Win]::Fg()
+  if ([DateTime]::Now -ge $fgNext) { $fgNext = [DateTime]::Now.AddMilliseconds(300); $fg = [Win]::Fg() } else { $fg = $lastFg }
   if ($fg -ne $lastFg) {
     $lastFg = $fg
     $pidStr, $full = $fg -split '\|'

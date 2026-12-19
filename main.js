@@ -30,8 +30,14 @@ const DEFAULTS = {
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
+// Durchsichtige Fenster mit Grafikbeschleunigung können auf manchen PCs das System ausbremsen
+app.disableHardwareAcceleration();
+const logCrash = (...a) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'crash.log'), new Date().toISOString() + ' ' + a.map(String).join(' ') + '\n'); } catch {} };
+process.on('uncaughtException', e => logCrash('uncaught', e && e.stack));
+process.on('unhandledRejection', e => logCrash('rejection', e && e.stack));
+app.on('child-process-gone', (_, d) => logCrash('child-gone', d.type, d.reason));
 let cfg = { ...DEFAULTS };
-let win, settingsWin, tray, helper, clips = [];
+let win, settingsWin, tray, helper, clips = [], helperTries = 0, quitting = false;
 
 const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
@@ -70,6 +76,7 @@ const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n'
 function startHelper() {
   if (process.platform !== 'win32') return;
   const script = path.join(__dirname, 'helper.ps1').replace('app.asar', 'app.asar.unpacked');
+  helperTries++;
   helper = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true });
   let buf = '';
   helper.stdout.setEncoding('utf8').on('data', d => {
@@ -80,12 +87,14 @@ function startHelper() {
       if (o.fg) { fg = o.fg; updateHidden(); } else send('state', o);
     } catch {}
   });
-  helper.stderr.on('data', d => console.error(String(d)));
+  helper.stderr.on('data', d => logCrash('helper', d));
+  helper.on('exit', code => { logCrash('helper exit', code); if (!quitting && helperTries < 5) setTimeout(startHelper, 3000); });
 }
 
 // Automatisch verstecken: bei Browser/Vollbild/Wunschliste, solange die Maus nicht oben in der Nähe ist
 function updateHidden() {
   if (!win || win.isDestroyed()) return;
+  if (!cfg.hideAlways && !cfg.hideBrowser && !cfg.hideFullscreen && !cfg.hideApps.length) { if (hidden) { hidden = false; send('hidden', false); } return; }
   const apps = cfg.hideApps.map(a => String(a).toLowerCase().replace(/\.exe$/, ''));
   const should = cfg.hideAlways || (cfg.hideBrowser && BROWSERS.includes(fg.name)) || (cfg.hideFullscreen && fg.full && fg.name !== 'explorer') || apps.includes(fg.name);
   let hide = false;
@@ -132,6 +141,7 @@ else app.whenReady().then(() => {
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true, { forward: true });
+  win.webContents.on('render-process-gone', (_, d) => { logCrash('render-gone', d.reason); win.reload(); });
   win.loadFile('index.html');
   place();
   screen.on('display-metrics-changed', place);
@@ -151,7 +161,7 @@ else app.whenReady().then(() => {
   ipcMain.on('clearClips', () => { clips = []; clipboard.clear(); send('clips', clips); });
   ipcMain.on('beep', () => shell.beep());
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
-  setInterval(updateHidden, 100);
+  setInterval(updateHidden, 200);
   setInterval(() => {
     const n = cpuTimes(), d = n.total - prevCpu.total, idle = n.idle - prevCpu.idle; prevCpu = n;
     if (islandOpen) send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round((1 - os.freemem() / os.totalmem()) * 100), up: os.uptime() });
@@ -204,4 +214,4 @@ else app.whenReady().then(() => {
   }
 });
 app.on('window-all-closed', e => e.preventDefault());
-app.on('will-quit', () => { globalShortcut.unregisterAll(); helper?.kill(); });
+app.on('will-quit', () => { quitting = true; globalShortcut.unregisterAll(); helper?.kill(); });
