@@ -16,6 +16,8 @@ interface IAudioEndpointVolume {
 interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
 [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
+[Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioMeterInformation { int GetPeakValue(out float peak); }
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
 public static class Win {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -35,6 +37,14 @@ public static class Win {
     IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
     var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
     return (IAudioEndpointVolume)o;
+  }
+  // Lautester Ton, der gerade aus dem Standard-Lautsprecher kommt (0..1), -1 bei Fehler
+  public static float Peak() {
+    try {
+      IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
+      var id = typeof(IAudioMeterInformation).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+      float p; ((IAudioMeterInformation)o).GetPeakValue(out p); return p;
+    } catch { return -1; }
   }
   public static float Get() { float v; Vol().GetMasterVolumeLevelScalar(out v); return v; }
   public static void Set(float v) { Vol().SetMasterVolumeLevelScalar(v, Guid.Empty); }
@@ -68,6 +78,7 @@ $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
 $lastFg = ''; $fgNext = [DateTime]::MinValue
 $micNext = [DateTime]::MinValue; $lastMic = ''
+$lastSound = [DateTime]::MinValue; $soundOk = $true
 $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
 while ($true) {
@@ -90,6 +101,8 @@ while ($true) {
     $name = if ($pidStr) { (Get-Process -Id ([int]$pidStr) -ErrorAction SilentlyContinue).ProcessName } else { '' }
     [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
   }
+  $pk = [Win]::Peak()
+  if ($pk -lt 0) { $soundOk = $false } else { $soundOk = $true; if ($pk -gt 0.0005) { $lastSound = [DateTime]::Now } }
   # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
   if ([DateTime]::Now -ge $micNext) {
     $micNext = [DateTime]::Now.AddSeconds(2)
@@ -117,7 +130,7 @@ while ($true) {
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)
 
-  $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null }
+  $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null; sound = $(if ($soundOk) { ([DateTime]::Now - $lastSound).TotalSeconds -lt 3 } else { $null }) }
   $s = if ($mgr) { $mgr.GetCurrentSession() }
   if ($s) {
     $p = Await ($s.TryGetMediaPropertiesAsync()) $Props
