@@ -142,7 +142,7 @@
   #btimer { font-weight: 600; font-variant-numeric: tabular-nums; }
   .dotp { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: blink 1s ease-in-out infinite alternate; margin-left: 4px; }
   @keyframes blink { to { opacity: .35; } }
-  .no-weather #wx, .no-battery #bat, .no-bubble #bmusic, .no-wave .eq, .no-cover #bcover { display: none; }
+  .no-weather #wx, .no-bubble #bmusic, .no-wave .eq, .no-cover #bcover { display: none; }
   #island.lights::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none;
     background: repeating-linear-gradient(90deg,#ff4d4d 0 5px,transparent 5px 15px,#ffd23f 15px 20px,transparent 20px 30px,#4dff88 30px 35px,transparent 35px 45px,#4da6ff 45px 50px,transparent 50px 60px),
                 repeating-linear-gradient(0deg,#ff4d4d 0 5px,transparent 5px 15px,#ffd23f 15px 20px,transparent 20px 30px,#4dff88 30px 35px,transparent 35px 45px,#4da6ff 45px 50px,transparent 50px 60px);
@@ -177,7 +177,7 @@
   #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
   #cgrid i { font-style: normal; padding: 6px 0; border-radius: 10px; } .day:hover { background: #ffffff14; }
   .wd { font-size: 11px; padding: 2px 0 !important; } .today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
+  .rings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; }
   .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
   .ringw svg { width: 110px; height: 110px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
   .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1);  }
@@ -214,7 +214,7 @@
   /* Musik in der kleinen Insel */
   #mtitle, #seq { display: none; }
   .musicmode #mtitle { display: block; flex: 1; text-align: center; max-width: 240px; min-width: 130px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; }
-  .musicmode #seq { display: flex; } .musicmode #time, .musicmode #wx, .musicmode #bat, .musicmode ~ #bubbles #bmusic { display: none; }
+  .musicmode #seq { display: flex; } .musicmode #time, .musicmode #wx, .musicmode ~ #bubbles #bmusic { display: none; }
   #island.musicmode:not(.open) { width: 310px; } .musicmode #mtitle { max-width: none; }
   #hat { display: none; position: absolute; left: -10px; top: -14px; width: 34px; height: 30px; pointer-events: none; z-index: 5; transform: rotate(-18deg); }
   body.hat #hat { display: block; }
@@ -229,7 +229,7 @@
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
-  <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span><span id="bat" class="dim"></span></span></div>
+  <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
@@ -326,7 +326,7 @@
   const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
   wrap.onmouseenter = () => { if (!away()) enter(); };
   wrap.onmousemove = () => { if (!inside && !away()) enter(); };
-  bridge?.on('mic', l => { calls = l; tick(); });
+  bridge?.on('mic', l => { calls = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
   bridge?.on('hidden', v => document.body.classList.toggle('away', v));
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
@@ -380,7 +380,7 @@
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || '';
-    $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); $('bat').textContent = battery;
+    $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); 
   }
 
   for (const id of ['volume', 'seek']) {
@@ -400,11 +400,6 @@
     a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';
     clearTimeout(actTimer); actTimer = setTimeout(() => a.hidden = true, 2200);
   }
-  navigator.getBattery?.().then(b => {
-    let chg = b.charging, low = 0;
-    b.onchargingchange = () => { if (b.charging !== chg) { chg = b.charging; act(chg ? '⚡' : '🔌', chg ? 'Wird geladen' : 'Nicht mehr am Strom', Math.round(b.level * 100)); } };
-    b.onlevelchange = () => { const p = Math.round(b.level * 100), t = p <= 10 ? 10 : p <= 20 ? 20 : 0; if (!b.charging && t && t !== low) act('🪫', `Akku ${p}%`, p, true); low = b.charging ? 0 : t; };
-  });
   bridge?.on('state', s => {
     if (lastVol !== null && s.volume !== lastVol && dragging !== 'volume' && !box.classList.contains('open')) act(s.volume ? '🔊' : '🔇', s.volume + '%', s.volume);
     lastVol = s.volume;
@@ -460,11 +455,6 @@
   }
 
 
-  navigator.getBattery?.().then(b => {
-    const update = () => { battery = b.charging && b.level === 1 ? '' : `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; tick(); };
-    b.onlevelchange = b.onchargingchange = update;
-    update();
-  });
 
 
   // Welle im Player
@@ -515,14 +505,13 @@
   drawCal();
   // System
   const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div></div>`;
-  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher') + ring('bat', 'Akku');
+  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher');
   const setRing = (id, v) => { $('r_' + id).style.strokeDashoffset = 213.6 * (1 - Math.min(100, v) / 100); $('n_' + id).textContent = Math.round(v) + '%'; };
   bridge?.on('sys', s => {
     setRing('cpu', s.cpu); setRing('ram', s.ram);
     const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
     $('uptime').textContent = (d ? d + ' Tg ' : '') + hh + ' Std ' + mm + ' Min';
   });
-  navigator.getBattery?.().then(b => { const f = () => setRing('bat', b.level * 100); b.onlevelchange = f; f(); });
   $('gear').onclick = () => bridge?.openSettings();
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });

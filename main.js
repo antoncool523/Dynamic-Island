@@ -21,7 +21,7 @@ const RUN = {
 const DEFAULTS = {
   mode: 'hover', delay: 0, autostart: false, hotkey: 'Control+Alt+I', display: 0, anim: true,
   color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
-  weather: true, battery: true, bubble: true, wave: true, cover: true, seconds: false,
+  weather: true, bubble: true, wave: true, cover: true, seconds: false,
   hour12: false, fahrenheit: false, place: 'Berlin',
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
@@ -84,7 +84,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.fg) { fg = o.fg; updateHidden(); } else if (o.mic) send('mic', o.mic); else send('state', o);
+      if (o.fg) { fg = o.fg; updateHidden(); } else if (o.mic) send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
