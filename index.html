@@ -218,6 +218,14 @@
   #island.musicmode:not(.open) { width: 310px; } .musicmode #mtitle { max-width: none; }
   #hat { display: none; position: absolute; left: -10px; top: -14px; width: 34px; height: 30px; pointer-events: none; z-index: 5; transform: rotate(-18deg); }
   body.hat #hat { display: block; }
+  /* Live-Aktivitäten */
+  #act { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-width: 190px; max-width: 320px; padding: 9px 16px; border-radius: 20px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 26px #000a, inset 0 1px 0 #ffffff1a; font-weight: 600; white-space: nowrap; pointer-events: none; animation: drop .4s cubic-bezier(.3,1.4,.5,1) both; }
+  #act[hidden], .open ~ #act, .no-act #act, .away #act { display: none; }
+  #aico { font-size: 16px; } #atxt { flex: none; }
+  #abar { flex: 1; min-width: 50px; height: 5px; border-radius: 3px; background: #ffffff22; overflow: hidden; } #abar[hidden] { display: none; }
+  #abar i { display: block; height: 100%; width: var(--v, 0%); border-radius: 3px; background: linear-gradient(90deg, var(--accent), #fff); transition: width .2s; }
+  #act.warn #abar i { background: #ff5d5d; }
+  @keyframes drop { from { opacity: 0; transform: translate(-50%, -14px) scale(.7); } }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
@@ -269,6 +277,7 @@
     
   </div>
 </div>
+  <div id="act" hidden><span id="aico"></span><span id="atxt"></span><span id="abar"><i></i></span></div>
   <div id="tip" hidden><b>Willkommen!</b> Zieh die Pille, um sie zu verschieben. <b>Strg+Alt+I</b> öffnet sie überall, das Zahnrad die Einstellungen.</div>
   <div id="bubbles">
     <div class="bub" id="bCall" hidden><span class="app" id="capp"></span><span id="cdur"></span><svg class="micon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div>
@@ -360,7 +369,7 @@
     $('date').textContent = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
-    if (end && !left && !fired) { fired = true; if (cfg.beep) bridge?.beep(); }
+    if (end && !left && !fired) { fired = true; act('⏰', 'Timer fertig'); if (cfg.beep) bridge?.beep(); }
     const call = calls.find(c => c.name === 'discord') || calls[0];
     $('bCall').hidden = !call;
     if (call) {
@@ -381,6 +390,25 @@
   $('volume').oninput = e => { $('vtext').textContent = e.target.value + '%'; paint(e.target); };
   $('seek').oninput = e => paint(e.target);
 
+  // Live-Aktivitäten: kleine Einblendung unter der Insel
+  let actTimer, lastVol = null;
+  function act(ico, txt, bar, warn) {
+    if (cfg.act === false) return;
+    const a = $('act'); a.hidden = false; a.classList.toggle('warn', !!warn);
+    $('aico').textContent = ico; $('atxt').textContent = txt;
+    $('abar').hidden = bar == null; if (bar != null) $('abar').style.setProperty('--v', bar + '%');
+    a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';
+    clearTimeout(actTimer); actTimer = setTimeout(() => a.hidden = true, 2200);
+  }
+  navigator.getBattery?.().then(b => {
+    let chg = b.charging, low = 0;
+    b.onchargingchange = () => { if (b.charging !== chg) { chg = b.charging; act(chg ? '⚡' : '🔌', chg ? 'Wird geladen' : 'Nicht mehr am Strom', Math.round(b.level * 100)); } };
+    b.onlevelchange = () => { const p = Math.round(b.level * 100), t = p <= 10 ? 10 : p <= 20 ? 20 : 0; if (!b.charging && t && t !== low) act('🪫', `Akku ${p}%`, p, true); low = b.charging ? 0 : t; };
+  });
+  bridge?.on('state', s => {
+    if (lastVol !== null && s.volume !== lastVol && dragging !== 'volume' && !box.classList.contains('open')) act(s.volume ? '🔊' : '🔇', s.volume + '%', s.volume);
+    lastVol = s.volume;
+  });
   bridge?.on('state', s => {
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
@@ -449,7 +477,7 @@
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: 'Berlin', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
   function applyCfg() {
-    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call']) document.body.classList.toggle('no-' + k, !cfg[k]);
+    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call', 'act']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
