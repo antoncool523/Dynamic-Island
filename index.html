@@ -233,6 +233,57 @@
   .cores { display: flex; gap: 3px; height: 26px; align-items: flex-end; margin-top: 8px; } .cores i { flex: 1; min-height: 3px; border-radius: 3px; background: var(--c); opacity: .85; transition: height .6s; }
   .mbar { height: 8px; border-radius: 4px; background: #ffffff14; margin-top: 8px; overflow: hidden; } .mbar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #fff0), var(--c)); transition: width .6s; }
   #island.open { background: #0b0b10 !important; }
+  /* ===== v8: neues Design ===== */
+  :root { --art: var(--accent); }
+  #island.open { background:
+      radial-gradient(520px 260px at 8% -12%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+      radial-gradient(460px 260px at 100% 115%, color-mix(in srgb, var(--art) 26%, transparent), transparent 70%), #0b0b10 !important;
+    border-color: #ffffff22; box-shadow: 0 26px 60px #000c, 0 0 0 .5px #000, 0 0 46px color-mix(in srgb, var(--accent) 16%, transparent), inset 0 1px 0 #ffffff26; }
+  #island::before { display: none; }
+  nav button { border-radius: 14px; transition: background .2s, color .2s, transform .15s; } nav button:hover { color: #fff; }
+  nav button.on { background: color-mix(in srgb, var(--accent) 26%, #ffffff10); color: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  #tabname { font-size: 16px; }
+  section.on { animation: sec .38s cubic-bezier(.2,.9,.3,1) both; } @keyframes sec { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+  .card, .mcard, #hmusic { background: linear-gradient(160deg, #ffffff14, #ffffff07); border: 1px solid #ffffff16; border-radius: 20px; }
+  button { transition: background .2s, transform .15s, box-shadow .2s; }
+  /* Start */
+  .hero { background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 34%, #ffffff0c), #ffffff06 70%) !important; border-color: color-mix(in srgb, var(--accent) 35%, #ffffff10) !important; }
+  #bigtime { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--accent) 60%, #fff)); -webkit-background-clip: text; color: transparent; font-weight: 250; letter-spacing: -.04em; }
+  .grid button { background: linear-gradient(160deg, #ffffff16, #ffffff08); border: 1px solid #ffffff12; border-radius: 18px; }
+  .grid button:hover { transform: translateY(-3px); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, #ffffff12), #ffffff0a); box-shadow: 0 8px 20px #0006, 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .grid svg { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+  #hmusic img { box-shadow: 0 6px 18px color-mix(in srgb, var(--art) 50%, transparent); }
+  #timers button { border-radius: 20px; background: #ffffff10; } #timers button:hover { background: color-mix(in srgb, var(--accent) 35%, #ffffff10); }
+  /* Musik */
+  #cover { width: 118px; height: 118px; border-radius: 22px; box-shadow: 0 20px 50px color-mix(in srgb, var(--art) 60%, transparent), 0 0 0 1px #ffffff1a; }
+  #music { gap: 10px !important; } #wave { height: 28px; }
+  #title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; } #artist { font-size: 15px; }
+  .ctrl button { background: #ffffff12; } .ctrl button:hover { background: #ffffff24; }
+  .ctrl button { width: 46px; height: 46px; } .ctrl button[data-media=play] { width: 56px; height: 56px; background: #fff; color: #000; box-shadow: 0 10px 30px color-mix(in srgb, var(--art) 60%, transparent); }
+  .ctrl button[data-media=play]:hover { transform: scale(1.08); background: #fff; }
+  #wave i { background: linear-gradient(var(--art), #ffffffcc); }
+  /* Wetter */
+  .whero { display: flex; align-items: center; gap: 22px; padding: 18px 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, #ffffff0c), #ffffff06 75%) !important; }
+  #wicon { font-size: 64px; line-height: 1; filter: drop-shadow(0 6px 14px #0008); }
+  #temp { font-size: 64px; font-weight: 200; letter-spacing: -.04em; }
+  .winfo { flex: 1; min-width: 0; } #city { font-size: 20px; font-weight: 600; } #cond { margin-top: 1px; }
+  #wchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { padding: 4px 10px; border-radius: 12px; background: #ffffff12; font-size: 12px; }
+  .days { gap: 8px; flex: 1; } .days .card { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 6px 2px; } .days .card.d0 { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 38%, #ffffff10), #ffffff08) !important; border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  /* Kalender */
+  #cgrid { gap: 5px; } #cgrid i.day { padding: 0; display: grid; place-items: center; min-height: 31px; border-radius: 12px; transition: background .15s, transform .15s; font-weight: 500; } .day:hover { background: #ffffff1a !important; transform: scale(1.06); }
+  #cgrid i.day:nth-child(7n+6), #cgrid i.day:nth-child(7n) { color: #ffffffa0; }
+  .day.sel { outline: none !important; background: color-mix(in srgb, var(--accent) 24%, #ffffff0c); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .day.today { background: var(--accent) !important; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .day.today.sel { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent); }
+  #cmonth { font-size: 18px !important; letter-spacing: -.01em; }
+  #cnote { padding: 11px 14px; border-radius: 16px; background: linear-gradient(160deg, #ffffff12, #ffffff08); transition: box-shadow .2s, border-color .2s; } #cnote:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  /* Zwischenablage */
+  #clips button { padding: 11px 14px; border-radius: 16px; background: linear-gradient(160deg, #ffffff12, #ffffff08); border: 1px solid #ffffff12; } #clips button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #ffffff0a); transform: translateX(3px); }
+  #clips > span.dim { margin: auto; font-size: 14px; }
+  /* Notizen */
+  #note { flex: 1; resize: none; padding: 16px 18px; font: inherit; font-size: 15px; line-height: 1.65; color: #fff; caret-color: var(--accent); background: linear-gradient(160deg, #ffffff10, #ffffff06); border: 1px solid #ffffff16; border-radius: 22px; outline: none; transition: box-shadow .2s, border-color .2s; }
+  #note:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
@@ -264,7 +315,7 @@
       <div class="row ctrl" id="ctrl"></div>
     </section>
     <section id="weather">
-      <div class="card row" style="gap:20px"><span id="temp">–°</span><span id="now" hidden></span><div><div id="city"></div><div id="cond" class="dim">Lädt …</div><div id="more" class="dim"></div></div></div>
+      <div class="card whero"><span id="wicon">⛅</span><span id="temp">–°</span><span id="now" hidden></span><div class="winfo"><div id="city"></div><div id="cond" class="dim">Lädt …</div><div id="wchips"></div><div id="more" hidden></div></div></div>
       <div class="days" id="days"></div>
     </section>
     <section id="clip">
@@ -412,6 +463,22 @@
     if (lastVol !== null && s.volume !== lastVol && dragging !== 'volume' && !box.classList.contains('open')) act(s.volume ? '🔊' : '🔇', s.volume + '%', s.volume);
     lastVol = s.volume;
   });
+  // Farbe des Covers färbt Glanz und Leuchten der Insel
+  let artSrc = '';
+  function artColor(src) {
+    const root = document.documentElement;
+    if (!src) { root.style.removeProperty('--art'); return; }
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 12);
+        const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, wsum = 0;
+        for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), w = 0.05 + (mx - mn) / 255 * (mx / 255); r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; wsum += w; }
+        root.style.setProperty('--art', `rgb(${Math.round(r / wsum)} ${Math.round(g / wsum)} ${Math.round(b / wsum)})`);
+      } catch { root.style.removeProperty('--art'); }
+    };
+    im.src = src;
+  }
   bridge?.on('state', s => {
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
@@ -429,6 +496,7 @@
     const key = media ? media.title + '|' + media.artist : '';
     if (key !== lastKey) { lastKey = key; lastArt = ''; }
     if (media?.art) lastArt = media.art;
+    if (lastArt !== artSrc) { artSrc = lastArt; artColor(lastArt); }
     for (const img of [$('cover'), $('bcover'), $('hcover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
     $('bg').style.backgroundImage = lastArt ? `url(${lastArt})` : 'none';
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }
@@ -459,8 +527,9 @@
       const c = w.current, [emoji, text] = sky(c.weather_code), t = Math.round(c.temperature_2m) + '°';
       $('temp').textContent = t; $('city').textContent = p.name; $('cond').textContent = `${emoji} ${text}`;
       $('more').textContent = `Gefühlt ${Math.round(c.apparent_temperature)}° · Feuchte ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h · Sonne ${w.daily.sunrise[0].slice(11)}–${w.daily.sunset[0].slice(11)}`;
-      $('now').dataset.short = `${emoji} ${t}`;
-      $('days').innerHTML = w.daily.time.map((d, i) => `<div class="card"><div class="dim">${new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div><div style="font-size:22px">${sky(w.daily.weather_code[i])[0]}</div>${Math.round(w.daily.temperature_2m_max[i])}° <span class="dim">${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
+      $('now').dataset.short = `${emoji} ${t}`; $('wicon').textContent = emoji;
+      $('wchips').innerHTML = [['Gefühlt', Math.round(c.apparent_temperature) + '°'], ['Feuchte', c.relative_humidity_2m + '%'], ['Wind', Math.round(c.wind_speed_10m) + ' km/h'], ['Sonne', w.daily.sunrise[0].slice(11) + ' – ' + w.daily.sunset[0].slice(11)]].map(([k, v]) => `<span class="chip"><span class="dim">${k}</span> ${v}</span>`).join('');
+      $('days').innerHTML = w.daily.time.map((d, i) => `<div class="card${i === 0 ? " d0" : ""}"><div class="dim">${i === 0 ? "Heute" : new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div><div style="font-size:22px">${sky(w.daily.weather_code[i])[0]}</div>${Math.round(w.daily.temperature_2m_max[i])}° <span class="dim">${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
       tick();
     } catch { $('cond').textContent = 'Kein Internet'; }
   }
