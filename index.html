@@ -209,6 +209,7 @@
   .app { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
   .app.dc { background: #5865f2; } .app.gen { background: #ffffff22; }
   .app::before { content: ""; width: 14px; height: 14px; background: #fff; -webkit-mask: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v-2a8 8 0 0 1 16 0v2'/%3E%3Cpath d='M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1z'/%3E%3C/svg%3E"); }
+  .app.img { background: center / contain no-repeat; } .app.img::before { display: none; }
   #cdur { font-weight: 600; font-variant-numeric: tabular-nums; }
   .micon { width: 18px; height: 18px; fill: none; stroke: #ff9f43; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: blink 1.4s ease-in-out infinite alternate; }
   /* Musik in der kleinen Insel */
@@ -376,7 +377,7 @@
     if (callOn) {
       const s = Math.max(0, Math.floor((Date.now() - call.since) / 1000)), hh = Math.floor(s / 3600);
       $('cdur').textContent = (hh ? hh + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0');
-      $('capp').className = 'app ' + (call.name === 'discord' ? 'dc' : 'gen'); $('bCall').title = call.name;
+      const ca = $('capp'); ca.className = 'app ' + (call.icon ? 'img' : call.name === 'discord' ? 'dc' : 'gen'); ca.style.backgroundImage = call.icon ? `url(${call.icon})` : ''; $('bCall').title = call.name;
     }
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';

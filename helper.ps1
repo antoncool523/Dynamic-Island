@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
+Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -73,6 +74,25 @@ function Cover($thumb) {
   "data:$mime;base64," + [Convert]::ToBase64String($bytes)
 }
 
+# Symbol der App, die das Mikrofon nutzt (aus der installierten Programmdatei, z.B. Discord.exe)
+$iconCache = @{}
+function IconOf($n, $path) {
+  if ($iconCache.ContainsKey($n)) { return $iconCache[$n] }
+  $res = ''
+  try {
+    if (-not ($path -and (Test-Path -LiteralPath $path))) { $path = (Get-Process -Name $n | Where-Object { $_.Path } | Select-Object -First 1).Path }
+    if ($path) {
+      $ic = [System.Drawing.Icon]::ExtractAssociatedIcon($path)
+      $bmp = New-Object System.Drawing.Bitmap 32, 32
+      $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'
+      $g.DrawImage($ic.ToBitmap(), 0, 0, 32, 32); $g.Dispose()
+      $ms = New-Object IO.MemoryStream; $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+      $res = 'data:image/png;base64,' + [Convert]::ToBase64String($ms.ToArray())
+    }
+  } catch {}
+  $iconCache[$n] = $res; return $res
+}
+
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
@@ -106,7 +126,7 @@ while ($true) {
   # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
   if ([DateTime]::Now -ge $micNext) {
     $micNext = [DateTime]::Now.AddSeconds(2)
-    $best = @{}; $dbg = @()
+    $best = @{}; $bestPath = @{}; $dbg = @()
     try {
       $keys = @(Get-ChildItem $micBase) + @(Get-ChildItem "$micBase\NonPackaged")
       foreach ($k in $keys) {
@@ -119,11 +139,11 @@ while ($true) {
           $dbg += "$n start=$since stop=$sp"
           if ($n -match $micSkip) { continue }
           # mehrere Versionen derselben App (z.B. app-1.0.x): die neueste Nutzung zaehlt
-          if (-not $best.ContainsKey($n) -or $best[$n] -lt $since) { $best[$n] = $since }
+          if (-not $best.ContainsKey($n) -or $best[$n] -lt $since) { $best[$n] = $since; $bestPath[$n] = ($k.PSChildName -replace '#', '\') }
         }
       }
     } catch { $dbg += "fehler: $($_.Exception.Message)" }
-    $apps = @(); foreach ($n in $best.Keys) { $apps += @{ name = $n; since = $best[$n] } }
+    $apps = @(); foreach ($n in $best.Keys) { $apps += @{ name = $n; since = $best[$n]; icon = (IconOf $n $bestPath[$n]) } }
     $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps); dbg = ($dbg -join '; ') }
     if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
   }
