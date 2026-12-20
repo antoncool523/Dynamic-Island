@@ -37,9 +37,11 @@ public static class Win {
   public static string Fg() {
     IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return "";
     uint pid; GetWindowThreadProcessId(h, out pid); RECT r; GetWindowRect(h, out r);
-    bool full = r.L <= 0 && r.T <= 0 && r.R >= GetSystemMetrics(0) && r.B >= GetSystemMetrics(1);
+    bool caption = (GetWindowLong(h, -16) & 0xC00000) == 0xC00000;   // normale Fenster haben eine Titelleiste, Spiele im Vollbild nicht
+    bool full = !caption && r.L <= 0 && r.T <= 0 && r.R >= GetSystemMetrics(0) && r.B >= GetSystemMetrics(1);
     return pid + "|" + (full ? 1 : 0);
   }
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   static IAudioEndpointVolume Vol() {
     IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
@@ -82,7 +84,7 @@ $Manager = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManag
 $Props = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime]
 $Stream = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime]
 $mgr = Await ($Manager::RequestAsync()) $Manager
-$lastKey = ''; $art = ''; $send = $false
+$lastKey = ''; $art = ''; $send = $false; $lastApp = ''; $appIcon = ''
 
 $Reader = [Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType=WindowsRuntime]
 function Cover($thumb) {
@@ -207,14 +209,16 @@ while ($true) {
       $key = "$($p.Title)|$($p.Artist)"
       if ($key -ne $lastKey) { $art = ''; $lastKey = $key }
       if (-not $art) { $art = Cover $p.Thumbnail; $send = [bool]$art }
+      $appName = (("$($s.SourceAppUserModelId)" -split '[!\\/]')[-1] -replace '\.exe$', '').ToLower()
+      if ($appName -ne $lastApp) { $lastApp = $appName; $appIcon = IconOf $appName $null; $sendIcon = $true }
       $t = $s.GetTimelineProperties()
       $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
       $pos = $t.Position.TotalSeconds
       if ($playing) { $pos += ([DateTimeOffset]::Now - $t.LastUpdatedTime).TotalSeconds }
-      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $(if ($send) { $art } else { '' }); playing = $playing
+      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $(if ($send) { $art } else { '' }); appicon = $(if ($sendIcon) { $appIcon } else { '' }); app = $appName; playing = $playing
         pos = [math]::Min($pos, $t.EndTime.TotalSeconds); dur = $t.EndTime.TotalSeconds }
     }
   }
-  $send = $false
+  $send = $false; $sendIcon = $false
   [Console]::WriteLine(($out | ConvertTo-Json -Compress -Depth 3))
 }

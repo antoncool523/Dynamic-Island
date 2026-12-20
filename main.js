@@ -25,10 +25,12 @@ const DEFAULTS = {
   hour12: false, fahrenheit: false, place: '',
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
-  hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
+  hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
+  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
+// Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
+const NOT_GAMES = [...BROWSERS, 'explorer', 'applicationframehost', 'searchhost', 'shellexperiencehost', 'startmenuexperiencehost', 'textinputhost', 'lockapp', 'dynamic island', 'electron'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
 // Durchsichtige Fenster mit Grafikbeschleunigung können auf manchen PCs das System ausbremsen
 app.disableHardwareAcceleration();
@@ -43,6 +45,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
   try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
   if (!cfg.designMig) { cfg.design = 'iphone'; cfg.designMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
+  if (!cfg.hideMig) { cfg.hideBrowser = false; cfg.hideMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (cfg.place === 'Berlin') cfg.place = '';   // alter Standard: jetzt automatisch per Standort
 }
 // Nur bekannte Schlüssel mit passendem Typ übernehmen
@@ -98,7 +101,7 @@ function updateHidden() {
   if (!win || win.isDestroyed()) return;
   if (!cfg.hideAlways && !cfg.hideBrowser && !cfg.hideFullscreen && !cfg.hideApps.length) { if (hidden) { hidden = false; send('hidden', false); } return; }
   const apps = cfg.hideApps.map(a => String(a).toLowerCase().replace(/\.exe$/, ''));
-  const strong = cfg.hideAlways || (cfg.hideFullscreen && fg.full && fg.name !== 'explorer') || apps.includes(fg.name);
+  const strong = cfg.hideAlways || (cfg.hideFullscreen && fg.full && !NOT_GAMES.includes(fg.name)) || apps.includes(fg.name);
   const browser = cfg.hideBrowser && BROWSERS.includes(fg.name);
   let hide = false;
   if ((strong || browser) && !islandOpen) {

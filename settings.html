@@ -122,14 +122,15 @@
       T('seconds', 'Sekunden', 'Uhrzeit mit Sekunden'),
       T('act', 'Live-Einblendungen', 'Zeigt kurz Lautstärke, Laden, niedrigen Akku und Timer unter der Insel'),
       T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel'),
+      { k: 'actMode', type: 'seg', label: 'Weitere Aktivitäten', desc: 'Beim iPhone-Design: wenn Musik, Anruf und Timer zusammen laufen', opts: [['beside', 'Daneben'], ['inside', 'Drinnen']] },
       T('call', 'Anruf-Bubble', 'Zeigt Dauer und Mikrofon, solange Discord, Teams, Zoom oder ein Browser das Mikrofon nutzt'),
       T('bubble', 'Musik-Bubble', 'Kleine Blase mit dem aktuellen Titel'),
       T('cover', 'Cover im Bubble', 'Albumbild neben dem Titel'),
       T('wave', 'Welle im Bubble', 'Bewegte Balken während der Wiedergabe')
     ] },
     { id: 'hide', title: 'Automatisch verstecken', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', items: [
-      T('hideBrowser', 'Im Browser verschwinden', 'Im Browser wird die Insel blass und verschwindet ganz, sobald die Maus näher kommt'),
-      T('hideFullscreen', 'Bei Vollbild verschwinden', 'Spiele, Videos und Präsentationen'),
+      T('hideBrowser', 'Im Browser ausblenden', 'Im Browser wird die Insel blass und verschwindet ganz, sobald die Maus näher kommt'),
+      T('hideFullscreen', 'Bei Spielen im Vollbild verschwinden', 'Nur wenn ein Spiel oder Video im Vollbild offen ist, nicht im Browser'),
       { k: 'hideApps', type: 'applist', label: 'Weitere Programme', desc: 'Programmnamen ohne .exe, getrennt durch Komma, z. B. discord, code' },
       T('hideAlways', 'Immer verschwinden', 'Die Insel ist nur über das Tastenkürzel sichtbar'),
       T('hideReveal', 'Bei Mausnähe wieder zeigen', 'Aus: Die Insel bleibt weg, bis du das Fenster wechselst oder das Tastenkürzel drückst'),

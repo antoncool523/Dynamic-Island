@@ -378,9 +378,11 @@
   #ios { display: none; }
   body.style-iphone { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --card: #1c1c1e; --line: #ffffff10; --dim: #8e8e93; }
   body.style-iphone #hat { display: none !important; }
-  body.style-iphone #island:not(.open) { width: 124px; height: 37px; background: #000 !important; border: 0; border-radius: 20px; box-shadow: 0 6px 18px #0006; margin-top: calc(var(--top, 8px) + 0px);
+  body.style-iphone #island:not(.open) { height: 37px; background: #000 !important; border: 0; border-radius: 20px; box-shadow: 0 6px 18px #0006; margin-top: calc(var(--top, 8px) + 0px);
     transition: width .6s cubic-bezier(.34,1.5,.5,1), height .6s cubic-bezier(.34,1.5,.5,1), border-radius .4s; }
-  body.style-iphone[data-p=music] #island:not(.open) { width: 236px; } body.style-iphone[data-p=call] #island:not(.open) { width: 214px; } body.style-iphone[data-p=timer] #island:not(.open) { width: 190px; }
+  body.style-iphone { --bw: 124px; } body.style-iphone[data-p=music] { --bw: 236px; } body.style-iphone[data-p=call] { --bw: 214px; } body.style-iphone[data-p=timer] { --bw: 190px; }
+  body.style-iphone #island:not(.open) { width: calc(var(--bw) + (var(--n, 1) - 1) * 36px); }
+  body.style-iphone[data-m=inside] #bubbles { display: none; }
   body.style-iphone #island:not(.open)::after { display: none; }
   body.style-iphone #small { display: none !important; }
   body.style-iphone:not(.open) #ios { display: flex; }
@@ -389,10 +391,10 @@
   body.style-iphone[data-p=music] #ios, body.style-iphone[data-p=call] #ios, body.style-iphone[data-p=timer] #ios { opacity: 1; }
   #il, #ir { display: flex; align-items: center; gap: 8px; }
   #iart, #iapp, #itim, #ieq, #imic { display: none; }
-  body[data-p=music] #iart { display: block; width: 25px; height: 25px; border-radius: 8px; object-fit: cover; } body[data-p=music] #ieq { display: flex; height: 20px; }
+  body[data-vis~=music] #iart:not([hidden]) { display: block; width: 25px; height: 25px; border-radius: 8px; object-fit: cover; } body[data-p=music] #ieq { display: flex; height: 20px; } #iart[hidden] { display: none !important; }
   body[data-p=music] #ieq i { background: var(--art); width: 3px; }
-  body[data-p=call] #iapp { display: grid; width: 25px; height: 25px; } body[data-p=call] #imic { display: block; width: 17px; height: 17px; stroke: #34c759; } body[data-p=call] #itx { color: #34c759; font-variant-numeric: tabular-nums; }
-  body[data-p=timer] #itim { display: block; stroke: #ff9f0a; width: 22px; height: 22px; } body[data-p=timer] #itx { color: #ff9f0a; font-variant-numeric: tabular-nums; }
+  body[data-vis~=call] #iapp { display: grid; width: 25px; height: 25px; } body[data-p=call] #imic { display: block; width: 17px; height: 17px; stroke: #34c759; } body[data-p=call] #itx { color: #34c759; font-variant-numeric: tabular-nums; }
+  body[data-vis~=timer] #itim { display: block; stroke: #ff9f0a; width: 22px; height: 22px; } body[data-p=timer] #itx { color: #ff9f0a; font-variant-numeric: tabular-nums; }
   body.style-iphone #island.open { background: #000 !important; border: 1px solid #ffffff14; border-radius: 46px; box-shadow: 0 24px 70px #000c;
     transition: width .6s cubic-bezier(.34,1.45,.5,1), height .6s cubic-bezier(.34,1.45,.5,1), border-radius .4s; }
   body.style-iphone #island::before { display: none !important; }
@@ -425,7 +427,7 @@
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
   <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
-  <div id="ios"><span id="il"><img id="iart" alt=""><span class="app" id="iapp"></span><svg id="itim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span id="ir"><span class="eq" id="ieq"><i></i><i></i><i></i><i></i><i></i></span><span id="itx"></span><svg id="imic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span></div>
+  <div id="ios"><span id="il"><img id="iart" alt="" hidden><span class="app" id="iapp"></span><svg id="itim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span id="ir"><span class="eq" id="ieq"><i></i><i></i><i></i><i></i><i></i></span><span id="itx"></span><svg id="imic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
@@ -528,8 +530,10 @@
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (moved) return; open(); };
+  $('ios').onclick = () => { if (moved) return; const p = document.body.dataset.p; if (p === 'music') show('music'); else if (p === 'call' || p === 'timer') show('home'); open(p !== 'none'); };
+  $('bCall').onclick = () => { show('home'); open(true); };
   box.addEventListener('pointerdown', e => {
-    if (cfg.lockPos || e.button !== 0 || e.target.closest('button,input,textarea,select,.bub') || !e.target.closest('#small,nav')) return;
+    if (cfg.lockPos || e.button !== 0 || e.target.closest('button,input,textarea,select,.bub') || !e.target.closest('#small,#ios,nav')) return;
     drag = { x: e.screenX, y: e.screenY, on: false };
   });
   document.addEventListener('pointermove', e => {
@@ -545,7 +549,7 @@
   $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
+  let appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -580,9 +584,13 @@
     // iPhone-Kompaktansicht: wichtigste Aktivität links/rechts, die anderen als kleine Kapsel daneben
     const acts = [callOn && 'call', (end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';
     document.body.dataset.p = p;
+    const inside = cfg.actMode === 'inside';
+    document.body.dataset.vis = inside ? acts.join(' ') : p; document.body.dataset.m = inside ? 'inside' : 'beside';
+    document.body.style.setProperty('--n', inside ? Math.max(1, acts.length) : 1);
     if (p === 'call') { $('itx').textContent = $('cdur').textContent; const ia = $('iapp'); ia.className = $('capp').className; ia.style.backgroundImage = $('capp').style.backgroundImage; }
     if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Fertig!') : mmss((Date.now() - sw) / 1000);
-    if (p === 'music' && lastArt && $('iart').getAttribute('src') !== lastArt) $('iart').src = lastArt;
+    const mi = lastArt || appIcon;   // Cover, sonst Symbol der Musik-App, sonst nichts
+    $('iart').hidden = !mi; if (mi && $('iart').getAttribute('src') !== mi) $('iart').src = mi;
     $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); 
   }
 
@@ -626,6 +634,7 @@
   bridge?.on('state', s => {
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
+    if (media?.appicon) appIcon = media.appicon; if (!media) appIcon = '';
     if (s.sound === true) lastSoundTs = Date.now();
     soundKnown = s.sound === true || s.sound === false;
     const audible = !!media?.playing && (!soundKnown || s.sound === true);
