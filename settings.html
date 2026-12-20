@@ -36,7 +36,7 @@
   .sw { width: 44px; height: 26px; border-radius: 13px; background: #ffffff22; position: relative; cursor: pointer; transition: background .2s; flex: none; }
   .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
   .sw.on { background: var(--accent); } .sw.on::after { transform: translateX(18px); }
-  .designs { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 8px; background: none !important; padding: 4px 14px 14px !important; }
+  .designs { display: grid !important; grid-template-columns: repeat(6, 1fr); gap: 6px; background: none !important; padding: 4px 14px 14px !important; }
   .designs button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px 10px !important; border-radius: 14px !important; background: #ffffff08 !important; border: 1px solid #ffffff12 !important; }
   .designs button.on { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; border-color: var(--accent) !important; }
   .designs i { display: grid; place-items: center; width: 100%; height: 54px; } .designs i b { width: 44%; height: 9px; border-radius: 5px; opacity: .85; }
@@ -166,6 +166,7 @@
     ['hell', 'Hell', 'background:#f6f6fa;border:1px solid #0002;border-radius:10px', '#16161d'],
     ['neon', 'Neon', 'background:#04040a;border:1px solid #19f6ff;border-radius:3px;box-shadow:0 0 10px #19f6ff88', '#19f6ff'],
     ['oled', 'Minimal', 'background:#000;border:1px solid #ffffff30;border-radius:8px', '#fff'],
+    ['liquid', 'Liquid', 'background:linear-gradient(135deg,#ffffff50,#ffffff10 45%,#ffffff22),#2a2f48;border:1px solid #ffffff70;border-radius:14px;box-shadow:inset 0 2px 1px #ffffffaa', '#fff'],
     ['retro', 'Retro', 'background:#140d03;border:2px solid #ffb00090;border-radius:3px', '#ffb000']
   ];
   function item(i) {
