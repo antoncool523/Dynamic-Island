@@ -98,7 +98,7 @@
       { k: 'color', type: 'color', label: 'Farbe', desc: 'Akzentfarbe für Regler, Tabs und Wellen' },
       { k: 'scale', type: 'range', min: 85, max: 115, label: 'Größe', fmt: v => v + ' %' },
       { k: 'top', type: 'range', min: 0, max: 40, label: 'Abstand zum oberen Rand', fmt: v => v + ' px' },
-      { k: 'opacity', type: 'range', min: 85, max: 100, label: 'Deckkraft', desc: 'Wie undurchsichtig der Hintergrund ist', fmt: v => v + ' %' },
+      { k: 'opacity', type: 'range', min: 94, max: 100, label: 'Deckkraft', desc: 'Wie undurchsichtig der Hintergrund ist', fmt: v => v + ' %' },
       { k: 'theme', type: 'seg', label: 'Stil', desc: 'Reines Schwarz oder mit Farbverlauf in der Akzentfarbe', opts: [['black', 'Schwarz'], ['tint', 'Farbverlauf']] },
       T('lights', 'Lichterkette', 'Bunte, blinkende Punkte rund um die Insel')
     ] },
@@ -130,7 +130,7 @@
       { k: 'clipMax', type: 'range', min: 3, max: 30, label: 'Anzahl Einträge', fmt: v => v }
     ] },
     { id: 'weather', title: 'Wetter und Einheiten', icon: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', items: [
-      { k: 'place', type: 'text', label: 'Ort', desc: 'Stadt für das Wetter, z. B. Hamburg' },
+      { k: 'place', type: 'text', label: 'Ort', desc: 'Leer lassen = automatisch nach deinem Standort, sonst z. B. Hamburg' },
       T('hour12', '12-Stunden-Uhr', 'Zeigt AM/PM statt 24 Stunden'),
       T('fahrenheit', 'Fahrenheit', 'Temperatur in °F statt °C')
     ] },

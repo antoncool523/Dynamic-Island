@@ -22,7 +22,7 @@ const DEFAULTS = {
   mode: 'hover', delay: 0, autostart: false, hotkey: 'Control+Alt+I', display: 0, anim: true,
   color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
   weather: true, bubble: true, wave: true, cover: true, seconds: false,
-  hour12: false, fahrenheit: false, place: 'Berlin',
+  hour12: false, fahrenheit: false, place: '',
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
@@ -42,6 +42,7 @@ let win, settingsWin, tray, helper, clips = [], helperTries = 0, quitting = fals
 const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
   try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
+  if (cfg.place === 'Berlin') cfg.place = '';   // alter Standard: jetzt automatisch per Standort
 }
 // Nur bekannte Schlüssel mit passendem Typ übernehmen
 function setCfg(patch, save = true) {
@@ -149,7 +150,7 @@ else app.whenReady().then(() => {
   registerHotkey();
 
   ipcMain.on('hover', (_, over) => win.setIgnoreMouseEvents(!over, { forward: true }));
-  ipcMain.on('typing', (_, on) => { win.setFocusable(on); win.setSkipTaskbar(true); if (on) win.focus(); });
+  ipcMain.on('typing', (_, on) => { win.setFocusable(on); win.setSkipTaskbar(true); if (on) { win.show(); win.focus(); win.webContents.focus(); } });
   ipcMain.on('media', (_, k) => KEYS[k] && command('key ' + KEYS[k]));
   ipcMain.on('volume', (_, v) => command('vol ' + Math.min(100, Math.max(0, Number(v) || 0))));
   ipcMain.on('seek', (_, s) => command('seek ' + Math.max(0, Number(s) || 0)));
@@ -195,7 +196,7 @@ else app.whenReady().then(() => {
     const tot = os.totalmem(), used = tot - os.freemem();
     send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round(used / tot * 100), ramUsed: used / GB, ramTotal: tot / GB, disk, up: os.uptime(), cores: os.cpus().length });
   }
-  setInterval(sendSys, 2000);
+  setInterval(sendSys, 1000);
   ipcMain.on('openState', () => setTimeout(sendSys, 150));
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);

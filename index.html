@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <style>
   :root { --accent: #7c8cff; --card: #ffffff0d; --line: #ffffff14; --dim: #ffffff80; }
   * { box-sizing: border-box; }
@@ -179,11 +179,13 @@
   .wd { font-size: 11px; padding: 2px 0 !important; } .today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
   .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
   .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+  .rw { position: relative; display: grid; place-items: center; } .ringw .rw svg { transform: rotate(-90deg); }
+  .ringw svg.spark { width: 70%; height: 22px; transform: none; margin-top: 6px; } .spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .ringw:has(#h_disk) .spark { display: none; }
   .sub { font-size: 11px; margin-top: 1px; }
-  .ringw svg { width: 92px; height: 92px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
+  .ringw .rw svg { width: 88px; height: 88px; } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
   .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1);  }
   .ringw svg { overflow: visible; }
-  .rnum { position: absolute; top: 50%; margin-top: -26px; font-size: 20px; font-weight: 600; }
+  .rnum { position: absolute; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 600; }
   /* v7 */
   #time { font-size: 15px; }
   body.playing #island:not(.open) { box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 0 .5px #000, inset 0 1px 0 #ffffff22; }
@@ -446,9 +448,9 @@
 
   async function weather() {
     try {
-      const name = cfg.place;
-      const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(name))).json();
-      const p = g.results?.[0];
+      let p;
+      if (cfg.place.trim()) p = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(cfg.place.trim()))).json()).results?.[0];
+      else { const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json(); p = { latitude: g.latitude, longitude: g.longitude, name: g.city || g.region || 'Standort' }; }
       if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
       const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
       const c = w.current, [emoji, text] = sky(c.weather_code), t = Math.round(c.temperature_2m) + '°';
@@ -470,7 +472,7 @@
   }).join('');
 
   // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
-  let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: 'Berlin', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
+  let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
   function applyCfg() {
     for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call', 'act']) document.body.classList.toggle('no-' + k, !cfg[k]);
@@ -478,7 +480,7 @@
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
     const r = document.documentElement.style;
-    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(85, cfg.opacity) / 100);
+    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
     $('timers').innerHTML = '<span class="dim">Timer</span>' + cfg.timers.map(m => `<button data-min="${m}">${m} min</button>`).join('') + '<button data-sw>⏱ Stoppuhr</button><button data-min="0">Stopp</button><span id="timer"></span>';
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
@@ -512,11 +514,13 @@
   $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); sel = todayKey(); drawCal(); };
   drawCal();
   // System
-  const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div><div class="dim sub" id="s_${id}"></div></div>`;
+  const ring = (id, label) => `<div class="ringw"><div class="rw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div></div><div class="dim">${label}</div><div class="dim sub" id="s_${id}"></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="h_${id}" points=""/></svg></div>`;
   $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher') + ring('disk', 'Festplatte');
+  const hist = { cpu: [], ram: [] };
   const setRing = (id, v) => { $('r_' + id).style.strokeDashoffset = 213.6 * (1 - Math.min(100, v) / 100); $('n_' + id).textContent = Math.round(v) + '%'; };
   bridge?.on('sys', s => {
     setRing('cpu', s.cpu); setRing('ram', s.ram);
+    for (const k of ['cpu', 'ram']) { const a = hist[k]; a.push(s[k]); if (a.length > 40) a.shift(); $('h_' + k).setAttribute('points', a.map((v, i) => `${(i / 39 * 100 + (40 - a.length) / 39 * 100).toFixed(1)},${(22 - v / 100 * 20).toFixed(1)}`).join(' ')); }
     $('s_cpu').textContent = s.cores + ' Kerne'; $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', ',') + ' / ' + s.ramTotal.toFixed(0) + ' GB';
     if (s.disk) { const u = s.disk.total - s.disk.free; setRing('disk', u / s.disk.total * 100); $('s_disk').textContent = Math.round(s.disk.free) + ' GB frei'; }
     const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
