@@ -115,7 +115,7 @@ function IconOf($n, $path) {
       $res = 'data:image/png;base64,' + [Convert]::ToBase64String($ms.ToArray())
     }
   } catch {}
-  $iconCache[$n] = $res; return $res
+  if ($res) { $iconCache[$n] = $res }; return $res
 }
 
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
@@ -135,6 +135,11 @@ while ($true) {
     switch ($cmd) {
       'vol'  { [Win]::Set([float]$arg / 100) }
       'key'  { [Win]::keybd_event([byte]$arg, 0, 0, [UIntPtr]::Zero); [Win]::keybd_event([byte]$arg, 0, 2, [UIntPtr]::Zero) }
+      'icon' {
+        $data = ''
+        foreach ($n in ("$($arg[1])" -split ',')) { if ($n) { $d = IconOf $n $null; if ($d) { $data = $d; break } } }
+        [Console]::WriteLine((@{ icon = @{ key = "$($arg[0])"; data = $data } } | ConvertTo-Json -Compress -Depth 3))
+      }
       'seek' { if ($s) { $null = $s.TryChangePlaybackPositionAsync([long]([double]$arg * 10000000)) } }
     }
     $line = $reader.ReadLineAsync()

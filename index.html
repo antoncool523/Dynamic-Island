@@ -423,11 +423,22 @@
   body.style-iphone .bub { height: 37px; background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; padding: 0 10px; border-radius: 20px; }
   body.style-iphone #bCall #cdur, body.style-iphone #bCall .micon, body.style-iphone #bmusic #btitle, body.style-iphone #bmusic .eq { display: none; }
   body.style-iphone #act, body.style-iphone #tip { background: #000 !important; border: 0; border-radius: 26px; box-shadow: 0 10px 30px #000a; }
+  /* Benachrichtigungs-Banner */
+  #nb { display: none; }
+  body.style-iphone #island.notif:not(.open) { width: 400px; height: 78px; border-radius: 40px; }
+  body.style-iphone #island.notif #nb { display: flex; align-items: center; gap: 14px; height: 78px; padding: 0 22px 0 16px; cursor: pointer; animation: in .4s .1s both; }
+  body.style-iphone #island.notif #ios { display: none !important; } body.style-iphone .notif ~ #bubbles { display: none; } .notif ~ #act { display: none; }
+  #nbimg { width: 46px; height: 46px; flex: none; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #5e5ce6, #0a84ff); display: grid; place-items: center; }
+  #nbimg img { width: 100%; height: 100%; object-fit: cover; } #nbimg img[hidden], #nbl[hidden] { display: none; } #nbl { font-size: 22px; font-weight: 700; }
+  #nbt { display: flex; flex-direction: column; min-width: 0; gap: 2px; } #nbtitle { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #nbbody { font-size: 13px; color: #c7c7cc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  #atxt { overflow: hidden; text-overflow: ellipsis; }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
   <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
   <div id="ios"><span id="il"><img id="iart" alt="" hidden><span class="app" id="iapp"></span><svg id="itim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span id="ir"><span class="eq" id="ieq"><i></i><i></i><i></i><i></i><i></i></span><span id="itx"></span><svg id="imic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span></div>
+  <div id="nb" hidden><span id="nbimg"><img id="nbi" alt="" hidden><b id="nbl"></b></span><span id="nbt"><b id="nbtitle"></b><span id="nbbody"></span></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
@@ -516,7 +527,7 @@
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
 
   let tabKept = false;
-  const open = (keep) => { $('tip').hidden = true; if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on') || $('calendar').classList.contains('on')); };
+  const open = (keep) => { $('tip').hidden = true; box.classList.remove('notif'); if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on') || $('calendar').classList.contains('on')); };
   const close = () => { box.classList.remove('open'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => { if (box.classList.contains('open')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
@@ -547,6 +558,21 @@
     drag = null;
   });
   $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };
+  // App-Nachrichten: iPhone-Banner, bei anderen Designs als Einblendung
+  let nTimer, curApp = '', appIcons = {};
+  const hideNotif = () => { box.classList.remove('notif'); setTimeout(() => $('nb').hidden = true, 400); };
+  function fillIcon(data) { const im = $('nbi'); if (data && !$('nbi').dataset.own) { im.src = data; im.hidden = false; $('nbl').hidden = true; } }
+  bridge?.on('icon', i => { appIcons[i.appId] = i.data; if (i.appId === curApp) fillIcon(i.data); });
+  bridge?.on('notif', n => {
+    if (cfg.notify === false || box.classList.contains('open')) return;
+    if ((cfg.design || 'iphone') !== 'iphone') { act('🔔', (n.title + (n.body ? ': ' + n.body : '')).slice(0, 70)); return; }
+    curApp = n.appId; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
+    const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
+    $('nbtitle').textContent = n.title; $('nbbody').textContent = n.body || n.app;
+    $('nb').hidden = false; void $('nb').offsetWidth; box.classList.add('notif');
+    clearTimeout(nTimer); nTimer = setTimeout(hideNotif, 5500);
+  });
+  $('nb').onclick = () => { clearTimeout(nTimer); hideNotif(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
   let appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
@@ -701,7 +727,7 @@
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
   function applyCfg() {
-    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call', 'act']) document.body.classList.toggle('no-' + k, !cfg[k]);
+    for (const k of ['weather', 'battery', 'bubble', 'wave', 'cover', 'call', 'act', 'notify']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');

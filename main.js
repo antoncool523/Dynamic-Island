@@ -26,7 +26,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
+  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -76,6 +76,58 @@ function registerHotkey() {
 }
 
 const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch, data);
+// ---- App-Benachrichtigungen: Windows legt jede Toast-Meldung in wpndatabase.db ab
+const iconByApp = {};
+const WPN = process.env.DI_WPN || path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Notifications', 'wpndatabase.db');
+const GENERIC = new Set(['com', 'org', 'net', 'www', 'squirrel', 'microsoft', 'windows', 'app', 'exe', 'desktop', 'inc', 'the', 'store', 'client', 'application']);
+let wpnLast = -1, wpnErr = '';
+function wpnQuery(sql, ...args) {
+  const { DatabaseSync } = require('node:sqlite');
+  const run = file => { const db = new DatabaseSync(file, { readOnly: true }); try { return db.prepare(sql).all(...args); } finally { db.close(); } };
+  try { return run(WPN); }
+  catch {   // gesperrt oder ohne Zugriff auf die WAL-Datei: Kopie lesen
+    const dir = path.join(os.tmpdir(), 'di-wpn'); fs.mkdirSync(dir, { recursive: true });
+    for (const ext of ['', '-wal', '-shm']) { try { fs.copyFileSync(WPN + ext, path.join(dir, 'w.db' + ext)); } catch {} }
+    return run(path.join(dir, 'w.db'));
+  }
+}
+const xmlText = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').trim();
+function readImage(src) {
+  try {
+    let f = src.replace(/^file:\/+/i, '');
+    f = decodeURIComponent(f);
+    const ext = path.extname(f).toLowerCase().slice(1);
+    if (!['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico'].includes(ext) || !fs.existsSync(f) || fs.statSync(f).size > 400000) return '';
+    return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,` + fs.readFileSync(f).toString('base64');
+  } catch { return ''; }
+}
+function parseToast(blob, appId) {
+  const b = Buffer.from(blob || []);
+  const xml = (b[0] === 0xFF && b[1] === 0xFE) || (b.length > 3 && b[1] === 0 && b[3] === 0) ? b.toString('utf16le') : b.toString('utf8');   // UTF-16 oder UTF-8
+  const texts = [...xml.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/gi)].map(x => xmlText(x[1])).filter(Boolean);
+  if (!texts.length) return null;
+  const im = xml.match(/<image\b[^>]*placement="appLogoOverride"[^>]*src="([^"]+)"/i) || xml.match(/<image\b[^>]*src="([^"]+)"[^>]*placement="appLogoOverride"/i);
+  const segs = String(appId || '').toLowerCase().split(/[!._\\/ ]+/).filter(s => s.length >= 3 && !GENERIC.has(s));
+  const name = segs.length ? segs[segs.length - 1] : '';
+  return { appId: String(appId || '').replace(/[^A-Za-z0-9._!-]/g, ''), app: name ? name[0].toUpperCase() + name.slice(1) : 'Nachricht', cands: [...new Set(segs.reverse().map(s => s.replace(/[^a-z0-9._-]/g, '')))].slice(0, 4), title: texts[0].slice(0, 80), body: texts.slice(1).join(' ').slice(0, 160), img: im ? readImage(xmlText(im[1])) : '' };
+}
+function pollNotifications() {
+  if (!cfg.notify || !fs.existsSync(WPN)) return;
+  try {
+    const mx = wpnQuery('SELECT MAX(Id) AS m FROM Notification')[0]?.m ?? 0;
+    if (wpnLast < 0 || mx < wpnLast) { wpnLast = mx; return; }   // beim Start alte Meldungen ignorieren
+    if (mx === wpnLast) return;
+    const rows = wpnQuery("SELECT n.Id AS id, n.Payload AS p, h.PrimaryId AS app FROM Notification n LEFT JOIN NotificationHandler h ON n.HandlerId = h.RecordId WHERE n.Type = 'toast' AND n.Id > ? ORDER BY n.Id LIMIT 10", wpnLast);
+    wpnLast = mx;
+    for (const r of rows) {
+      const n = parseToast(r.p, r.app);
+      if (!n || /dynamic[ .-]?island/i.test(n.appId)) continue;
+      n.icon = iconByApp[n.appId] || '';
+      if (!(n.appId in iconByApp) && n.cands.length) command(`icon ${n.appId || 'x'} ${n.cands.join(',')}`);
+      send('notif', n);
+    }
+  } catch (e) { if (String(e.message) !== wpnErr) { wpnErr = String(e.message); logCrash('benachrichtigungen:', wpnErr); } }
+}
 const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n');
 
 function startHelper() {
@@ -89,7 +141,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.fg) { fg = o.fg; updateHidden(); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
@@ -205,6 +257,7 @@ else app.whenReady().then(() => {
     send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, perCore, ram: Math.round(used / tot * 100), ramUsed: used / GB, ramTotal: tot / GB, up: os.uptime(), cores: cur.length });
   }
   setInterval(sendSys, 1000);
+  setInterval(pollNotifications, 1500);
   ipcMain.on('openState', () => setTimeout(sendSys, 150));
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
