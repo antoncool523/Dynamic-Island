@@ -93,21 +93,25 @@ while ($true) {
   # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
   if ([DateTime]::Now -ge $micNext) {
     $micNext = [DateTime]::Now.AddSeconds(2)
-    $apps = @()
+    $best = @{}; $dbg = @()
     try {
       $keys = @(Get-ChildItem $micBase) + @(Get-ChildItem "$micBase\NonPackaged")
       foreach ($k in $keys) {
         if ($k.PSChildName -eq 'NonPackaged') { continue }
         $p = Get-ItemProperty $k.PSPath
-        if ($p.LastUsedTimeStart -gt 0 -and $p.LastUsedTimeStop -eq 0) {
+        $st = [long]$p.LastUsedTimeStart; $sp = [long]$p.LastUsedTimeStop
+        if ($st -gt 0 -and $st -gt $sp) {
           $n = (($k.PSChildName -split '#')[-1] -replace '\.exe$', '').ToLower()
+          $since = ([DateTimeOffset][DateTime]::FromFileTimeUtc($st)).ToUnixTimeMilliseconds()
+          $dbg += "$n start=$since stop=$sp"
           if ($n -match $micSkip) { continue }
-          $since = ([DateTimeOffset][DateTime]::FromFileTimeUtc([long]$p.LastUsedTimeStart)).ToUnixTimeMilliseconds()
-          $apps += @{ name = $n; since = $since }
+          # mehrere Versionen derselben App (z.B. app-1.0.x): die neueste Nutzung zaehlt
+          if (-not $best.ContainsKey($n) -or $best[$n] -lt $since) { $best[$n] = $since }
         }
       }
-    } catch {}
-    $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps) }
+    } catch { $dbg += "fehler: $($_.Exception.Message)" }
+    $apps = @(); foreach ($n in $best.Keys) { $apps += @{ name = $n; since = $best[$n] } }
+    $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps); dbg = ($dbg -join '; ') }
     if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
   }
   if ([DateTime]::Now -lt $next) { continue }
