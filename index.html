@@ -284,6 +284,71 @@
   /* Notizen */
   #note { flex: 1; resize: none; padding: 16px 18px; font: inherit; font-size: 15px; line-height: 1.65; color: #fff; caret-color: var(--accent); background: linear-gradient(160deg, #ffffff10, #ffffff06); border: 1px solid #ffffff16; border-radius: 22px; outline: none; transition: box-shadow .2s, border-color .2s; }
   #note:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  /* ===== Designs ===== */
+  /* Hell */
+  body.style-hell { color: #16161d; --dim: #16161d99; --line: #00000014; --card: #0000000b; }
+  body.style-hell #island { background: #f4f4f8 !important; border-color: #00000018; box-shadow: 0 10px 30px #0003, inset 0 1px 0 #fff; }
+  body.style-hell #island.open { background: radial-gradient(520px 260px at 8% -12%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), radial-gradient(460px 260px at 100% 115%, color-mix(in srgb, var(--art) 20%, transparent), transparent 70%), #f7f7fb !important; box-shadow: 0 26px 60px #0004, 0 0 0 .5px #0002; }
+  body.style-hell .card, body.style-hell .mcard, body.style-hell #hmusic, body.style-hell .grid button, body.style-hell #clips button, body.style-hell #note, body.style-hell #cnote, body.style-hell .days .card, body.style-hell .whero, body.style-hell .hero { background: #ffffffb8 !important; border: 1px solid #0000000f !important; box-shadow: 0 2px 8px #0000000d; }
+  body.style-hell .hero, body.style-hell .whero { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 24%, #fff), #ffffffc0) !important; }
+  body.style-hell .days .card.d0 { background: color-mix(in srgb, var(--accent) 30%, #fff) !important; }
+  body.style-hell .grid button:hover, body.style-hell #clips button:hover { background: color-mix(in srgb, var(--accent) 20%, #fff) !important; box-shadow: 0 6px 16px #0002; }
+  body.style-hell button:hover { background: #00000014; }
+  body.style-hell nav button.on { background: color-mix(in srgb, var(--accent) 22%, #fff); color: #16161d; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); }
+  body.style-hell nav button:hover { color: #16161d; }
+  body.style-hell input[type=text], body.style-hell textarea, body.style-hell #note, body.style-hell #cnote { color: #16161d; }
+  body.style-hell #bigtime { background: linear-gradient(180deg, #16161d 20%, color-mix(in srgb, var(--accent) 80%, #000)); -webkit-background-clip: text; font-weight: 300; }
+  body.style-hell #temp { background: linear-gradient(135deg, #16161d, var(--accent)); -webkit-background-clip: text; color: transparent; }
+  body.style-hell #stitle, body.style-hell #btitle, body.style-hell #hwx { color: #16161dd0; }
+  body.style-hell .chip, body.style-hell .mbar { background: #0000000d; }
+  body.style-hell .grid svg { color: color-mix(in srgb, var(--accent) 75%, #000); }
+  body.style-hell #cgrid i.day:nth-child(7n+6), body.style-hell #cgrid i.day:nth-child(7n) { color: #16161d80; }
+  body.style-hell .day:hover { background: #00000012 !important; }
+  body.style-hell .ctrl button { background: #0000000f; } body.style-hell .ctrl button[data-media=play] { background: #16161d; color: #fff; }
+  body.style-hell #wave i { background: linear-gradient(var(--art), color-mix(in srgb, var(--art) 40%, #fff)); }
+  body.style-hell .bub, body.style-hell #act, body.style-hell #tip { background: #fffffff2 !important; color: #16161d; border-color: #00000018; box-shadow: 0 8px 22px #0003; }
+  body.style-hell .mv small { color: #16161d80; } body.style-hell #timers button { background: #0000000d; }
+  /* Neon */
+  body.style-neon { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; --line: color-mix(in srgb, var(--accent) 45%, transparent); --card: transparent; }
+  body.style-neon #island { background: #04040a !important; border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 50%, transparent), inset 0 0 16px color-mix(in srgb, var(--accent) 12%, transparent); }
+  body.style-neon #island.open { border-radius: 10px; background: linear-gradient(transparent 50%, #0004 50%) 0 0 / 100% 4px, radial-gradient(500px 240px at 50% -20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), #04040a !important; box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent); }
+  body.style-neon .card, body.style-neon .mcard, body.style-neon #hmusic, body.style-neon .grid button, body.style-neon #clips button, body.style-neon #note, body.style-neon #cnote, body.style-neon .days .card, body.style-neon .whero, body.style-neon .hero, body.style-neon .chip, body.style-neon #timers button, body.style-neon input[type=text] { background: transparent !important; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent) !important; border-radius: 4px !important; box-shadow: none; }
+  body.style-neon button { border-radius: 4px; } body.style-neon button:hover, body.style-neon .grid button:hover, body.style-neon #clips button:hover { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+  body.style-neon nav button.on { background: transparent; color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 4px; text-shadow: 0 0 8px var(--accent); }
+  body.style-neon #bigtime, body.style-neon #temp, body.style-neon .mv, body.style-neon #title { background: none; color: var(--accent); -webkit-text-fill-color: var(--accent); text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 80%, transparent); font-weight: 400; }
+  body.style-neon #cover { border-radius: 4px; box-shadow: 0 0 26px color-mix(in srgb, var(--art) 70%, transparent); }
+  body.style-neon .ctrl button[data-media=play] { background: var(--accent); color: #000; border-radius: 6px; box-shadow: 0 0 22px var(--accent); }
+  body.style-neon .ctrl button { border-radius: 6px; }
+  body.style-neon .day.today { background: transparent !important; box-shadow: 0 0 0 1px var(--accent), 0 0 16px var(--accent); color: var(--accent); }
+  body.style-neon .day { border-radius: 4px !important; } body.style-neon .day.sel { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); background: transparent; }
+  body.style-neon .bub, body.style-neon #act, body.style-neon #tip { background: #04040af5 !important; border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 50%, transparent); }
+  body.style-neon .mbar i, body.style-neon .cores i { box-shadow: 0 0 10px var(--c); }
+  /* Minimal (OLED) */
+  body.style-oled { --card: #ffffff08; --line: #ffffff12; }
+  body.style-oled #island, body.style-oled #island.open { background: #000 !important; border-color: #ffffff1c; box-shadow: none; }
+  body.style-oled #island.open { border-radius: 22px; }
+  body.style-oled .card, body.style-oled .mcard, body.style-oled #hmusic, body.style-oled .grid button, body.style-oled #clips button, body.style-oled #note, body.style-oled #cnote, body.style-oled .days .card, body.style-oled .whero, body.style-oled .hero { background: #ffffff08 !important; border: 1px solid #ffffff10 !important; border-radius: 14px; box-shadow: none; }
+  body.style-oled .grid button:hover { background: #ffffff14 !important; box-shadow: none; transform: none; }
+  body.style-oled nav button.on { background: #ffffff18; box-shadow: none; }
+  body.style-oled #bigtime { background: none; color: #fff; -webkit-text-fill-color: #fff; font-weight: 200; }
+  body.style-oled section.on { animation: none; }
+  body.style-oled #cover, body.style-oled #hmusic img, body.style-oled .ctrl button[data-media=play] { box-shadow: none; }
+  body.style-oled .grid svg { color: #fff; } body.style-oled .days .card.d0 { background: #ffffff18 !important; }
+  body.style-oled .day.today { background: #fff !important; color: #000; box-shadow: none; } body.style-oled .day.sel { background: transparent; box-shadow: inset 0 0 0 1px #ffffff70; }
+  body.style-oled .hat, body.style-oled #wave i { background: #fff; }
+  /* Retro */
+  body.style-retro { --accent: #ffb000; --art: #ffb000; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; color: #ffb000; --dim: #ffb00099; --line: #ffb00040; --card: #ffb00010; }
+  body.style-retro #island, body.style-retro #island.open { background: #140d03 !important; border: 2px solid #ffb00080; border-radius: 8px; box-shadow: 0 0 26px #ffb00030, inset 0 0 40px #ffb0001c; }
+  body.style-retro #island::before { display: block !important; opacity: .55 !important; z-index: 9; background: repeating-linear-gradient(0deg, #0000 0 2px, #0006 2px 3px) !important; border-radius: inherit; }
+  body.style-retro .card, body.style-retro .mcard, body.style-retro #hmusic, body.style-retro .grid button, body.style-retro #clips button, body.style-retro #note, body.style-retro #cnote, body.style-retro .days .card, body.style-retro .whero, body.style-retro .hero, body.style-retro .chip, body.style-retro input[type=text] { background: transparent !important; border: 1px dashed #ffb00070 !important; border-radius: 3px !important; box-shadow: none; color: #ffb000; }
+  body.style-retro button { border-radius: 3px; color: #ffb000; } body.style-retro button:hover, body.style-retro .grid button:hover, body.style-retro #clips button:hover { background: #ffb00026 !important; box-shadow: none; }
+  body.style-retro nav button.on { background: #ffb000; color: #140d03; box-shadow: none; border-radius: 3px; }
+  body.style-retro #bigtime, body.style-retro #temp, body.style-retro .mv, body.style-retro #title { background: none; color: #ffb000; -webkit-text-fill-color: #ffb000; text-shadow: 0 0 12px #ffb00099; font-weight: 400; }
+  body.style-retro #cover { border-radius: 3px; box-shadow: none; filter: sepia(1) saturate(1.8) hue-rotate(-12deg); }
+  body.style-retro .ctrl button[data-media=play] { background: #ffb000; color: #140d03; border-radius: 4px; box-shadow: none; } body.style-retro .ctrl button { border-radius: 4px; }
+  body.style-retro .day { border-radius: 3px !important; } body.style-retro .day.today { background: #ffb000 !important; color: #140d03; box-shadow: none; } body.style-retro .day.sel { background: transparent; box-shadow: inset 0 0 0 1px #ffb000; }
+  body.style-retro .bub, body.style-retro #act, body.style-retro #tip { background: #140d03f5 !important; border: 1px dashed #ffb00080; border-radius: 6px; color: #ffb000; }
+  body.style-retro .grid svg { color: #ffb000; } body.style-retro #wave i, body.style-retro .eq i { background: #ffb000; } body.style-retro section.on { animation: none; }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
@@ -551,6 +616,7 @@
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
+    for (const d of ['aurora', 'hell', 'neon', 'oled', 'retro']) document.body.classList.toggle('style-' + d, (cfg.design || 'aurora') === d);
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');

@@ -36,6 +36,10 @@
   .sw { width: 44px; height: 26px; border-radius: 13px; background: #ffffff22; position: relative; cursor: pointer; transition: background .2s; flex: none; }
   .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
   .sw.on { background: var(--accent); } .sw.on::after { transform: translateX(18px); }
+  .designs { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 8px; background: none !important; padding: 4px 14px 14px !important; }
+  .designs button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px 10px !important; border-radius: 14px !important; background: #ffffff08 !important; border: 1px solid #ffffff12 !important; }
+  .designs button.on { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; border-color: var(--accent) !important; }
+  .designs i { display: grid; place-items: center; width: 100%; height: 54px; } .designs i b { width: 44%; height: 9px; border-radius: 5px; opacity: .85; }
   .seg { display: flex; background: #ffffff0d; border-radius: 12px; padding: 3px; gap: 2px; }
   .seg button { border: 0; background: none; color: var(--dim); font: inherit; padding: 6px 14px; border-radius: 9px; cursor: pointer; } .seg button.on { background: var(--accent); color: #fff; }
   input[type=range] { appearance: none; width: 200px; height: 8px; border-radius: 4px; cursor: pointer; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), #ffffff1c var(--fill, 0%)); }
@@ -95,11 +99,12 @@
       T('anim', 'Animationen', 'Weiche Übergänge in der Einstellungsansicht')
     ] },
     { id: 'look', title: 'Aussehen', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12z', items: [
+      { k: 'design', type: 'designs', label: 'Design', desc: 'Wie die ganze Insel aussieht' },
       { k: 'color', type: 'color', label: 'Farbe', desc: 'Akzentfarbe für Regler, Tabs und Wellen' },
       { k: 'scale', type: 'range', min: 85, max: 115, label: 'Größe', fmt: v => v + ' %' },
       { k: 'top', type: 'range', min: 0, max: 40, label: 'Abstand zum oberen Rand', fmt: v => v + ' px' },
       { k: 'opacity', type: 'range', min: 94, max: 100, label: 'Deckkraft', desc: 'Wie undurchsichtig der Hintergrund ist', fmt: v => v + ' %' },
-      { k: 'theme', type: 'seg', label: 'Stil', desc: 'Reines Schwarz oder mit Farbverlauf in der Akzentfarbe', opts: [['black', 'Schwarz'], ['tint', 'Farbverlauf']] },
+      { k: 'theme', type: 'seg', label: 'Pille', desc: 'Farbe der kleinen Pille: schwarz oder mit Farbverlauf', opts: [['black', 'Schwarz'], ['tint', 'Farbverlauf']] },
       T('lights', 'Lichterkette', 'Bunte, blinkende Punkte rund um die Insel')
     ] },
     { id: 'small', title: 'Kleine Insel', icon: 'M3 9h18v6H3z', items: [
@@ -156,7 +161,15 @@
     bind(el); sync();
   }
 
+  const DESIGNS = [
+    ['aurora', 'Aurora', 'background:radial-gradient(60px 30px at 10% 0,#7c8cff88,transparent),#0b0b10;border:1px solid #ffffff30;border-radius:10px', '#fff'],
+    ['hell', 'Hell', 'background:#f6f6fa;border:1px solid #0002;border-radius:10px', '#16161d'],
+    ['neon', 'Neon', 'background:#04040a;border:1px solid #19f6ff;border-radius:3px;box-shadow:0 0 10px #19f6ff88', '#19f6ff'],
+    ['oled', 'Minimal', 'background:#000;border:1px solid #ffffff30;border-radius:8px', '#fff'],
+    ['retro', 'Retro', 'background:#140d03;border:2px solid #ffb00090;border-radius:3px', '#ffb000']
+  ];
   function item(i) {
+    if (i.type === 'designs') return `<div class="card"><div class="item"><div class="l"><div>${i.label}</div><div class="d">${i.desc}</div></div></div><div class="seg designs" data-k="${i.k}">${DESIGNS.map(([v, t, st, fg]) => `<button data-v="${v}"><i style="${st}"><b style="background:${fg}"></b></i><span>${t}</span></button>`).join('')}</div></div>`;
     const ctl = {
       toggle: `<div class="sw" data-k="${i.k}"></div>`,
       seg: `<div class="seg" data-k="${i.k}">${(i.opts || []).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`,
@@ -186,7 +199,7 @@
 
   function bind(root) {
     root.querySelectorAll('.sw').forEach(s => s.onclick = () => set({ [s.dataset.k]: !cfg[s.dataset.k] }));
-    root.querySelectorAll('.seg').forEach(s => s.onclick = e => e.target.dataset.v && set({ [s.dataset.k]: e.target.dataset.v }));
+    root.querySelectorAll('.seg').forEach(s => s.onclick = e => { const b = e.target.closest('button'); b?.dataset.v && set({ [s.dataset.k]: b.dataset.v }); });
     root.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => { paint(r); set({ [r.dataset.k]: +r.value }); });
     root.querySelectorAll('[data-act=pos]').forEach(b => b.onclick = () => set({ offsetX: 0, offsetY: 0 }));
     root.querySelectorAll('.dot').forEach(d => d.onclick = () => set({ color: d.dataset.c }));
@@ -196,7 +209,7 @@
       else if (t.dataset.k === 'timers') {
         const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6);
         set({ timers: v.length ? v : [1, 5, 10, 25] });
-      } else set({ [t.dataset.k]: t.value.trim() || 'Berlin' });
+      } else set({ [t.dataset.k]: t.value.trim() });
     });
     root.querySelectorAll('.tile').forEach(t => t.onclick = () => {
       const id = t.dataset.t, has = cfg.tiles.includes(id);
