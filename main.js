@@ -190,13 +190,15 @@ else app.whenReady().then(() => {
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
   setInterval(updateHidden, 200);
   const GB = 1024 ** 3;
-  async function sendSys() {
+  let prevCores = os.cpus().map(c => ({ ...c.times }));
+  function sendSys() {
     if (!islandOpen) return;
     const n = cpuTimes(), d = n.total - prevCpu.total, idle = n.idle - prevCpu.idle; prevCpu = n;
-    let disk = null;
-    try { const s = await fs.promises.statfs(path.parse(os.homedir()).root); disk = { total: s.blocks * s.bsize / GB, free: s.bavail * s.bsize / GB }; } catch {}
+    const cur = os.cpus().map(c => ({ ...c.times }));
+    const perCore = cur.map((t, i) => { const p = prevCores[i] || t; let tot = 0; for (const k in t) tot += t[k] - p[k]; return tot ? Math.round((1 - (t.idle - p.idle) / tot) * 100) : 0; });
+    prevCores = cur;
     const tot = os.totalmem(), used = tot - os.freemem();
-    send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round(used / tot * 100), ramUsed: used / GB, ramTotal: tot / GB, disk, up: os.uptime(), cores: os.cpus().length });
+    send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, perCore, ram: Math.round(used / tot * 100), ramUsed: used / GB, ramTotal: tot / GB, up: os.uptime(), cores: cur.length });
   }
   setInterval(sendSys, 1000);
   ipcMain.on('openState', () => setTimeout(sendSys, 150));

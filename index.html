@@ -178,15 +178,6 @@
   #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
   #cgrid i { font-style: normal; padding: 6px 0; border-radius: 10px; } .day:hover { background: #ffffff14; }
   .wd { font-size: 11px; padding: 2px 0 !important; } .today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
-  .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
-  .rw { position: relative; display: grid; place-items: center; } .ringw .rw svg { transform: rotate(-90deg); }
-  .ringw svg.spark { width: 70%; height: 22px; transform: none; margin-top: 6px; } .spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .ringw:has(#h_disk) .spark { display: none; }
-  .sub { font-size: 11px; margin-top: 1px; }
-  .ringw .rw svg { width: 88px; height: 88px; } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
-  .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1);  }
-  .ringw svg { overflow: visible; }
-  .rnum { position: absolute; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 600; }
   /* v7 */
   #time { font-size: 15px; }
   body.playing #island:not(.open) { box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 0 .5px #000, inset 0 1px 0 #ffffff22; }
@@ -231,6 +222,17 @@
   #abar i { display: block; height: 100%; width: var(--v, 0%); border-radius: 3px; background: linear-gradient(90deg, var(--accent), #fff); transition: width .2s; }
   #act.warn #abar i { background: #ff5d5d; }
   @keyframes drop { from { opacity: 0; transform: translate(-50%, -14px) scale(.7); } }
+  /* System-Monitor */
+  #system { gap: 10px; }
+  .mon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+  .mcard { --c: var(--accent); display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 12px; border-radius: 22px; background: linear-gradient(160deg, #ffffff10, #ffffff06); border: 1px solid var(--line); min-height: 0; }
+  .mcard.ram { --c: #4fe0b5; } .mcard.hot { --c: #ff7a59; }
+  .mh { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .mv { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; } .mv small { font-size: 18px; color: var(--dim); margin-left: 2px; }
+  .chart { flex: 1; min-height: 0; width: 100%; margin-top: 6px; overflow: visible; } .chart path { stroke: none !important; } .chart polyline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .cores { display: flex; gap: 3px; height: 26px; align-items: flex-end; margin-top: 8px; } .cores i { flex: 1; min-height: 3px; border-radius: 3px; background: var(--c); opacity: .85; transition: height .6s; }
+  .mbar { height: 8px; border-radius: 4px; background: #ffffff14; margin-top: 8px; overflow: hidden; } .mbar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #fff0), var(--c)); transition: width .6s; }
+  #island.open { background: #0b0b10 !important; }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
@@ -275,7 +277,7 @@
       <input type="text" id="cnote" spellcheck="false" placeholder="Notiz zum gewählten Tag …">
     </section>
     <section id="system">
-      <div class="rings" id="rings"></div>
+      <div class="mon" id="mon"></div>
       <div class="card row"><span class="dim">Laufzeit des PCs</span><span id="uptime" style="margin-left:auto;font-weight:600">–</span></div>
     </section>
     <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
@@ -515,15 +517,23 @@
   $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); sel = todayKey(); drawCal(); };
   drawCal();
   // System
-  const ring = (id, label) => `<div class="ringw"><div class="rw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div></div><div class="dim">${label}</div><div class="dim sub" id="s_${id}"></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="h_${id}" points=""/></svg></div>`;
-  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher') + ring('disk', 'Festplatte');
-  const hist = { cpu: [], ram: [] };
-  const setRing = (id, v) => { $('r_' + id).style.strokeDashoffset = 213.6 * (1 - Math.min(100, v) / 100); $('n_' + id).textContent = Math.round(v) + '%'; };
+  const card = (id, label, extra) => `<div class="mcard ${id}" id="c_${id}"><div class="mh"><span class="dim">${label}</span><span class="dim" id="s_${id}"></span></div><div class="mv" id="n_${id}">–</div><svg class="chart" viewBox="0 0 100 40" preserveAspectRatio="none"><defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".4"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path id="a_${id}" fill="url(#g_${id})"/><polyline id="h_${id}"/></svg>${extra}</div>`;
+  $('mon').innerHTML = card('cpu', 'Prozessor', '<div class="cores" id="cores"></div>') + card('ram', 'Arbeitsspeicher', '<div class="mbar"><i id="b_ram"></i></div>');
+  const hist = { cpu: [], ram: [] }, N = 60;
   bridge?.on('sys', s => {
-    setRing('cpu', s.cpu); setRing('ram', s.ram);
-    for (const k of ['cpu', 'ram']) { const a = hist[k]; a.push(s[k]); if (a.length > 40) a.shift(); $('h_' + k).setAttribute('points', a.map((v, i) => `${(i / 39 * 100 + (40 - a.length) / 39 * 100).toFixed(1)},${(22 - v / 100 * 20).toFixed(1)}`).join(' ')); }
-    $('s_cpu').textContent = s.cores + ' Kerne'; $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', ',') + ' / ' + s.ramTotal.toFixed(0) + ' GB';
-    if (s.disk) { const u = s.disk.total - s.disk.free; setRing('disk', u / s.disk.total * 100); $('s_disk').textContent = Math.round(s.disk.free) + ' GB frei'; }
+    for (const k of ['cpu', 'ram']) {
+      const a = hist[k]; a.push(s[k]); if (a.length > N) a.shift();
+      const pts = a.map((v, i) => [((i + N - a.length) / (N - 1) * 100).toFixed(1), (38 - v / 100 * 36).toFixed(1)]);
+      $('h_' + k).setAttribute('points', pts.map(p => p.join(',')).join(' '));
+      $('a_' + k).setAttribute('d', `M${pts[0][0]},40 ` + pts.map(p => 'L' + p.join(',')).join(' ') + ` L${pts[pts.length - 1][0]},40 Z`);
+      $('n_' + k).innerHTML = `${Math.round(s[k])}<small>%</small>`;
+      $('c_' + k).classList.toggle('hot', s[k] >= 90);
+    }
+    $('s_cpu').textContent = s.cores + ' Kerne';
+    $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', ',') + ' von ' + s.ramTotal.toFixed(0) + ' GB';
+    $('b_ram').style.width = s.ram + '%';
+    const cb = $('cores'); if (cb.children.length !== (s.perCore || []).length) cb.innerHTML = (s.perCore || []).map(() => '<i></i>').join('');
+    (s.perCore || []).forEach((v, i) => cb.children[i].style.height = Math.max(3, v / 100 * 26) + 'px');
     const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
     $('uptime').textContent = (d ? d + ' Tg ' : '') + hh + ' Std ' + mm + ' Min';
   });
