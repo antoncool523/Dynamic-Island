@@ -26,7 +26,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: true, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'aurora', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
+  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 let fg = { name: '', full: false }, hidden = false, islandOpen = false;
@@ -42,6 +42,7 @@ let win, settingsWin, tray, helper, clips = [], helperTries = 0, quitting = fals
 const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
   try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
+  if (!cfg.designMig) { cfg.design = 'iphone'; cfg.designMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (cfg.place === 'Berlin') cfg.place = '';   // alter Standard: jetzt automatisch per Standort
 }
 // Nur bekannte Schlüssel mit passendem Typ übernehmen

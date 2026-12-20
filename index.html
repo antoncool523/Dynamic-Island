@@ -374,10 +374,58 @@
   body.style-liquid .bub, body.style-liquid #act, body.style-liquid #tip { background: linear-gradient(135deg, #ffffff44, #ffffff12 45%, #ffffff1e), #12141ec0 !important; border: 1px solid #ffffff55; box-shadow: inset 0 1.5px 1px #ffffff90, inset 0 -1px 2px #ffffff30, 0 10px 26px #0006; }
   body.style-liquid .chip, body.style-liquid #timers button { background: linear-gradient(160deg, #ffffff30, #ffffff10); box-shadow: inset 0 1px 1px #ffffff60; }
   body.style-liquid .mbar { background: #ffffff20; box-shadow: inset 0 1px 2px #0004; }
+  /* ===== iPhone Dynamic Island ===== */
+  #ios { display: none; }
+  body.style-iphone { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --card: #1c1c1e; --line: #ffffff10; --dim: #8e8e93; }
+  body.style-iphone #hat { display: none !important; }
+  body.style-iphone #island:not(.open) { width: 124px; height: 37px; background: #000 !important; border: 0; border-radius: 20px; box-shadow: 0 6px 18px #0006; margin-top: calc(var(--top, 8px) + 0px);
+    transition: width .6s cubic-bezier(.34,1.5,.5,1), height .6s cubic-bezier(.34,1.5,.5,1), border-radius .4s; }
+  body.style-iphone[data-p=music] #island:not(.open) { width: 236px; } body.style-iphone[data-p=call] #island:not(.open) { width: 214px; } body.style-iphone[data-p=timer] #island:not(.open) { width: 190px; }
+  body.style-iphone #island:not(.open)::after { display: none; }
+  body.style-iphone #small { display: none !important; }
+  body.style-iphone:not(.open) #ios { display: flex; }
+  body.style-iphone #island.open #ios { display: none; }
+  body.style-iphone #ios { align-items: center; justify-content: space-between; height: 37px; padding: 0 13px; white-space: nowrap; font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity .3s .1s; }
+  body.style-iphone[data-p=music] #ios, body.style-iphone[data-p=call] #ios, body.style-iphone[data-p=timer] #ios { opacity: 1; }
+  #il, #ir { display: flex; align-items: center; gap: 8px; }
+  #iart, #iapp, #itim, #ieq, #imic { display: none; }
+  body[data-p=music] #iart { display: block; width: 25px; height: 25px; border-radius: 8px; object-fit: cover; } body[data-p=music] #ieq { display: flex; height: 20px; }
+  body[data-p=music] #ieq i { background: var(--art); width: 3px; }
+  body[data-p=call] #iapp { display: grid; width: 25px; height: 25px; } body[data-p=call] #imic { display: block; width: 17px; height: 17px; stroke: #34c759; } body[data-p=call] #itx { color: #34c759; font-variant-numeric: tabular-nums; }
+  body[data-p=timer] #itim { display: block; stroke: #ff9f0a; width: 22px; height: 22px; } body[data-p=timer] #itx { color: #ff9f0a; font-variant-numeric: tabular-nums; }
+  body.style-iphone #island.open { background: #000 !important; border: 1px solid #ffffff14; border-radius: 46px; box-shadow: 0 24px 70px #000c;
+    transition: width .6s cubic-bezier(.34,1.45,.5,1), height .6s cubic-bezier(.34,1.45,.5,1), border-radius .4s; }
+  body.style-iphone #island::before { display: none !important; }
+  body.style-iphone .card, body.style-iphone .mcard, body.style-iphone #hmusic, body.style-iphone .grid button, body.style-iphone #clips button, body.style-iphone #note, body.style-iphone #cnote, body.style-iphone .days .card, body.style-iphone .whero, body.style-iphone .hero, body.style-iphone input[type=text] { background: #1c1c1e !important; border: 0 !important; border-radius: 22px; box-shadow: none; }
+  body.style-iphone .hero, body.style-iphone .whero { background: linear-gradient(150deg, #2c2c2e, #1c1c1e) !important; }
+  body.style-iphone .grid button { border-radius: 24px; } body.style-iphone .grid button:hover, body.style-iphone #clips button:hover { background: #2c2c2e !important; transform: scale(1.03); box-shadow: none; }
+  body.style-iphone .grid svg { background: #3a3a3c; color: #fff; border-radius: 50%; } body.style-iphone .grid button:hover svg { background: var(--accent); box-shadow: none; }
+  body.style-iphone .days .card.d0 { background: #3a3a3c !important; }
+  body.style-iphone nav button { border-radius: 50%; padding: 9px; } body.style-iphone nav button.on { background: #3a3a3c; box-shadow: none; color: #fff; }
+  body.style-iphone #bigtime { background: none; color: #fff; -webkit-text-fill-color: #fff; font-weight: 200; }
+  body.style-iphone section.on { animation: sec .45s cubic-bezier(.34,1.4,.5,1) both; }
+  body.style-iphone .day.today { background: #ff453a !important; box-shadow: none; } body.style-iphone .day.sel { background: #3a3a3c; box-shadow: none; }
+  body.style-iphone #cnote:focus, body.style-iphone #note:focus { box-shadow: 0 0 0 2px #ffffff30; }
+  /* Musik wie auf dem iPhone */
+  body.style-iphone #music:not(.on) { display: none !important; }
+  body.style-iphone #music.on { display: grid !important; grid-template-columns: 82px 1fr 90px; grid-template-areas: "cover info wave" "seek seek seek" "ctrl ctrl ctrl"; align-items: center; gap: 12px 16px !important; padding: 22px 26px 16px; background: none; border: 0; --accent: #fff; }
+  body.style-iphone #bg { display: none; } body.style-iphone #mhead { display: contents; }
+  body.style-iphone #cover { grid-area: cover; width: 82px; height: 82px; border-radius: 20px; box-shadow: none; }
+  body.style-iphone #mhead > div { grid-area: info; } body.style-iphone #title { font-size: 19px; } body.style-iphone #artist { font-size: 15px; }
+  body.style-iphone #wave { grid-area: wave; width: 90px; height: 30px; gap: 2px; justify-self: end; } body.style-iphone #wave i { flex: 1; width: auto; min-width: 1px; background: var(--art); }
+  body.style-iphone #mseek { grid-area: seek; } body.style-iphone #ctrl { grid-area: ctrl; justify-content: center; gap: 40px; }
+  body.style-iphone .ctrl button, body.style-iphone .ctrl button[data-media=play] { background: none !important; box-shadow: none; color: #fff; width: auto; height: auto; padding: 4px; } body.style-iphone .ctrl svg { width: 34px; height: 34px; fill: currentColor; stroke: none; }
+  body.style-iphone .ctrl button:hover { transform: scale(1.12); }
+  /* Kapseln daneben: nur die nicht-wichtigste Aktivität */
+  body.style-iphone[data-p=call] #bCall, body.style-iphone[data-p=timer] #bTimer, body.style-iphone[data-p=music] #bmusic { display: none; }
+  body.style-iphone .bub { height: 37px; background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; padding: 0 10px; border-radius: 20px; }
+  body.style-iphone #bCall #cdur, body.style-iphone #bCall .micon, body.style-iphone #bmusic #btitle, body.style-iphone #bmusic .eq { display: none; }
+  body.style-iphone #act, body.style-iphone #tip { background: #000 !important; border: 0; border-radius: 26px; box-shadow: 0 10px 30px #000a; }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
   <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
+  <div id="ios"><span id="il"><img id="iart" alt=""><span class="app" id="iapp"></span><svg id="itim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span id="ir"><span class="eq" id="ieq"><i></i><i></i><i></i><i></i><i></i></span><span id="itx"></span><svg id="imic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span></div>
   <div id="big">
     <nav id="nav"></nav>
     <section id="home">
@@ -397,11 +445,11 @@
       <div class="row" id="timers"></div>
     </section>
     <section id="music"><div id="bg"></div>
-      <div class="row" style="gap:18px"><img id="cover" alt="">
+      <div class="row" id="mhead" style="gap:18px"><img id="cover" alt="">
         <div style="flex:1;min-width:0"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div>
       </div>
       <div id="wave"></div>
-      <div class="row"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
+      <div class="row" id="mseek"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
       <div class="row ctrl" id="ctrl"></div>
     </section>
     <section id="weather">
@@ -497,7 +545,7 @@
   $('bmusic').onclick = () => { show('music'); open(true); }; $('bTimer').onclick = () => { show('home'); open(true); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let lastSoundTs = 0, soundKnown = false, calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
+  let musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -529,6 +577,12 @@
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || '';
+    // iPhone-Kompaktansicht: wichtigste Aktivität links/rechts, die anderen als kleine Kapsel daneben
+    const acts = [callOn && 'call', (end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';
+    document.body.dataset.p = p;
+    if (p === 'call') { $('itx').textContent = $('cdur').textContent; const ia = $('iapp'); ia.className = $('capp').className; ia.style.backgroundImage = $('capp').style.backgroundImage; }
+    if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Fertig!') : mmss((Date.now() - sw) / 1000);
+    if (p === 'music' && lastArt && $('iart').getAttribute('src') !== lastArt) $('iart').src = lastArt;
     $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); 
   }
 
@@ -575,6 +629,7 @@
     if (s.sound === true) lastSoundTs = Date.now();
     soundKnown = s.sound === true || s.sound === false;
     const audible = !!media?.playing && (!soundKnown || s.sound === true);
+    musicOn = audible; tick();
     document.body.classList.toggle('playing', !!media?.playing);
     box.classList.toggle('musicmode', !!media?.title && audible);
     $('mtitle').textContent = media?.title || '';
@@ -641,7 +696,7 @@
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
-    for (const d of ['aurora', 'hell', 'neon', 'oled', 'retro', 'liquid']) document.body.classList.toggle('style-' + d, (cfg.design || 'aurora') === d);
+    for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid']) document.body.classList.toggle('style-' + d, (cfg.design || 'iphone') === d);
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
