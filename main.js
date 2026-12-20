@@ -97,12 +97,14 @@ function updateHidden() {
   if (!win || win.isDestroyed()) return;
   if (!cfg.hideAlways && !cfg.hideBrowser && !cfg.hideFullscreen && !cfg.hideApps.length) { if (hidden) { hidden = false; send('hidden', false); } return; }
   const apps = cfg.hideApps.map(a => String(a).toLowerCase().replace(/\.exe$/, ''));
-  const should = cfg.hideAlways || (cfg.hideBrowser && BROWSERS.includes(fg.name)) || (cfg.hideFullscreen && fg.full && fg.name !== 'explorer') || apps.includes(fg.name);
+  const strong = cfg.hideAlways || (cfg.hideFullscreen && fg.full && fg.name !== 'explorer') || apps.includes(fg.name);
+  const browser = cfg.hideBrowser && BROWSERS.includes(fg.name);
   let hide = false;
-  if (should && !islandOpen) {
+  if ((strong || browser) && !islandOpen) {
     const c = screen.getCursorScreenPoint(), b = win.getBounds(), mid = b.x + b.width / 2;
-    const near = cfg.hideReveal && c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
-    hide = !near;
+    const near = c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
+    // Browser: Insel bleibt blass sichtbar und verschwindet erst, wenn die Maus näher kommt
+    hide = strong ? !(cfg.hideReveal && near) : (near ? true : 'ghost');
   }
   if (hide !== hidden) { hidden = hide; send('hidden', hidden); }
 }

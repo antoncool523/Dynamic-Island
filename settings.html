@@ -113,12 +113,12 @@
       T('wave', 'Welle im Bubble', 'Bewegte Balken während der Wiedergabe')
     ] },
     { id: 'hide', title: 'Automatisch verstecken', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', items: [
-      T('hideBrowser', 'Im Browser verschwinden', 'Die Insel verschwindet, solange ein Browser im Vordergrund ist (Chrome, Edge, Firefox, Opera, Brave, Vivaldi und weitere)'),
+      T('hideBrowser', 'Im Browser verschwinden', 'Im Browser wird die Insel blass und verschwindet ganz, sobald die Maus näher kommt'),
       T('hideFullscreen', 'Bei Vollbild verschwinden', 'Spiele, Videos und Präsentationen'),
       { k: 'hideApps', type: 'applist', label: 'Weitere Programme', desc: 'Programmnamen ohne .exe, getrennt durch Komma, z. B. discord, code' },
       T('hideAlways', 'Immer verschwinden', 'Die Insel ist nur über das Tastenkürzel sichtbar'),
       T('hideReveal', 'Bei Mausnähe wieder zeigen', 'Aus: Die Insel bleibt weg, bis du das Fenster wechselst oder das Tastenkürzel drückst'),
-      { k: 'hideZone', type: 'range', min: 0, max: 200, label: 'Reichweite der Maus', desc: 'Nur wirksam, wenn "Bei Mausnähe wieder zeigen" an ist', fmt: v => v + ' px' }
+      { k: 'hideZone', type: 'range', min: 0, max: 200, label: 'Reichweite der Maus', desc: 'Wie nah die Maus sein muss, damit die Insel im Browser verschwindet', fmt: v => v + ' px' }
     ] },
     { id: 'tiles', title: 'Schnellzugriffe', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', custom: 'tiles' },
     { id: 'timer', title: 'Timer', icon: 'M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', items: [

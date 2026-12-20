@@ -172,6 +172,7 @@
   #clock { margin-left: 6px !important; }
   /* v6 */
   #wrap { transition: transform .5s cubic-bezier(.3,1.25,.4,1), opacity .35s; }
+  body.ghost #wrap { opacity: .4; pointer-events: none; }
   body.away #wrap { transform: translateY(-64px) scale(.92); opacity: 0; pointer-events: none; }
   body.theme-tint #island { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, #000) 0%, #000 65%); }
   #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
@@ -326,13 +327,13 @@
   const close = () => { box.classList.remove('open'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => { if (box.classList.contains('open')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
-  const away = () => document.body.classList.contains('away');
+  const away = () => document.body.classList.contains('away') || document.body.classList.contains('ghost');
   const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') open(); };
   wrap.onmouseenter = () => { if (!away()) enter(); };
   wrap.onmousemove = () => { if (!inside && !away()) enter(); };
   bridge?.on('mic', l => { calls = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
-  bridge?.on('hidden', v => document.body.classList.toggle('away', v));
+  bridge?.on('hidden', v => { document.body.classList.toggle('away', v === true); document.body.classList.toggle('ghost', v === 'ghost'); });
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (moved) return; open(); };
