@@ -186,10 +186,17 @@ else app.whenReady().then(() => {
   ipcMain.on('beep', () => shell.beep());
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
   setInterval(updateHidden, 200);
-  setInterval(() => {
+  const GB = 1024 ** 3;
+  async function sendSys() {
+    if (!islandOpen) return;
     const n = cpuTimes(), d = n.total - prevCpu.total, idle = n.idle - prevCpu.idle; prevCpu = n;
-    if (islandOpen) send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round((1 - os.freemem() / os.totalmem()) * 100), up: os.uptime() });
-  }, 2000);
+    let disk = null;
+    try { const s = await fs.promises.statfs(path.parse(os.homedir()).root); disk = { total: s.blocks * s.bsize / GB, free: s.bavail * s.bsize / GB }; } catch {}
+    const tot = os.totalmem(), used = tot - os.freemem();
+    send('sys', { cpu: d ? Math.round((1 - idle / d) * 100) : 0, ram: Math.round(used / tot * 100), ramUsed: used / GB, ramTotal: tot / GB, disk, up: os.uptime(), cores: os.cpus().length });
+  }
+  setInterval(sendSys, 2000);
+  ipcMain.on('openState', () => setTimeout(sendSys, 150));
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));

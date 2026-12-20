@@ -177,12 +177,13 @@
   #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
   #cgrid i { font-style: normal; padding: 6px 0; border-radius: 10px; } .day:hover { background: #ffffff14; }
   .wd { font-size: 11px; padding: 2px 0 !important; } .today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .rings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; }
+  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
   .ringw { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
-  .ringw svg { width: 110px; height: 110px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
+  .sub { font-size: 11px; margin-top: 1px; }
+  .ringw svg { width: 92px; height: 92px; transform: rotate(-90deg); } .ringw circle { fill: none; stroke-width: 7; } .rbg { stroke: #ffffff14; }
   .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.4,1);  }
   .ringw svg { overflow: visible; }
-  .rnum { position: absolute; top: 50%; margin-top: -26px; font-size: 22px; font-weight: 600; }
+  .rnum { position: absolute; top: 50%; margin-top: -26px; font-size: 20px; font-weight: 600; }
   /* v7 */
   #time { font-size: 15px; }
   body.playing #island:not(.open) { box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 0 .5px #000, inset 0 1px 0 #ffffff22; }
@@ -372,7 +373,7 @@
     $('timer').textContent = end ? (left ? `⏱ ${mmss(left)}` : '⏰ Fertig!') : '';
     if (end && !left && !fired) { fired = true; act('⏰', 'Timer fertig'); if (cfg.beep) bridge?.beep(); }
     const call = calls.find(c => c.name === 'discord') || calls[0];
-    const callOn = call && (!soundKnown || Date.now() - lastSoundTs < 45000);
+    const callOn = !!call;
     $('bCall').hidden = !callOn;
     if (callOn) {
       const s = Math.max(0, Math.floor((Date.now() - call.since) / 1000)), hh = Math.floor(s / 3600);
@@ -477,7 +478,7 @@
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
     const r = document.documentElement.style;
-    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', cfg.opacity / 100);
+    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(85, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
     $('timers').innerHTML = '<span class="dim">Timer</span>' + cfg.timers.map(m => `<button data-min="${m}">${m} min</button>`).join('') + '<button data-sw>⏱ Stoppuhr</button><button data-min="0">Stopp</button><span id="timer"></span>';
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
@@ -485,7 +486,8 @@
   }
   // Kalender mit Notizen pro Tag
   let cal = new Date(); cal.setDate(1);
-  let sel = new Date().toISOString().slice(0, 10);
+  const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
+  let sel = todayKey();
   const events = () => { try { return JSON.parse(store.get('events', '{}')); } catch { return {}; } };
   const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   function drawCal() {
@@ -503,17 +505,20 @@
     if (document.activeElement !== $('cnote')) $('cnote').value = ev[sel] || '';
   }
   $('cgrid').onclick = e => { const d = e.target.dataset.d; if (d) { sel = d; drawCal(); } };
-  $('cnote').onchange = () => { const ev = events(); if ($('cnote').value.trim()) ev[sel] = $('cnote').value.trim(); else delete ev[sel]; store.set('events', JSON.stringify(ev)); drawCal(); };
+  const saveNote = () => { const ev = events(); if ($('cnote').value.trim()) ev[sel] = $('cnote').value.trim(); else delete ev[sel]; store.set('events', JSON.stringify(ev)); document.querySelector(`#cgrid [data-d="${sel}"]`)?.classList.toggle('has', !!ev[sel]); };
+  $('cnote').oninput = saveNote; $('cnote').onchange = saveNote;
   $('cprev').onclick = () => { cal.setMonth(cal.getMonth() - 1); drawCal(); };
   $('cnext').onclick = () => { cal.setMonth(cal.getMonth() + 1); drawCal(); };
-  $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); sel = new Date().toISOString().slice(0, 10); drawCal(); };
+  $('ctoday').onclick = () => { cal = new Date(); cal.setDate(1); sel = todayKey(); drawCal(); };
   drawCal();
   // System
-  const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div></div>`;
-  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher');
+  const ring = (id, label) => `<div class="ringw"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" id="r_${id}" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><div class="rnum" id="n_${id}">–</div><div class="dim">${label}</div><div class="dim sub" id="s_${id}"></div></div>`;
+  $('rings').innerHTML = ring('cpu', 'Prozessor') + ring('ram', 'Arbeitsspeicher') + ring('disk', 'Festplatte');
   const setRing = (id, v) => { $('r_' + id).style.strokeDashoffset = 213.6 * (1 - Math.min(100, v) / 100); $('n_' + id).textContent = Math.round(v) + '%'; };
   bridge?.on('sys', s => {
     setRing('cpu', s.cpu); setRing('ram', s.ram);
+    $('s_cpu').textContent = s.cores + ' Kerne'; $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', ',') + ' / ' + s.ramTotal.toFixed(0) + ' GB';
+    if (s.disk) { const u = s.disk.total - s.disk.free; setRing('disk', u / s.disk.total * 100); $('s_disk').textContent = Math.round(s.disk.free) + ' GB frei'; }
     const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
     $('uptime').textContent = (d ? d + ' Tg ' : '') + hh + ' Std ' + mm + ' Min';
   });

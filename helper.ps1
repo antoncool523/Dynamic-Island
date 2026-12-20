@@ -19,6 +19,13 @@ interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(Un
 interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
 [Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAudioMeterInformation { int GetPeakValue(out float peak); }
+[Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionManager2 { int a(); int b(); int GetSessionEnumerator(out IAudioSessionEnumerator e); }
+[Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionEnumerator { int GetCount(out int n); int GetSession(int i, [MarshalAs(UnmanagedType.IUnknown)] out object c); }
+[Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionControl2 { int GetState(out int s); int a(); int b(); int c(); int d(); int e(); int f(); int g(); int h();
+  int GetSessionIdentifier(out IntPtr s); int GetSessionInstanceIdentifier(out IntPtr s); int GetProcessId(out uint pid); }
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
 public static class Win {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -46,6 +53,22 @@ public static class Win {
       var id = typeof(IAudioMeterInformation).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
       float p; ((IAudioMeterInformation)o).GetPeakValue(out p); return p;
     } catch { return -1; }
+  }
+  // Prozess-IDs mit aktivem Audio-Stream am Standardgeraet (flow 0 = Wiedergabe, 1 = Mikrofon); null bei Fehler
+  public static string Sessions(int flow, int role) {
+    var sb = new System.Text.StringBuilder();
+    try {
+      IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(flow, role, out d);
+      var id = typeof(IAudioSessionManager2).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+      IAudioSessionEnumerator en; ((IAudioSessionManager2)o).GetSessionEnumerator(out en);
+      int n; en.GetCount(out n);
+      for (int i = 0; i < n; i++) {
+        object c; en.GetSession(i, out c);
+        var c2 = (IAudioSessionControl2)c; int st; uint pid; c2.GetState(out st); c2.GetProcessId(out pid);
+        if (st == 1 && pid != 0) sb.Append(pid).Append(';');
+      }
+    } catch { return null; }
+    return sb.ToString();
   }
   public static float Get() { float v; Vol().GetMasterVolumeLevelScalar(out v); return v; }
   public static void Set(float v) { Vol().SetMasterVolumeLevelScalar(v, Guid.Empty); }
@@ -99,6 +122,7 @@ $next = [DateTime]::MinValue
 $lastFg = ''; $fgNext = [DateTime]::MinValue
 $micNext = [DateTime]::MinValue; $lastMic = ''
 $lastSound = [DateTime]::MinValue; $soundOk = $true
+$micSince = @{}
 $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
 while ($true) {
@@ -143,6 +167,31 @@ while ($true) {
         }
       }
     } catch { $dbg += "fehler: $($_.Exception.Message)" }
+    # genauer: welche Programme haben gerade wirklich einen offenen Mikrofon-Stream (Windows-Audiositzungen)
+    $capOk = $false; $live = @{}
+    try {
+      $pids = @()
+      foreach ($role in 0, 2) { $r = [Win]::Sessions(1, $role); if ($null -ne $r) { $capOk = $true; $pids += @($r -split ';' | Where-Object { $_ }) } }
+      foreach ($id in ($pids | Select-Object -Unique)) {
+        $pr = Get-Process -Id ([int]$id)
+        if (-not $pr) { continue }
+        $n = $pr.ProcessName.ToLower()
+        if ($n -match $micSkip) { continue }
+        $live[$n] = $pr.Path
+      }
+    } catch { $dbg += "sitzungen: $($_.Exception.Message)" }
+    if ($capOk) {
+      $dbg += 'sitzungen: ' + (($live.Keys) -join ',')
+      foreach ($n in @($micSince.Keys)) { if (-not $live.ContainsKey($n)) { $micSince.Remove($n) } }
+      $best2 = @{}
+      foreach ($n in $live.Keys) {
+        if (-not $micSince.ContainsKey($n)) { $micSince[$n] = [DateTimeOffset]::Now.ToUnixTimeMilliseconds() }
+        $s = $micSince[$n]
+        if ($best.ContainsKey($n) -and ([DateTimeOffset]::Now.ToUnixTimeMilliseconds() - $best[$n]) -lt 43200000 -and $best[$n] -lt $s) { $s = $best[$n] }
+        $best2[$n] = $s; $bestPath[$n] = $live[$n]
+      }
+      $best = $best2
+    }
     $apps = @(); foreach ($n in $best.Keys) { $apps += @{ name = $n; since = $best[$n]; icon = (IconOf $n $bestPath[$n]) } }
     $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps); dbg = ($dbg -join '; ') }
     if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
