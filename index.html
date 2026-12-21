@@ -210,8 +210,8 @@
   /* Musik in der kleinen Insel */
   #mtitle, #seq { display: none; }
   .musicmode #mtitle { display: block; flex: 1; text-align: center; max-width: 240px; min-width: 130px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; }
-  .musicmode #seq { display: flex; } .musicmode #time, .musicmode #wx, .musicmode ~ #bubbles #bmusic { display: none; }
-  #island.musicmode:not(.open) { width: 310px; } .musicmode #mtitle { max-width: none; }
+  .musicmode #seq { display: flex; } .musicmode #time, .musicmode #wx { display: none; }
+  .musicmode #mtitle { max-width: none; }
   #hat { display: none; position: absolute; left: -10px; top: -14px; width: 34px; height: 30px; pointer-events: none; z-index: 5; transform: rotate(-18deg); }
   body.hat #hat { display: block; }
   /* Live-Aktivitäten */
@@ -378,17 +378,19 @@
   #ios { display: none; }
   body.style-iphone { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --card: #1c1c1e; --line: #ffffff10; --dim: #8e8e93; }
   body.style-iphone #hat { display: none !important; }
-  body.style-iphone #island:not(.open) { height: 37px; background: #000 !important; border: 0; border-radius: 20px; box-shadow: 0 6px 18px #0006; margin-top: calc(var(--top, 8px) + 0px);
+  body #island:not(.open) { height: 37px; border-radius: 20px; margin-top: calc(var(--top, 8px) + 0px);
     transition: width .6s cubic-bezier(.34,1.5,.5,1), height .6s cubic-bezier(.34,1.5,.5,1), border-radius .4s; }
-  body.style-iphone { --bw: 124px; } body.style-iphone[data-p=music] { --bw: 236px; } body.style-iphone[data-p=call] { --bw: 214px; } body.style-iphone[data-p=timer] { --bw: 190px; }
-  body.style-iphone #island:not(.open) { width: calc(var(--bw) + (var(--n, 1) - 1) * 36px); }
-  body.style-iphone[data-m=inside] #bubbles { display: none; }
+  body #island.open { transition: width .6s cubic-bezier(.34,1.45,.5,1), height .6s cubic-bezier(.34,1.45,.5,1), border-radius .4s; }
+  body.style-iphone #island:not(.open) { background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; }
+  body { --bw: 124px; } body[data-p=music] { --bw: 236px; } body[data-p=timer] { --bw: 190px; }
+  body #island:not(.open) { width: calc(var(--bw) + (var(--n, 1) - 1) * 36px); }
+  body[data-m=inside] #bTimer, body[data-m=inside] #bmusic { display: none; }
   body.style-iphone #island:not(.open)::after { display: none; }
-  body.style-iphone #small { display: none !important; }
-  body.style-iphone:not(.open) #ios { display: flex; }
-  body.style-iphone #island.open #ios { display: none; }
-  body.style-iphone #ios { align-items: center; justify-content: space-between; height: 37px; padding: 0 13px; white-space: nowrap; font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity .3s .1s; }
-  body.style-iphone[data-p=music] #ios, body.style-iphone[data-p=call] #ios, body.style-iphone[data-p=timer] #ios { opacity: 1; }
+  body #small { display: none !important; }
+  body:not(.open) #ios { display: flex; }
+  body #island.open #ios { display: none; }
+  body #ios { align-items: center; justify-content: space-between; height: 37px; padding: 0 13px; white-space: nowrap; font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity .3s .1s; }
+  body[data-p=music] #ios, body[data-p=timer] #ios { opacity: 1; }
   #il, #ir { display: flex; align-items: center; gap: 8px; }
   #iart, #iapp, #itim, #ieq, #imic { display: none; }
   body[data-vis~=music] #iart:not([hidden]) { display: block; width: 25px; height: 25px; border-radius: 8px; object-fit: cover; } body[data-p=music] #ieq { display: flex; height: 20px; } #iart[hidden] { display: none !important; }
@@ -409,29 +411,32 @@
   body.style-iphone .day.today { background: #ff453a !important; box-shadow: none; } body.style-iphone .day.sel { background: #3a3a3c; box-shadow: none; }
   body.style-iphone #cnote:focus, body.style-iphone #note:focus { box-shadow: 0 0 0 2px #ffffff30; }
   /* Musik wie auf dem iPhone */
-  body.style-iphone #music:not(.on) { display: none !important; }
-  body.style-iphone #music.on { display: grid !important; grid-template-columns: 82px 1fr 90px; grid-template-areas: "cover info wave" "seek seek seek" "ctrl ctrl ctrl"; align-items: center; gap: 12px 16px !important; padding: 22px 26px 16px; background: none; border: 0; --accent: #fff; }
-  body.style-iphone #bg { display: none; } body.style-iphone #mhead { display: contents; }
-  body.style-iphone #cover { grid-area: cover; width: 82px; height: 82px; border-radius: 20px; box-shadow: none; }
-  body.style-iphone #mhead > div { grid-area: info; } body.style-iphone #title { font-size: 19px; } body.style-iphone #artist { font-size: 15px; }
-  body.style-iphone #wave { grid-area: wave; width: 90px; height: 30px; gap: 2px; justify-self: end; } body.style-iphone #wave i { flex: 1; width: auto; min-width: 1px; background: var(--art); }
-  body.style-iphone #mseek { grid-area: seek; } body.style-iphone #ctrl { grid-area: ctrl; justify-content: center; gap: 40px; }
-  body.style-iphone .ctrl button, body.style-iphone .ctrl button[data-media=play] { background: none !important; box-shadow: none; color: #fff; width: auto; height: auto; padding: 4px; } body.style-iphone .ctrl svg { width: 34px; height: 34px; fill: currentColor; stroke: none; }
+  body #music:not(.on) { display: none !important; }
+  body #music.on { display: grid !important; grid-template-columns: 82px 1fr 90px; grid-template-areas: "cover info wave" "seek seek seek" "ctrl ctrl ctrl"; align-items: center; gap: 12px 16px !important; padding: 22px 26px 16px; }
+  body.style-iphone #music.on { background: none; border: 0; --accent: #fff; }
+  body #bg { display: none; } body #mhead { display: contents; }
+  body #cover { grid-area: cover; width: 82px; height: 82px; border-radius: 20px; }
+  body #mhead > div { grid-area: info; } body #title { font-size: 19px; } body #artist { font-size: 15px; }
+  body #wave { grid-area: wave; width: 90px; height: 30px; gap: 2px; justify-self: end; } body #wave i { flex: 1; width: auto; min-width: 1px; background: var(--art); }
+  body #mseek { grid-area: seek; } body #ctrl { grid-area: ctrl; justify-content: center; gap: 40px; }
+  body.style-iphone .ctrl button, body.style-iphone .ctrl button[data-media=play] { background: none !important; box-shadow: none; color: #fff; width: auto; height: auto; padding: 4px; } body .ctrl svg { width: 30px; height: 30px; }
+  body.style-iphone .ctrl svg { width: 34px; height: 34px; fill: currentColor; stroke: none; }
   body.style-iphone .ctrl button:hover { transform: scale(1.12); }
   /* Kapseln daneben: nur die nicht-wichtigste Aktivität */
-  body.style-iphone[data-p=call] #bCall, body.style-iphone[data-p=timer] #bTimer, body.style-iphone[data-p=music] #bmusic { display: none; }
-  body.style-iphone .bub { height: 37px; background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; padding: 0 10px; border-radius: 20px; }
-  body.style-iphone #bCall #cdur, body.style-iphone #bCall .micon, body.style-iphone #bmusic #btitle, body.style-iphone #bmusic .eq { display: none; }
+  body[data-p=timer] #bTimer, body[data-p=music] #bmusic { display: none; }
+  body .bub { height: 37px; border-radius: 20px; padding: 0 14px 0 5px; }
+  body.style-iphone .bub { background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; }
+  body #bmusic #btitle, body #bmusic .eq { display: none; } body #bmusic { padding: 0 5px; }
   body.style-iphone #act, body.style-iphone #tip { background: #000 !important; border: 0; border-radius: 26px; box-shadow: 0 10px 30px #000a; }
   /* Benachrichtigungs-Banner */
   #nb { display: none; }
-  body.style-iphone #island.notif:not(.open) { width: 400px; height: 78px; border-radius: 40px; }
-  body.style-iphone #island.notif #nb { display: flex; align-items: center; gap: 14px; height: 78px; padding: 0 22px 0 16px; cursor: pointer; animation: in .4s .1s both; }
-  body.style-iphone #island.notif #ios { display: none !important; } body.style-iphone .notif ~ #bubbles { display: none; } .notif ~ #act { display: none; }
+  body #island.notif:not(.open) { width: 400px; height: 78px; border-radius: 40px; }
+  body #island.notif #nb { display: flex; align-items: center; gap: 14px; height: 78px; padding: 0 22px 0 16px; cursor: pointer; animation: in .4s .1s both; }
+  body #island.notif #ios { display: none !important; } body .notif ~ #bubbles { display: none; } .notif ~ #act { display: none; }
   #nbimg { width: 46px; height: 46px; flex: none; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #5e5ce6, #0a84ff); display: grid; place-items: center; }
   #nbimg img { width: 100%; height: 100%; object-fit: cover; } #nbimg img[hidden], #nbl[hidden] { display: none; } #nbl { font-size: 22px; font-weight: 700; }
   #nbt { display: flex; flex-direction: column; min-width: 0; gap: 2px; } #nbtitle { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #nbbody { font-size: 13px; color: #c7c7cc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  #nbbody { font-size: 13px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
   #atxt { overflow: hidden; text-overflow: ellipsis; }
 </style>
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
@@ -541,7 +546,7 @@
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (moved) return; open(); };
-  $('ios').onclick = () => { if (moved) return; const p = document.body.dataset.p; if (p === 'music') show('music'); else if (p === 'call' || p === 'timer') show('home'); open(p !== 'none'); };
+  $('ios').onclick = () => { if (moved) return; const p = document.body.dataset.p; if (p === 'music') show('music'); else if (p === 'timer') show('home'); open(p !== 'none'); };
   $('bCall').onclick = () => { show('home'); open(true); };
   box.addEventListener('pointerdown', e => {
     if (cfg.lockPos || e.button !== 0 || e.target.closest('button,input,textarea,select,.bub') || !e.target.closest('#small,#ios,nav')) return;
@@ -565,7 +570,6 @@
   bridge?.on('icon', i => { appIcons[i.appId] = i.data; if (i.appId === curApp) fillIcon(i.data); });
   bridge?.on('notif', n => {
     if (cfg.notify === false || box.classList.contains('open')) return;
-    if ((cfg.design || 'iphone') !== 'iphone') { act('🔔', (n.title + (n.body ? ': ' + n.body : '')).slice(0, 70)); return; }
     curApp = n.appId; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
     const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
     $('nbtitle').textContent = n.title; $('nbbody').textContent = n.body || n.app;
@@ -608,12 +612,11 @@
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
     $('wx').textContent = $('now').dataset.short || '';
     // iPhone-Kompaktansicht: wichtigste Aktivität links/rechts, die anderen als kleine Kapsel daneben
-    const acts = [callOn && 'call', (end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';
+    const acts = [(end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';   // der Anruf bleibt immer daneben
     document.body.dataset.p = p;
     const inside = cfg.actMode === 'inside';
     document.body.dataset.vis = inside ? acts.join(' ') : p; document.body.dataset.m = inside ? 'inside' : 'beside';
     document.body.style.setProperty('--n', inside ? Math.max(1, acts.length) : 1);
-    if (p === 'call') { $('itx').textContent = $('cdur').textContent; const ia = $('iapp'); ia.className = $('capp').className; ia.style.backgroundImage = $('capp').style.backgroundImage; }
     if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Fertig!') : mmss((Date.now() - sw) / 1000);
     const mi = lastArt || appIcon;   // Cover, sonst Symbol der Musik-App, sonst nichts
     $('iart').hidden = !mi; if (mi && $('iart').getAttribute('src') !== mi) $('iart').src = mi;
