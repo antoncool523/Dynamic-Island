@@ -387,6 +387,12 @@
   body[data-m=inside] #bTimer, body[data-m=inside] #bmusic { display: none; }
   body.style-iphone #island:not(.open)::after { display: none; }
   body #small { display: none !important; }
+  /* Ruhezustand: Uhrzeit und Wetter in der Kapsel (statt leerer schwarzer Kapsel) */
+  body[data-p=none] #island:not(.open) #small { display: flex !important; height: 37px; padding: 0 18px; gap: 12px; justify-content: space-between; align-items: center; }
+  body[data-p=none] #ios { display: none !important; } body[data-p=none] #mtitle, body[data-p=none] #seq { display: none !important; }
+  body[data-p=none] #wx:empty { display: none; } body[data-p=none] #small:has(#wx:empty) { justify-content: center !important; }
+  body[data-p=none] { --bw: 184px; } body.no-weather[data-p=none] { --bw: 112px; }
+  body[data-p=none] #time { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; } body[data-p=none] #wx { font-size: 14px; font-weight: 500; }
   body:not(.open) #ios { display: flex; }
   body #island.open #ios { display: none; }
   body #ios { align-items: center; justify-content: space-between; height: 37px; padding: 0 13px; white-space: nowrap; font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity .3s .1s; }
