@@ -120,11 +120,15 @@
     { id: 'small', title: 'Kleine Insel', icon: 'M3 9h18v6H3z', items: [
       T('weather', 'Wetter', 'Symbol und Temperatur in der Pille'),
       T('seconds', 'Sekunden', 'Uhrzeit mit Sekunden'),
-      T('act', 'Live-Einblendungen', 'Zeigt kurz Lautstärke, Laden, niedrigen Akku und Timer unter der Insel'),
+      T('act', 'Live-Einblendungen', 'Zeigt kurz Lautstärke und Timer unter der Insel'),
+      T('gestures', 'Gesten auf der Kapsel', 'Mausrad ändert die Lautstärke, Mittelklick startet oder pausiert die Musik'),
       T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel'),
       { k: 'actMode', type: 'seg', label: 'Weitere Aktivitäten', desc: 'Wenn Musik und Timer zusammen laufen. Der Anruf mit Mikrofon erscheint immer daneben', opts: [['beside', 'Daneben'], ['inside', 'Drinnen']] },
       T('notify', 'App-Nachrichten anzeigen', 'Zeigt Nachrichten von Discord, WhatsApp, E-Mail und anderen Apps kurz in der Insel. Die Windows-Meldung unten rechts bleibt zusätzlich'),
+      T('dnd', 'Ruhemodus für Nachrichten', 'Keine Banner mehr. Die Nachrichten landen trotzdem im Verlauf (Glocken-Symbol), auch im Tray-Menü schaltbar'),
+      { k: 'muteApps', type: 'applist', label: 'Stumme Apps', desc: 'Nachrichten dieser Apps werden ganz ignoriert, getrennt durch Komma, z. B. steam, spotify' },
       T('call', 'Anruf-Bubble', 'Zeigt Dauer und Mikrofon, solange Discord, Teams, Zoom oder ein Browser das Mikrofon nutzt'),
+      T('cam', 'Kamera-Anzeige', 'Grüne Bubble, solange eine App die Kamera nutzt (wie der grüne Punkt beim iPhone)'),
       T('bubble', 'Musik-Bubble', 'Kleine Blase mit dem aktuellen Titel'),
       T('cover', 'Cover im Bubble', 'Albumbild neben dem Titel'),
       T('wave', 'Welle im Bubble', 'Bewegte Balken während der Wiedergabe')
@@ -219,7 +223,7 @@
     root.querySelectorAll('.dot').forEach(d => d.onclick = () => set({ color: d.dataset.c }));
     root.querySelectorAll('input[type=color]').forEach(c => c.oninput = () => set({ color: c.value }));
     root.querySelectorAll('input[type=text]').forEach(t => t.onchange = () => {
-      if (t.dataset.k === 'hideApps') set({ hideApps: [...new Set(t.value.toLowerCase().split(/[,; ]+/).map(s => s.replace(/\.exe$/, '').trim()).filter(Boolean))].slice(0, 20) });
+      if (t.dataset.k === 'hideApps' || t.dataset.k === 'muteApps') set({ [t.dataset.k]: [...new Set(t.value.toLowerCase().split(/[,; ]+/).map(s => s.replace(/\.exe$/, '').trim()).filter(Boolean))].slice(0, 20) });
       else if (t.dataset.k === 'timers') {
         const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6);
         set({ timers: v.length ? v : [1, 5, 10, 25] });
@@ -258,7 +262,7 @@
     document.querySelectorAll('input[type=range]').forEach(rg => { if (document.activeElement !== rg) rg.value = cfg[rg.dataset.k]; paint(rg); const f = items.find(i => i.k === rg.dataset.k)?.fmt; const v = document.querySelector(`[data-val=${rg.dataset.k}]`); if (v) v.textContent = f ? f(+rg.value) : rg.value; });
     document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d.dataset.c === cfg.color));
     document.querySelectorAll('input[type=color]').forEach(c => c.value = cfg.color);
-    document.querySelectorAll('input[type=text]').forEach(t => { if (document.activeElement !== t) t.value = t.dataset.k === 'timers' ? cfg.timers.join(', ') : t.dataset.k === 'hideApps' ? cfg.hideApps.join(', ') : cfg[t.dataset.k]; });
+    document.querySelectorAll('input[type=text]').forEach(t => { if (document.activeElement !== t) t.value = t.dataset.k === 'timers' ? cfg.timers.join(', ') : Array.isArray(cfg[t.dataset.k]) ? cfg[t.dataset.k].join(', ') : cfg[t.dataset.k]; });
     document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', cfg.tiles.includes(t.dataset.t)));
     if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' von 12 gewählt';
     if ($('hk') && !$('hk').onkeydown) $('hk').textContent = cfg.hotkey ? cfg.hotkey.replace('Control', 'Strg') : 'Nicht belegt';

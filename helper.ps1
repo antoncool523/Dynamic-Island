@@ -127,6 +127,8 @@ $lastSound = [DateTime]::MinValue; $soundOk = $true
 $micSince = @{}
 $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
+$camNext = [DateTime]::MinValue; $lastCam = ''
+$camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
 while ($true) {
   if ($line.Wait(100)) {
     if ($null -eq $line.Result) { break }   # App beendet
@@ -202,6 +204,27 @@ while ($true) {
     $apps = @(); foreach ($n in $best.Keys) { $apps += @{ name = $n; since = $best[$n]; icon = (IconOf $n $bestPath[$n]) } }
     $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps); dbg = ($dbg -join '; ') }
     if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
+  }
+  # Kamera in Benutzung: gleiche Windows-Eintraege wie beim Mikrofon (gruener Punkt wie beim iPhone)
+  if ([DateTime]::Now -ge $camNext) {
+    $camNext = [DateTime]::Now.AddSeconds(3)
+    $cams = @()
+    try {
+      $ck = @(Get-ChildItem $camBase -ErrorAction SilentlyContinue) + @(Get-ChildItem "$camBase\NonPackaged" -ErrorAction SilentlyContinue)
+      foreach ($k in $ck) {
+        if ($k.PSChildName -eq 'NonPackaged') { continue }
+        $p = Get-ItemProperty $k.PSPath
+        $st = [long]$p.LastUsedTimeStart; $sp = [long]$p.LastUsedTimeStop
+        if ($st -gt 0 -and $st -gt $sp) {
+          $n = (($k.PSChildName -split '#')[-1] -replace '\.exe$', '').ToLower()
+          if ($n -match $micSkip) { continue }
+          $since = ([DateTimeOffset][DateTime]::FromFileTimeUtc($st)).ToUnixTimeMilliseconds()
+          $cams += @{ name = $n; since = $since; icon = (IconOf $n ($k.PSChildName -replace '#', '\')) }
+        }
+      }
+    } catch {}
+    $cj = ConvertTo-Json -Compress -Depth 3 -InputObject @{ cam = @($cams) }
+    if ($cj -ne $lastCam) { $lastCam = $cj; [Console]::WriteLine($cj) }
   }
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)

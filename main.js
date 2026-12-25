@@ -26,7 +26,8 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true
+  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true,
+  dnd: false, muteApps: [], cam: true, gestures: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -39,6 +40,7 @@ process.on('uncaughtException', e => logCrash('uncaught', e && e.stack));
 process.on('unhandledRejection', e => logCrash('rejection', e && e.stack));
 app.on('child-process-gone', (_, d) => logCrash('child-gone', d.type, d.reason));
 let cfg = { ...DEFAULTS };
+let buildTray = () => {};
 let win, settingsWin, tray, helper, clips = [], helperTries = 0, quitting = false;
 
 const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -67,6 +69,7 @@ function setCfg(patch, save = true) {
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
   if (prev.hotkey !== cfg.hotkey) registerHotkey();
+  if (prev.dnd !== cfg.dnd) buildTray();
   if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY) && win) place();
 }
 function registerHotkey() {
@@ -80,7 +83,8 @@ const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch,
 const iconByApp = {};
 const WPN = process.env.DI_WPN || path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Notifications', 'wpndatabase.db');
 const GENERIC = new Set(['com', 'org', 'net', 'www', 'squirrel', 'microsoft', 'windows', 'app', 'exe', 'desktop', 'inc', 'the', 'store', 'client', 'application']);
-let wpnLast = -1, wpnErr = '';
+let wpnLast = -1, wpnErr = '', wpnStamp = '';
+const mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
 function wpnQuery(sql, ...args) {
   const { DatabaseSync } = require('node:sqlite');
   const run = file => { const db = new DatabaseSync(file, { readOnly: true }); try { return db.prepare(sql).all(...args); } finally { db.close(); } };
@@ -113,6 +117,8 @@ function parseToast(blob, appId) {
 }
 function pollNotifications() {
   if (!cfg.notify || !fs.existsSync(WPN)) return;
+  const stamp = mt(WPN) + '/' + mt(WPN + '-wal');   // nichts geändert: Datenbank gar nicht erst öffnen (spart Rechenzeit)
+  if (stamp === wpnStamp) return; wpnStamp = stamp;
   try {
     const mx = wpnQuery('SELECT MAX(Id) AS m FROM Notification')[0]?.m ?? 0;
     if (wpnLast < 0 || mx < wpnLast) { wpnLast = mx; return; }   // beim Start alte Meldungen ignorieren
@@ -122,6 +128,9 @@ function pollNotifications() {
     for (const r of rows) {
       const n = parseToast(r.p, r.app);
       if (!n || /dynamic[ .-]?island/i.test(n.appId)) continue;
+      const low = (n.app + ' ' + n.appId).toLowerCase();
+      if (cfg.muteApps.some(m => m && low.includes(m))) continue;   // stummgeschaltete App
+      n.silent = !!cfg.dnd;   // Ruhemodus: nur im Verlauf, kein Banner
       n.icon = iconByApp[n.appId] || '';
       if (!(n.appId in iconByApp) && n.cands.length) command(`icon ${n.appId || 'x'} ${n.cands.join(',')}`);
       send('notif', n);
@@ -133,7 +142,7 @@ const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n'
 function startHelper() {
   if (process.platform !== 'win32') return;
   const script = path.join(__dirname, 'helper.ps1').replace('app.asar', 'app.asar.unpacked');
-  helperTries++;
+  helperTries++; const startedAt = Date.now();
   helper = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true });
   let buf = '';
   helper.stdout.setEncoding('utf8').on('data', d => {
@@ -141,11 +150,16 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
-  helper.on('exit', code => { logCrash('helper exit', code); if (!quitting && helperTries < 5) setTimeout(startHelper, 3000); });
+  helper.stdin.on('error', () => {});   // Schreiben in beendeten Helfer darf nicht abstürzen
+  helper.on('exit', code => {
+    logCrash('helper exit', code);
+    if (Date.now() - startedAt > 60000) helperTries = 0;   // lief lange: Neustart-Zähler zurücksetzen
+    if (!quitting && helperTries < 5) setTimeout(startHelper, 3000);
+  });
 }
 
 // Automatisch verstecken: bei Browser/Vollbild/Wunschliste, solange die Maus nicht oben in der Nähe ist
@@ -191,7 +205,8 @@ function openSettings() {
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
-else app.whenReady().then(() => {
+else app.on('second-instance', () => openSettings());   // zweiter Start öffnet die Einstellungen
+if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   loadCfg();
   win = new BrowserWindow({
     width: W, height: H, frame: false, transparent: true, resizable: false,
@@ -262,7 +277,7 @@ else app.whenReady().then(() => {
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
-  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS }));
+  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, welcomed: cfg.welcomed }));   // Migrations-Merker behalten, sonst springt die Optik beim Neustart zurück
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `Bildschirm ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
 
@@ -280,14 +295,16 @@ else app.whenReady().then(() => {
   tray = new Tray(nativeImage.createFromBitmap(px, { width: 16, height: 16 }));
   tray.setToolTip('Dynamic Island ' + app.getVersion());
   tray.on('click', openSettings);
-  tray.setContextMenu(Menu.buildFromTemplate([
+  buildTray = () => tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Insel zeigen oder schließen', click: () => send('toggle') },
+    { label: 'Nachrichten-Banner stumm', type: 'checkbox', checked: cfg.dnd, click: m => setCfg({ dnd: m.checked }) },
     { label: 'Position zurücksetzen', click: () => setCfg({ offsetX: 0, offsetY: 0 }) },
     { label: 'Einstellungen', click: openSettings },
     { label: 'Protokoll-Ordner öffnen', click: () => shell.openPath(app.getPath('userData')) },
     { type: 'separator' },
     { label: 'Beenden', click: () => app.quit() }
   ]));
+  buildTray();
 
   ipcMain.on('installUpdate', () => autoUpdater.quitAndInstall(true, true));
   ipcMain.on('checkUpdate', () => {
