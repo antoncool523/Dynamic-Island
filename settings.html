@@ -110,9 +110,17 @@
     ] },
     { id: 'look', title: 'Aussehen', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12z', items: [
       { k: 'design', type: 'designs', label: 'Design', desc: 'Wie die ganze Insel aussieht' },
+      { k: 'custom1', type: 'rgb', label: 'Eigenes Design: Farbe 1', desc: 'Gilt, wenn oben „Eigenes“ gewählt ist' },
+      { k: 'custom2', type: 'rgb', label: 'Eigenes Design: Farbe 2' },
+      { k: 'customFg', type: 'rgb', label: 'Eigenes Design: Schrift' },
+      { k: 'customAcc', type: 'rgb', label: 'Eigenes Design: Akzent' },
+      { k: 'shape', type: 'seg', label: 'Form', desc: 'Insel schwebt, Notch klebt am Rand, Leiste ist breit mit Datum und Auslastung, Punkt ist winzig', opts: [['island', 'Insel'], ['notch', 'Notch'], ['bar', 'Leiste'], ['dot', 'Punkt']] },
+      { k: 'edge', type: 'seg', label: 'Rand', desc: 'An welcher Bildschirmkante die Insel sitzt', opts: [['top', 'Oben'], ['bottom', 'Unten']] },
+      { k: 'idle', type: 'seg', label: 'Im Ruhezustand', desc: 'Was die kleine Kapsel zeigt', opts: [['clock', 'Uhr'], ['date', 'Datum'], ['stats', 'System'], ['next', 'Termin'], ['countdown', 'Countdown'], ['black', 'Schwarz']] },
+      { k: 'motion', type: 'seg', label: 'Bewegung', desc: 'Wie die Insel auf- und zugeht', opts: [['spring', 'Federnd'], ['soft', 'Weich'], ['fast', 'Schnell']] },
       { k: 'color', type: 'color', label: 'Farbe', desc: 'Akzentfarbe für Regler, Tabs und Wellen' },
       { k: 'scale', type: 'range', min: 85, max: 115, label: 'Größe', fmt: v => v + ' %' },
-      { k: 'top', type: 'range', min: 0, max: 40, label: 'Abstand zum oberen Rand', fmt: v => v + ' px' },
+      { k: 'top', type: 'range', min: 0, max: 40, label: 'Abstand zum Rand', fmt: v => v + ' px' },
       { k: 'opacity', type: 'range', min: 94, max: 100, label: 'Deckkraft', desc: 'Wie undurchsichtig der Hintergrund ist', fmt: v => v + ' %' },
       { k: 'theme', type: 'seg', label: 'Pille', desc: 'Farbe der kleinen Pille: schwarz oder mit Farbverlauf', opts: [['black', 'Schwarz'], ['tint', 'Farbverlauf']] },
       T('lights', 'Lichterkette', 'Bunte, blinkende Punkte rund um die Insel')
@@ -123,6 +131,7 @@
       T('act', 'Live-Einblendungen', 'Zeigt kurz Lautstärke und Timer unter der Insel'),
       T('gestures', 'Gesten auf der Kapsel', 'Mausrad ändert die Lautstärke, Mittelklick startet oder pausiert die Musik'),
       T('dlNotify', 'Download fertig melden', 'Zeigt eine Meldung, wenn eine neue Datei im Download-Ordner fertig ist'),
+      T('unlockFx', 'Entsperr-Animation', 'Die Insel begrüßt dich, wenn du den PC entsperrst'),
       T('devToast', 'Audiogerät anzeigen', 'Meldet den Wechsel zu Kopfhörern oder Lautsprechern'),
       T('copyToast', '„Kopiert“ anzeigen', 'Kurze Einblendung, wenn du Text kopierst (braucht den Zwischenablage-Verlauf)'),
       T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel'),
@@ -197,6 +206,15 @@
     ['cyber', 'Cyber', 'background:#100014;border:1px solid #fcee0a;border-right:5px solid #ff2a6d;border-radius:3px', '#fcee0a'],
     ['dracula', 'Dracula', 'background:#282a36;border:1px solid #6272a4;border-radius:10px', '#bd93f9'],
     ['candy', 'Bonbon', 'background:linear-gradient(120deg,#ffe3f1,#e8e0ff);border-radius:16px', '#ff4fa3'],
+    ['lava', 'Lava', 'background:linear-gradient(120deg,#1a0500,#6b1200,#c2410c);border-radius:12px', '#ff7a18'],
+    ['galaxy', 'Galaxie', 'background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 70%,#fff,transparent),linear-gradient(120deg,#0b0520,#2a1457,#0b1e4d);border-radius:12px', '#c084fc'],
+    ['carbon', 'Carbon', 'background:repeating-linear-gradient(45deg,#121212 0 3px,#222 3px 6px);border-radius:10px', '#ff453a'],
+    ['synthwave', 'Synthwave', 'background:linear-gradient(180deg,#12022a,#7a1670);border:1px solid #00e5ff99;border-radius:8px', '#ff2bd6'],
+    ['rosegold', 'Roségold', 'background:linear-gradient(120deg,#3a2326,#7a4d52,#3a2326);border:1px solid #f4b6a6aa;border-radius:14px', '#f4b6a6'],
+    ['nord', 'Nord', 'background:#2e3440;border:1px solid #4c566a;border-radius:10px', '#88c0d0'],
+    ['rainbow', 'Regenbogen', 'background:linear-gradient(#0c0c10,#0c0c10) padding-box,conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#bf5af2,#ff453a) border-box;border:2px solid transparent;border-radius:12px', '#fff'],
+    ['sakura', 'Sakura', 'background:linear-gradient(120deg,#fff0f4,#ffd9e4);border-radius:16px', '#e8638c'],
+    ['custom', 'Eigenes', 'background:conic-gradient(#ff6b8a,#ff9f43,#2fc58a,#38bdf8,#b47cff,#ff6b8a);border-radius:14px', '#fff'],
     ['auto', 'Auto', 'background:linear-gradient(105deg,#f4f4f8 50%,#000 50%);border:1px solid #ffffff30;border-radius:12px', '#888']
   ];
   function item(i) {
@@ -206,6 +224,7 @@
       seg: `<div class="seg" data-k="${i.k}">${(i.opts || []).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`,
       range: `<input type="range" data-k="${i.k}" min="${i.min}" max="${i.max}"><span class="val" data-val="${i.k}"></span>`,
       color: `<span class="ctl" id="colors">${['#7c8cff', '#ff6b8a', '#2fc58a', '#ff9f43', '#b47cff', '#38bdf8'].map(c => `<button class="dot" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="${i.k}"></span>`,
+      rgb: `<input type="color" data-rgb="${i.k}">`,
       text: `<input type="text" data-k="${i.k}" spellcheck="false">`,
       timers: `<input type="text" data-k="${i.k}" spellcheck="false">`,
       applist: `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="keine">`,
@@ -234,7 +253,8 @@
     root.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => { paint(r); set({ [r.dataset.k]: +r.value }); });
     root.querySelectorAll('[data-act=pos]').forEach(b => b.onclick = () => set({ offsetX: 0, offsetY: 0 }));
     root.querySelectorAll('.dot').forEach(d => d.onclick = () => set({ color: d.dataset.c }));
-    root.querySelectorAll('input[type=color]').forEach(c => c.oninput = () => set({ color: c.value }));
+    root.querySelectorAll('input[type=color][data-k=color]').forEach(c => c.oninput = () => set({ color: c.value }));
+    root.querySelectorAll('input[data-rgb]').forEach(c => c.oninput = () => set({ [c.dataset.rgb]: c.value }));
     root.querySelectorAll('input[type=text]').forEach(t => t.onchange = () => {
       if (t.dataset.k === 'hideApps' || t.dataset.k === 'muteApps') set({ [t.dataset.k]: [...new Set(t.value.toLowerCase().split(/[,; ]+/).map(s => s.replace(/\.exe$/, '').trim()).filter(Boolean))].slice(0, 20) });
       else if (t.dataset.k === 'timers') {
@@ -274,7 +294,8 @@
     const items = PAGES.flatMap(p => p.items || []);
     document.querySelectorAll('input[type=range]').forEach(rg => { if (document.activeElement !== rg) rg.value = cfg[rg.dataset.k]; paint(rg); const f = items.find(i => i.k === rg.dataset.k)?.fmt; const v = document.querySelector(`[data-val=${rg.dataset.k}]`); if (v) v.textContent = f ? f(+rg.value) : rg.value; });
     document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d.dataset.c === cfg.color));
-    document.querySelectorAll('input[type=color]').forEach(c => c.value = cfg.color);
+    document.querySelectorAll('input[type=color][data-k=color]').forEach(c => c.value = cfg.color);
+    document.querySelectorAll('input[data-rgb]').forEach(c => { if (document.activeElement !== c) c.value = cfg[c.dataset.rgb]; });
     document.querySelectorAll('input[type=text]').forEach(t => { if (document.activeElement !== t) t.value = t.dataset.k === 'timers' ? cfg.timers.join(', ') : Array.isArray(cfg[t.dataset.k]) ? cfg[t.dataset.k].join(', ') : cfg[t.dataset.k]; });
     document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', cfg.tiles.includes(t.dataset.t)));
     if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' von 12 gewählt';

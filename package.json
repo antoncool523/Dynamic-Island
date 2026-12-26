@@ -19,7 +19,9 @@
       "helper.ps1",
       "extras.js",
       "extras.css",
-      "themes.css"
+      "themes.css",
+      "apps.js",
+      "apps.css"
     ],
     "win": {
       "target": "nsis",

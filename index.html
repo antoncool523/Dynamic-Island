@@ -455,9 +455,10 @@
 </style>
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="apps.css">
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
-  <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
+  <div id="small"><span id="bdate"></span><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span id="bstats"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
   <div id="ios"><span id="il"><img id="iart" alt="" hidden><span class="app" id="iapp"></span><svg id="itim" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span id="ir"><span class="eq" id="ieq"><i></i><i></i><i></i><i></i><i></i></span><span id="itx"></span><svg id="imic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span></div>
   <div id="nb" hidden><span id="nbimg"><img id="nbi" alt="" hidden><b id="nbl"></b></span><span id="nbt"><b id="nbtitle"></b><span id="nbbody"></span></span></div>
   <div id="big">
@@ -504,13 +505,23 @@
       <div class="card row"><span class="dim">Netz</span><span id="netd" class="netv">↓ –</span><span id="netu" class="netv">↑ –</span><span class="dim" style="margin-left:auto">Laufzeit</span><span id="uptime" style="font-weight:600">–</span></div>
     </section>
     <section id="tools">
-      <div class="sub" id="subnav"><button data-sub="act">Aktionen</button><button data-sub="calc">Rechner</button><button data-sub="todo">Aufgaben</button><button data-sub="rem">Erinnern</button><button data-sub="focus">Fokus</button><button data-sub="rnd">Zufall</button></div>
+      <div id="apphead"><button id="appback">‹ Apps</button><b id="appname"></b></div>
+      <div id="appgrid"></div>
       <div class="pane" id="p_act"><div id="acts"></div></div>
       <div class="pane" id="p_calc"><div class="line"><input type="text" class="tin" id="cin" placeholder="z. B. 12,5 * (3 + 4)" spellcheck="false"><span id="cout" title="Klicken zum Kopieren"></span></div><div id="keys"></div></div>
       <div class="pane" id="p_todo"><div class="line"><input type="text" class="tin" id="todoin" placeholder="Neue Aufgabe + Enter"></div><div class="list" id="todolist"></div></div>
-      <div class="pane" id="p_rem"><div class="line"><input type="text" class="tin" id="remtext" placeholder="Woran erinnern?"><input type="text" class="tin" id="remwhen" placeholder="14:30 oder Min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
+      <div class="pane" id="p_rem"><div class="chips" id="health"></div><div class="line"><input type="text" class="tin" id="remtext" placeholder="Woran erinnern?"><input type="text" class="tin" id="remwhen" placeholder="14:30 oder Min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
       <div class="pane" id="p_focus"><div class="big" id="pomotext"></div><div class="dim" id="pomoinfo" style="text-align:center"></div><button id="pomobtn" style="align-self:center;padding:10px 26px"></button></div>
       <div class="pane" id="p_rnd"><div class="big" id="rand">🎲</div><div class="line" style="justify-content:center"><button id="coin">🪙 Münze</button><button id="dice">🎲 Würfel</button><button id="pass">🔑 Passwort kopieren</button></div></div>
+      <div class="pane" id="p_mix"><div class="list" id="mixlist"></div></div>
+      <div class="pane" id="p_fav"><div class="line"><input type="text" class="tin" id="favurl" placeholder="Webseite + Enter, z. B. youtube.com" spellcheck="false"><button id="favadd">＋ Programm</button></div><div id="favgrid"></div></div>
+      <div class="pane" id="p_time"><div class="line"><b id="tsum" style="flex:1;font-size:16px"></b><span class="dim" id="tweek"></span></div><div class="list bars" id="tlist"></div></div>
+      <div class="pane" id="p_game"><div class="chips" id="gamenav"><button data-g="snake">🐍 Snake</button><button data-g="ttt">⭕ Tic-Tac-Toe</button><button data-g="react">⚡ Reaktion</button></div>
+        <div class="center game" id="g_snake"><canvas id="snake" width="416" height="160"></canvas><div class="line"><span class="dim" id="score"></span><button id="snakebtn">Start</button><span class="dim">Pfeiltasten</span></div></div>
+        <div class="center game" id="g_ttt"><div id="ttt"></div><span class="dim" id="tttinfo"></span></div>
+        <div class="center game" id="g_react"><button id="react">Klicken zum Start</button></div></div>
+      <div class="pane" id="p_world"><div id="cities"></div><div class="center"><span class="dim" id="cdname"></span><div id="cdleft"></div></div><div class="line"><input type="text" class="tin" id="cdtitle" placeholder="Name, z. B. Urlaub"><input type="date" class="tin" id="cddate" style="flex:0 0 140px;color-scheme:dark"><button id="cdset">OK</button><button id="cdfx">🎆</button></div></div>
+      <div class="pane" id="p_pick"><div class="line" style="justify-content:center"><button id="pickbtn" style="padding:10px 22px">🎨 Farbe aufnehmen</button></div><div class="list" id="collist"></div></div>
     </section>
     <section id="shelf">
       <div class="line"><span class="dim" style="flex:1">Ziehen zum Ablegen, anklicken zum Öffnen</span><button id="shelfadd">＋ Datei</button><button id="shelfclear">Leeren</button></div>
@@ -687,7 +698,8 @@
     if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Fertig!') : mmss((Date.now() - sw) / 1000);
     const mi = lastArt || appIcon;   // Cover, sonst Symbol der Musik-App, sonst nichts
     $('iart').hidden = !mi; if (mi && $('iart').getAttribute('src') !== mi) $('iart').src = mi;
-    $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · '); 
+    $('bigtime').textContent = fmt(cfg.seconds); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · ');
+    window.afterTick?.();
   }
 
   for (const id of ['volume', 'seek']) {
@@ -798,15 +810,19 @@
   // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
-  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'candy'];
+  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura'];
+  const LIGHT = ['candy', 'sakura'];   // bauen auf "Hell" auf
   function applyCfg() {
     for (const k of ['weather', 'bubble', 'wave', 'cover', 'call', 'cam', 'act', 'notify']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
     const hr = new Date().getHours(), design = cfg.design === 'auto' ? (hr >= 7 && hr < 19 ? 'hell' : 'iphone') : cfg.design || 'iphone';
-    for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid', ...THEMES]) document.body.classList.toggle('style-' + d, design === d || (d === 'hell' && design === 'candy'));
-    document.body.classList.toggle('themed', THEMES.includes(design) && design !== 'candy');
+    for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid', ...THEMES]) document.body.classList.toggle('style-' + d, design === d || (d === 'hell' && LIGHT.includes(design)));
+    document.body.classList.toggle('themed', THEMES.includes(design) && !LIGHT.includes(design));
+    for (const [v, k] of [['--u1', 'custom1'], ['--u2', 'custom2'], ['--ufg', 'customFg'], ['--uacc', 'customAcc']]) document.body.style.setProperty(v, cfg[k] || '#888888');
+    for (const [name, list, val] of [['shape', ['island', 'notch', 'bar', 'dot'], cfg.shape], ['edge', ['top', 'bottom'], cfg.edge], ['idle', ['clock', 'date', 'stats', 'next', 'countdown', 'black'], cfg.idle], ['motion', ['spring', 'soft', 'fast'], cfg.motion]])
+      for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
@@ -871,3 +887,4 @@
   setInterval(weather, 15 * 60 * 1000); weather();
 </script>
 <script src="extras.js"></script>
+<script src="apps.js"></script>

@@ -7,9 +7,18 @@
   const banner = (title, body, app = 'Insel') => onNotif({ appId: '', app, title, body, own: true });
 
   // ---- Unterseiten
-  const sub = (name) => { mark('.sub button', b => b.dataset.sub === name); mark('.pane', p => p.id === 'p_' + name); store.set('sub', name); };
-  $('subnav').onclick = e => { const n = e.target.dataset.sub; if (n) sub(n); };
-  sub(store.get('sub', 'act'));
+  // App-Übersicht wie der iPhone-Startbildschirm
+  const APPS = [['act', 'Aktionen', '⚡', '#ff9f0a,#ff375f'], ['calc', 'Rechner', '🧮', '#8e8e93,#3a3a3c'], ['todo', 'Aufgaben', '✅', '#e8f8ec,#9fe0b0'], ['rem', 'Erinnern', '⏰', '#ff8a80,#b3261e'], ['focus', 'Fokus', '🍅', '#7d7aff,#2c2a8c'], ['mix', 'Mixer', '🎚️', '#40a9ff,#0040a0'],
+    ['fav', 'Favoriten', '⭐', '#3a3a5c,#1c1c2e'], ['time', 'Bildschirmzeit', '⌛', '#d68cff,#6e2a9c'], ['game', 'Spiele', '🎮', '#7fe0ff,#0a84ff'], ['world', 'Weltuhr', '🌍', '#1c3f5c,#0b1a2b'], ['pick', 'Pipette', '🎨', '#ffe0ea,#ff9ab8'], ['rnd', 'Zufall', '🎲', '#b0b0b8,#55555c']];
+  $('appgrid').innerHTML = APPS.map(([k, l, e, c]) => `<button data-app="${k}"><i style="background:linear-gradient(160deg,${c})">${e}</i><span>${l}</span></button>`).join('');
+  const sub = name => {
+    const a = APPS.find(x => x[0] === name);
+    mark('.pane', p => p.id === 'p_' + name); $('tools').classList.toggle('in', !!a); $('appname').textContent = a ? a[1] : '';
+    document.dispatchEvent(new CustomEvent('app', { detail: name }));
+  };
+  $('appgrid').onclick = e => { const b = e.target.closest('button'); if (b) sub(b.dataset.app); };
+  $('appback').onclick = () => sub('home');
+  document.querySelector('[data-tab=tools]').addEventListener('click', () => sub('home'));
 
   // ---- Schnellaktionen
   const ACTS = [['micmute', 'Mikro stumm', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16'],

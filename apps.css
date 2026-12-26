@@ -1,0 +1,77 @@
+/* ===== Neue Designs ===== */
+body.style-lava { --t-acc: #ff7a18; --t-line: #ff7a1877; --t-glow: #ff3d0055; --t-bg: linear-gradient(100deg, #1a0500, #6b1200 55%, #c2410c); --t-open: radial-gradient(420px 220px at 80% 110%, #ff7a1866, transparent 70%), linear-gradient(170deg, #160300, #3d0a00); }
+body.style-galaxy { --t-acc: #c084fc; --t-line: #a78bfa66; --t-glow: #7c3aed66; --t-bg: linear-gradient(100deg, #0b0520, #2a1457 60%, #0b1e4d); --t-open: radial-gradient(1.5px 1.5px at 40px 60px, #fff, transparent), radial-gradient(1px 1px at 180px 30px, #fff, transparent), radial-gradient(2px 2px at 330px 90px, #fffc, transparent), radial-gradient(1px 1px at 470px 40px, #fff, transparent), radial-gradient(1.5px 1.5px at 560px 250px, #fffb, transparent), radial-gradient(1px 1px at 90px 310px, #fff, transparent), radial-gradient(420px 260px at 90% 0, #7c3aed66, transparent 70%), radial-gradient(380px 240px at 0 100%, #2563eb55, transparent 70%), #07041a; }
+body.style-carbon { --t-acc: #ff453a; --t-line: #ffffff2a; --t-bg: repeating-linear-gradient(45deg, #121212 0 3px, #1d1d1d 3px 6px); --t-open: repeating-linear-gradient(45deg, #101010 0 4px, #191919 4px 8px); }
+body.style-synthwave { --t-acc: #ff2bd6; --t-fg: #e2f9ff; --t-line: #00e5ff99; --t-glow: #ff2bd666; --t-bg: linear-gradient(90deg, #22083d, #5b0f6b); --t-open: repeating-linear-gradient(0deg, #00e5ff14 0 1px, transparent 1px 22px), linear-gradient(180deg, #12022a, #33094f 60%, #7a1670); }
+body.style-rosegold { --t-acc: #f4b6a6; --t-fg: #fff0ea; --t-line: #f4b6a6aa; --t-glow: #b76e7955; --t-on: #3a2326; --t-bg: linear-gradient(120deg, #3a2326, #7a4d52 50%, #3a2326); --t-open: linear-gradient(160deg, #2a1a1d, #5a383d 55%, #8a5a5c); }
+body.style-nord { --t-acc: #88c0d0; --t-fg: #eceff4; --t-line: #4c566a; --t-on: #2e3440; --t-bg: #2e3440; --t-open: linear-gradient(180deg, #3b4252, #2e3440); }
+body.style-rainbow { --t-acc: #ffd60a; --t-line: transparent; --t-glow: #a855f755; --t-bg: #0c0c10; --t-open: #0c0c10; }
+body.style-rainbow #island, body.style-rainbow .bub, body.style-rainbow #act { border: 2px solid transparent !important; background: linear-gradient(#0c0c10, #0c0c10) padding-box, conic-gradient(from 90deg, #ff453a, #ff9f0a, #ffd60a, #30d158, #64d2ff, #5e5ce6, #bf5af2, #ff453a) border-box !important; }
+/* Eigenes Design: Farben kommen aus den Einstellungen */
+body.style-custom { --t-bg: linear-gradient(110deg, var(--u1), var(--u2)); --t-open: linear-gradient(165deg, var(--u1), var(--u2)); --t-fg: var(--ufg); --t-acc: var(--uacc); --t-line: color-mix(in srgb, var(--ufg) 30%, transparent); }
+/* Kirschblüte: baut auf "Hell" auf */
+body.style-sakura { color: #5a1f33; --accent: #e8638c !important; --art: #e8638c; }
+body.style-sakura #island, body.style-sakura .bub, body.style-sakura #act, body.style-sakura #tip { background: linear-gradient(100deg, #fff0f4, #ffd9e4) !important; color: #5a1f33; border-color: #e8638c55 !important; }
+body.style-sakura #island.open { background: radial-gradient(9px 9px at 90% 30%, #f7a8c0 45%, transparent 50%), radial-gradient(7px 7px at 8% 78%, #f7a8c0 45%, transparent 50%), radial-gradient(8px 8px at 70% 92%, #f9bfd0 45%, transparent 50%), linear-gradient(170deg, #fff5f8, #ffdbe6) !important; }
+
+/* ===== Insel-Formen ===== */
+body { --ear: #000; } body.themed { --ear: var(--t-bg); } body.style-hell { --ear: #f4f4f8; } body.style-aurora { --ear: #0a0a0c; }
+body.shape-notch #wrap { margin-top: 0; }
+body.shape-notch #island { margin-top: 0 !important; border-radius: 0 0 18px 18px !important; border-top: 0 !important; }
+body.shape-notch #island.open { border-radius: 0 0 32px 32px !important; }
+body.shape-notch #wrap::before, body.shape-notch #wrap::after { content: ''; position: absolute; top: 0; width: 14px; height: 14px; background: var(--ear); }
+body.shape-notch #wrap::before { left: -14px; -webkit-mask: radial-gradient(circle at 0 100%, #0000 13.5px, #000 14px); }
+body.shape-notch #wrap::after { right: -14px; -webkit-mask: radial-gradient(circle at 100% 100%, #0000 13.5px, #000 14px); }
+body.shape-notch #bubbles { left: calc(100% + 22px); top: 3px; }
+#bdate, #bstats { display: none; }
+body.shape-bar #island:not(.open) { width: 540px !important; border-radius: 14px; }
+body.shape-bar #island:not(.open) #small { display: flex !important; height: 37px; padding: 0 16px; gap: 14px; justify-content: space-between; align-items: center; }
+body.shape-bar #island:not(.open) #ios { display: none !important; }
+body.shape-bar #bdate, body.shape-bar #bstats { display: inline; font-size: 12.5px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.shape-bar #small #mtitle { display: block !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 600; }
+body.shape-bar #small #time { font-size: 15px; font-weight: 700; } body.shape-bar #small #seq { display: none !important; }
+body.shape-bar #bubbles { left: 50%; top: 44px; transform: translateX(-50%); } body.shape-bar #act { top: 90px; }
+body.shape-dot[data-p=none] #island:not(.open) { width: 66px !important; height: 11px !important; min-height: 0; }
+body.shape-dot[data-p=none] #island:not(.open) #small, body.shape-dot[data-p=none] #island:not(.open) #ios { display: none !important; }
+/* am unteren Bildschirmrand: Insel waechst nach oben */
+body.edge-bottom { align-items: flex-end; }
+body.edge-bottom #wrap { margin-top: 0; margin-bottom: var(--top, 8px); }
+body.edge-bottom #island { margin-top: 0 !important; }
+body.edge-bottom #bubbles { top: auto; bottom: 0; } body.edge-bottom.shape-bar #bubbles { bottom: 44px; }
+body.edge-bottom #act { top: auto; bottom: 50px; } body.edge-bottom.shape-bar #act { bottom: 90px; } body.edge-bottom #tip { top: auto; bottom: 48px; }
+body.edge-bottom.away #wrap { transform: translateY(64px) scale(.92); }
+body.edge-bottom.shape-notch #wrap { margin-bottom: 0; }
+body.edge-bottom.shape-notch #island { border-radius: 18px 18px 0 0 !important; border-bottom: 0 !important; border-top: 1px solid var(--line) !important; }
+body.edge-bottom.shape-notch #island.open { border-radius: 32px 32px 0 0 !important; }
+body.edge-bottom.shape-notch #wrap::before, body.edge-bottom.shape-notch #wrap::after { top: auto; bottom: 0; }
+body.edge-bottom.shape-notch #wrap::before { -webkit-mask: radial-gradient(circle at 0 0, #0000 13.5px, #000 14px); }
+body.edge-bottom.shape-notch #wrap::after { -webkit-mask: radial-gradient(circle at 100% 0, #0000 13.5px, #000 14px); }
+/* Ruhezustand schwarz und Animationstempo */
+body.idle-black[data-p=none]:not(.shape-bar) #island:not(.open) #small > * { visibility: hidden; }
+body.idle-black[data-p=none] { --bw: 124px; }
+body.motion-soft #island { transition: width .8s cubic-bezier(.22,1,.36,1), height .8s cubic-bezier(.22,1,.36,1), border-radius .5s !important; }
+body.motion-fast #island { transition: width .2s ease-out, height .2s ease-out, border-radius .2s !important; }
+.unlock #island { animation: unlock .9s ease; } @keyframes unlock { 30% { transform: scale(1.14, 1.08); box-shadow: 0 0 26px #30d158cc; } }
+
+/* ===== App-Uebersicht und neue Apps ===== */
+#appgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; align-content: center; flex: 1; }
+#appgrid button { background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px; font-size: 12px; }
+#appgrid i { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-style: normal; font-size: 26px; box-shadow: 0 6px 14px #0005, inset 0 1px 0 #fff4; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+#appgrid button:hover i { transform: scale(1.12); } #appgrid button:hover { background: none !important; box-shadow: none !important; }
+#apphead { display: none; align-items: center; gap: 10px; flex: none; } #apphead b { font-size: 15px; } #tools.in #apphead { display: flex; } #tools.in #appgrid { display: none; }
+#appback { padding: 4px 12px; }
+.mx { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 14px; background: var(--card); flex: none; } .mx .n { width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mx input { flex: 1; min-width: 0; } .mx i, .fv i { width: 28px; height: 28px; border-radius: 8px; flex: none; background: #ffffff1a center / cover no-repeat; display: grid; place-items: center; font-style: normal; }
+.mx button { padding: 4px 9px; background: none; }
+#favgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; overflow-y: auto; flex: 1; min-height: 0; align-content: start; }
+.fv { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; background: var(--card); cursor: pointer; min-width: 0; } .fv i { width: 36px; height: 36px; font-size: 20px; } .fv span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; } .fv .x { position: absolute; top: 2px; right: 2px; padding: 0 6px; background: none; opacity: 0; } .fv:hover .x { opacity: 1; }
+.bars .it { position: relative; overflow: hidden; } .bars .it i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 28%, transparent); } .bars .it span { position: relative; }
+.chips { display: flex; gap: 6px; flex: none; } .chips button { flex: 1; font-size: 12px; padding: 6px; } .chips button.on { background: var(--accent); color: #fff; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; flex: 1; min-height: 0; }
+#snake { background: #00000055; border: 1px solid var(--line); border-radius: 12px; }
+#ttt { display: grid; grid-template-columns: repeat(3, 62px); gap: 6px; } #ttt button { height: 62px; font-size: 30px; padding: 0; }
+#react { width: 320px; height: 150px; font-size: 18px; font-weight: 600; } #react.wait { background: #b3261e; color: #fff; } #react.go { background: #30d158; color: #000; }
+#cdleft { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#cities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; } #cities div { background: var(--card); border-radius: 12px; padding: 8px; text-align: center; } #cities b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.sw_ { width: 22px; height: 22px; border-radius: 7px; border: 1px solid #fff5; flex: none; }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.game:not(.on) { display: none; }

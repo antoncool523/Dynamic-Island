@@ -33,6 +33,13 @@ interface IAudioSessionEnumerator { int GetCount(out int n); int GetSession(int 
 [Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAudioSessionControl2 { int GetState(out int s); int a(); int b(); int c(); int d(); int e(); int f(); int g(); int h();
   int GetSessionIdentifier(out IntPtr s); int GetSessionInstanceIdentifier(out IntPtr s); int GetProcessId(out uint pid); }
+[Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface ISimpleAudioVolume {
+  int SetMasterVolume(float level, IntPtr ctx);
+  int GetMasterVolume(out float level);
+  int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, IntPtr ctx);
+  int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
+}
 [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
 public static class Win {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -102,6 +109,35 @@ public static class Win {
     bool m = MicMuted() == 1;
     foreach (int role in new[] { 0, 2 }) { try { Mic(role).SetMute(!m, IntPtr.Zero); } catch {} }
   }
+  // Lautstaerke je Programm: alle Ton-Sitzungen des Standard-Ausgabegeraets
+  delegate void SessionFn(uint pid, ISimpleAudioVolume v);
+  static void EachSession(SessionFn fn) {
+    IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
+    var id = typeof(IAudioSessionManager2).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+    IAudioSessionEnumerator en; ((IAudioSessionManager2)o).GetSessionEnumerator(out en);
+    int n; en.GetCount(out n);
+    for (int i = 0; i < n; i++) {
+      object c; en.GetSession(i, out c);
+      var c2 = (IAudioSessionControl2)c; int st; uint pid; c2.GetState(out st); c2.GetProcessId(out pid);
+      if (st != 2) fn(pid, (ISimpleAudioVolume)c);
+    }
+  }
+  public static string Mixer() {
+    var sb = new System.Text.StringBuilder();
+    try {
+      EachSession(delegate(uint pid, ISimpleAudioVolume v) {
+        float level; bool mute; v.GetMasterVolume(out level); v.GetMute(out mute);
+        sb.Append(pid).Append('|').Append((int)Math.Round(level * 100)).Append('|').Append(mute ? 1 : 0).Append(';');
+      });
+    } catch {}
+    return sb.ToString();
+  }
+  public static void AppVolume(uint target, float level) {
+    try { EachSession(delegate(uint pid, ISimpleAudioVolume v) { if (pid == target) v.SetMasterVolume(level, IntPtr.Zero); }); } catch {}
+  }
+  public static void AppMute(uint target, bool mute) {
+    try { EachSession(delegate(uint pid, ISimpleAudioVolume v) { if (pid == target) v.SetMute(mute, IntPtr.Zero); }); } catch {}
+  }
   public static float Get() { float v; Vol().GetMasterVolumeLevelScalar(out v); return v; }
   public static void Set(float v) { Vol().SetMasterVolumeLevelScalar(v, Guid.Empty); }
 }
@@ -159,6 +195,7 @@ $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessMana
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
 $camNext = [DateTime]::MinValue; $lastCam = ''
 $netOn = $false; $netLast = $null; $netNext = [DateTime]::MinValue
+$mixOn = $false; $lastMix = ''; $mixNext = [DateTime]::MinValue
 $camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
 while ($true) {
   if ($line.Wait(100)) {
@@ -179,6 +216,9 @@ while ($true) {
         foreach ($k in $keys) { [Win]::keybd_event([byte]$k, 0, 2, [UIntPtr]::Zero) }
       }
       'micmute' { [Win]::ToggleMic() }
+      'mix' { $mixOn = "$arg" -eq '1'; $lastMix = ''; $mixNext = [DateTime]::MinValue }
+      'appvol' { foreach ($p in ("$($arg[1])" -split ',')) { [Win]::AppVolume([uint32]$p, [float]$arg[0] / 100) } }
+      'appmute' { foreach ($p in ("$($arg[1])" -split ',')) { [Win]::AppMute([uint32]$p, "$($arg[0])" -eq '1') } }
       'screenoff' { Start-Sleep -Milliseconds 700; $null = [Win]::PostMessage([IntPtr]0xFFFF, 0x0112, [IntPtr]0xF170, [IntPtr]2) }
       'net' { $netOn = "$arg" -eq '1'; $netLast = $null; $netNext = [DateTime]::MinValue }
       'seek' { if ($s) { $null = $s.TryChangePlaybackPositionAsync([long]([double]$arg * 10000000)) } }
@@ -281,6 +321,23 @@ while ($true) {
       }
       $netLast = @{ t = $now; rx = $rx; tx = $tx }
     } catch {}
+  }
+  # Lautstaerke-Mixer nur, solange er angezeigt wird
+  if ($mixOn -and [DateTime]::Now -ge $mixNext) {
+    $mixNext = [DateTime]::Now.AddSeconds(1)
+    $groups = [ordered]@{}
+    foreach ($e in ([Win]::Mixer() -split ';')) {
+      if (-not $e) { continue }
+      $part = $e -split '\|'; $id = [int]$part[0]
+      $proc = $null; if ($id) { $proc = Get-Process -Id $id }
+      if ($id -and -not $proc) { continue }
+      $name = if ($id) { $proc.ProcessName } else { 'Systemklänge' }
+      if ($groups.Contains($name)) { $groups[$name].pids += ",$id"; continue }
+      $ic = ''; if ($id) { $ic = IconOf $name $proc.Path }
+      $groups[$name] = @{ name = $name; pids = "$id"; vol = [int]$part[1]; mute = ($part[2] -eq '1'); icon = "$ic" }
+    }
+    $mj = ConvertTo-Json -Compress -Depth 4 -InputObject @{ mixer = @($groups.Values) }
+    if ($mj -ne $lastMix) { $lastMix = $mj; [Console]::WriteLine($mj) }
   }
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)

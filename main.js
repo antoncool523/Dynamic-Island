@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer } = require('electron');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
@@ -29,7 +29,8 @@ const DEFAULTS = {
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true,
-  dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true
+  dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: ''
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -60,6 +61,7 @@ function setCfg(patch, save = true) {
     if (!(k in DEFAULTS) || typeof v !== typeof DEFAULTS[k] || Array.isArray(v) !== Array.isArray(DEFAULTS[k])) continue;
     next[k] = Array.isArray(v) ? v.slice(0, 20) : v;
   }
+  if (next.edge !== cfg.edge) { next.offsetX = 0; next.offsetY = 0; }   // neue Kante: wieder an die Hauptposition
   cfg = next;
   if (save) {
     try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {}
@@ -72,7 +74,7 @@ function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
   if (prev.hotkey !== cfg.hotkey) registerHotkey();
   if (prev.dnd !== cfg.dnd) buildTray();
-  if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY) && win) place();
+  if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY || prev.edge !== cfg.edge) && win) place();
 }
 function registerHotkey() {
   globalShortcut.unregisterAll();
@@ -157,6 +159,33 @@ function watchDownloads() {
     }).on('error', e => logCrash('downloads', e.message));
   } catch (e) { logCrash('downloads', e.message); }
 }
+// ---- Bildschirmzeit: alle 5 s das Programm im Vordergrund zählen (bleibt nur auf diesem PC)
+let usage = {}, locked = false, usageTicks = 0;
+const usageFile = () => path.join(app.getPath('userData'), 'screentime.json');
+const day = (back = 0) => new Date(Date.now() - back * 864e5).toLocaleDateString('sv');   // JJJJ-MM-TT, Ortszeit
+const saveUsage = () => { try { fs.writeFileSync(usageFile(), JSON.stringify(usage)); } catch {} };
+function trackScreenTime() {
+  try { usage = JSON.parse(fs.readFileSync(usageFile(), 'utf8')) || {}; } catch {}
+  setInterval(() => {
+    if (!fg.name || locked || /^(lockapp|logonui|searchhost|shellexperiencehost|startmenuexperiencehost)$/.test(fg.name) || powerMonitor.getSystemIdleTime() > 180) return;
+    const d = usage[day()] ||= {}; d[fg.name] = (d[fg.name] || 0) + 5;
+    if (++usageTicks % 12) return;
+    const keep = Array.from({ length: 7 }, (_, i) => day(i)); for (const k in usage) if (!keep.includes(k)) delete usage[k];
+    saveUsage();
+  }, 5000);
+}
+const screenTime = () => ({ today: usage[day()] || {}, week: Array.from({ length: 7 }, (_, i) => usage[day(i)] || {}).reduce((s, d) => s + Object.values(d).reduce((a, b) => a + b, 0), 0) });
+// ---- Pipette: Farbe unter dem Mauszeiger
+async function pickColor() {
+  try {
+    const pt = screen.getCursorScreenPoint(), d = screen.getDisplayNearestPoint(pt);
+    const list = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) } });
+    const img = (list.find(s => s.display_id === String(d.id)) || list[0]).thumbnail, size = img.getSize();
+    const at = (p, from, len, max) => Math.min(max - 1, Math.max(0, Math.floor((p - from) * max / len)));
+    const b = img.crop({ x: at(pt.x, d.bounds.x, d.bounds.width, size.width), y: at(pt.y, d.bounds.y, d.bounds.height, size.height), width: 1, height: 1 }).toBitmap();
+    return '#' + [b[2], b[1], b[0]].map(v => v.toString(16).padStart(2, '0')).join('');
+  } catch (e) { logCrash('pipette', e.message); return ''; }
+}
 const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n');
 
 function startHelper() {
@@ -170,7 +199,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
@@ -192,7 +221,8 @@ function updateHidden() {
   let hide = false;
   if ((strong || browser) && !islandOpen) {
     const c = screen.getCursorScreenPoint(), b = win.getBounds(), mid = b.x + b.width / 2;
-    const near = c.y >= b.y && c.y < b.y + 52 + cfg.hideZone && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
+    const nearY = cfg.edge === 'bottom' ? c.y <= b.y + b.height && c.y > b.y + b.height - 52 - cfg.hideZone : c.y >= b.y && c.y < b.y + 52 + cfg.hideZone;
+    const near = nearY && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
     // Browser: Insel bleibt blass sichtbar und verschwindet erst, wenn die Maus näher kommt
     hide = strong ? !(cfg.hideReveal && near) : (near ? true : 'ghost');
   }
@@ -205,11 +235,13 @@ function cpuTimes() {
   return { idle, total };
 }
 
+// Fenster-Oberkante an der Hauptposition: oben oder unten am Arbeitsbereich
+const homeY = wa => cfg.edge === 'bottom' ? wa.y + wa.height - H : wa.y;
 function place() {
   const all = screen.getAllDisplays();
   const d = all[cfg.display] || screen.getPrimaryDisplay();
   const { x, y, width } = d.workArea;
-  win.setBounds({ x: Math.round(x + (width - W) / 2 + cfg.offsetX), y: y + cfg.offsetY, width: W, height: H });
+  win.setBounds({ x: Math.round(x + (width - W) / 2 + cfg.offsetX), y: homeY(d.workArea) + cfg.offsetY, width: W, height: H });
 }
 
 function openSettings() {
@@ -266,7 +298,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
       // Magnetisch: rastet an der Hauptposition (oben, Mitte) des Bildschirms ein
       const wa = screen.getDisplayNearestPoint({ x: x + W / 2, y: y + 20 }).workArea, cx = wa.x + (wa.width - W) / 2;
       if (Math.abs(x - cx) < 32) { x = Math.round(cx); sx = true; }
-      if (Math.abs(y - wa.y) < 32) { y = wa.y; sy = true; }
+      if (Math.abs(y - homeY(wa)) < 32) { y = homeY(wa); sy = true; }
     }
     win.setBounds({ x, y, width: W, height: H });
     send('snap', sx && sy);
@@ -275,7 +307,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
     if (!dragStart) return; dragStart = null;
     const b = win.getBounds(), disp = screen.getDisplayNearestPoint({ x: b.x + W / 2, y: b.y + 20 }), wa = disp.workArea;
     const idx = screen.getAllDisplays().findIndex(x => x.id === disp.id);
-    setCfg({ display: idx < 0 ? cfg.display : idx, offsetX: Math.round(b.x - (wa.x + (wa.width - W) / 2)), offsetY: Math.max(0, Math.round(b.y - wa.y)) });
+    setCfg({ display: idx < 0 ? cfg.display : idx, offsetX: Math.round(b.x - (wa.x + (wa.width - W) / 2)), offsetY: cfg.edge === 'bottom' ? Math.min(0, Math.round(b.y - homeY(wa))) : Math.max(0, Math.round(b.y - wa.y)) });
     place();
   });
   ipcMain.on('openLog', () => shell.openPath(app.getPath('userData')));
@@ -285,7 +317,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   const GB = 1024 ** 3;
   let prevCores = os.cpus().map(c => ({ ...c.times }));
   function sendSys() {
-    if (!islandOpen) return;
+    if (!islandOpen && cfg.idle !== 'stats' && cfg.shape !== 'bar') return;   // zu: nur messen, wenn die Kapsel es anzeigt
     const n = cpuTimes(), d = n.total - prevCpu.total, idle = n.idle - prevCpu.idle; prevCpu = n;
     const cur = os.cpus().map(c => ({ ...c.times }));
     const perCore = cur.map((t, i) => { const p = prevCores[i] || t; let tot = 0; for (const k in t) tot += t[k] - p[k]; return tot ? Math.round((1 - (t.idle - p.idle) / tot) * 100) : 0; });
@@ -304,6 +336,22 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('files:reveal', (_, p) => isFile(p) && shell.showItemInFolder(p));
   ipcMain.on('files:drag', async (e, p) => { if (!isFile(p)) return; try { e.sender.startDrag({ file: p, icon: await app.getFileIcon(p) }); } catch (err) { logCrash('drag', err.message); } });
   watchDownloads();
+  // Lautstärke je Programm (der Helfer prüft die Prozess-IDs)
+  const pids = v => typeof v === 'string' && /^\d+(,\d+)*$/.test(v);
+  ipcMain.on('mixer:on', (_, on) => command('mix ' + (on ? 1 : 0)));
+  ipcMain.on('appVol', (_, o) => pids(o?.pids) && command(`appvol ${Math.min(100, Math.max(0, Math.round(+o.v) || 0))} ${o.pids}`));
+  ipcMain.on('appMute', (_, o) => pids(o?.pids) && command(`appmute ${o.on ? 1 : 0} ${o.pids}`));
+  ipcMain.on('openUrl', (_, u) => /^https?:\/\//i.test(String(u)) && shell.openExternal(String(u)));
+  ipcMain.handle('screentime', screenTime);
+  ipcMain.handle('pick', pickColor);
+  trackScreenTime();
+  let version = app.getVersion();
+  win.webContents.once('did-finish-load', () => setTimeout(() => {
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Formen, Designs und Apps`, own: true });
+    setCfg({ lastVersion: version });
+  }, 2500));
+  powerMonitor.on('lock-screen', () => locked = true);
+  powerMonitor.on('unlock-screen', () => { locked = false; if (cfg.unlockFx) send('fx', 'unlock'); });
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
@@ -358,4 +406,4 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   }
 });
 app.on('window-all-closed', e => e.preventDefault());
-app.on('will-quit', () => { quitting = true; globalShortcut.unregisterAll(); helper?.kill(); });
+app.on('will-quit', () => { quitting = true; if (Object.keys(usage).length) saveUsage(); globalShortcut.unregisterAll(); helper?.kill(); });
