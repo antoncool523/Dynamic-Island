@@ -1,0 +1,24 @@
+/* Neue Designs: nur Variablen je Design, die Regeln darunter gelten fuer alle (body.themed) */
+body.themed { color: var(--t-fg, #fff); --accent: var(--t-acc); --art: var(--t-acc); --dim: color-mix(in srgb, var(--t-fg, #fff) 64%, transparent); --line: color-mix(in srgb, var(--t-fg, #fff) 16%, transparent); --card: color-mix(in srgb, var(--t-fg, #fff) 9%, transparent); }
+body.themed #island { background: var(--t-bg) !important; border: 1px solid var(--t-line) !important; box-shadow: 0 8px 26px var(--t-glow, #0009) !important; }
+body.themed #island.open { background: var(--t-open) !important; box-shadow: 0 24px 60px var(--t-glow, #000a) !important; }
+body.themed .bub, body.themed #act, body.themed #tip { background: var(--t-bg) !important; color: var(--t-fg, #fff); border: 1px solid var(--t-line) !important; }
+body.themed .card, body.themed .mcard, body.themed #hmusic, body.themed .grid button, body.themed #clips button, body.themed #note, body.themed #cnote, body.themed .days .card, body.themed .whero, body.themed .hero { background: var(--card) !important; border: 1px solid var(--line) !important; }
+body.themed #bigtime, body.themed #temp { background: linear-gradient(180deg, var(--t-fg, #fff) 35%, var(--t-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+body.themed nav button.on { background: color-mix(in srgb, var(--t-acc) 32%, transparent); color: var(--t-fg, #fff); box-shadow: inset 0 0 0 1px var(--t-acc); }
+body.themed .ctrl button[data-media=play] { background: var(--t-acc); color: var(--t-on, #000); }
+body.themed input[type=text], body.themed textarea { color: var(--t-fg, #fff); }
+
+body.style-sunset { --t-acc: #ffb26b; --t-line: #ffd3a055; --t-glow: #b8405e66; --t-bg: linear-gradient(100deg, #4b1d5c, #a8325f 55%, #e8704f); --t-open: linear-gradient(165deg, #2a1440 0%, #7d2a63 52%, #d9604f 100%); }
+body.style-ocean { --t-acc: #4cc9f0; --t-line: #4cc9f055; --t-glow: #0b4f6c77; --t-bg: linear-gradient(100deg, #022437, #0b5a75); --t-open: linear-gradient(170deg, #021b2b, #07415a 55%, #046a68); }
+body.style-forest { --t-acc: #7bd389; --t-fg: #eefbee; --t-line: #7bd38944; --t-bg: linear-gradient(100deg, #0d2117, #1b4030); --t-open: linear-gradient(170deg, #0a1a12, #15352a 60%, #24503a); }
+body.style-matrix { --t-acc: #00e65c; --t-fg: #62ff9c; --t-line: #00e65c66; --t-glow: #00e65c44; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; --t-bg: #020a04; --t-open: repeating-linear-gradient(90deg, #00e65c0a 0 1px, transparent 1px 18px), #020a04; }
+body.style-gold { --t-acc: #e5b84b; --t-fg: #ffedbd; --t-line: #e5b84baa; --t-glow: #e5b84b33; --t-bg: linear-gradient(180deg, #19140a, #070603); --t-open: radial-gradient(500px 220px at 50% -20%, #e5b84b33, transparent 70%), #0b0905; }
+body.style-winter { --t-acc: #a5d8ff; --t-line: #cfe8ff66; --t-glow: #4f8fd055; --t-bg: linear-gradient(100deg, #12294a, #2c5d91); --t-open: radial-gradient(2px 2px at 30px 40px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 100px, #fffc, transparent), radial-gradient(2.5px 2.5px at 140px 20px, #fffb, transparent), linear-gradient(175deg, #0c1f3b, #1d4670 70%, #3c6c99); }
+body.style-cyber { --t-acc: #fcee0a; --t-fg: #f5fbff; --t-line: #fcee0a; --t-glow: #ff2a6d66; --t-bg: linear-gradient(100deg, #140016 70%, #3a0030); --t-open: linear-gradient(115deg, transparent 72%, #ff2a6d33 72% 76%, transparent 76%), #100014; }
+body.style-cyber #island, body.style-cyber .bub, body.style-cyber #act, body.style-cyber #island.open { border-radius: 5px !important; border-right: 4px solid #ff2a6d !important; }
+body.style-dracula { --t-acc: #bd93f9; --t-fg: #f8f8f2; --t-line: #6272a4; --t-on: #282a36; --t-bg: #282a36; --t-open: linear-gradient(180deg, #2d2f3d, #21222c); }
+/* Bonbon: baut auf "Hell" auf (beide Klassen aktiv) */
+body.style-candy { color: #4a1836; --accent: #ff4fa3 !important; --art: #ff4fa3; }
+body.style-candy #island, body.style-candy .bub, body.style-candy #act, body.style-candy #tip { background: linear-gradient(100deg, #ffe3f1, #e8e0ff) !important; color: #4a1836; border-color: #ff4fa366 !important; }
+body.style-candy #island.open { background: linear-gradient(160deg, #ffe0ef, #efe4ff 55%, #dff1ff) !important; }

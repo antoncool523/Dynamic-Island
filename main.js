@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog } = require('electron');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
@@ -7,6 +7,8 @@ const { autoUpdater } = require('electron-updater');
 
 const W = 780, H = 460;
 const KEYS = { prev: 0xB1, play: 0xB3, next: 0xB0 };
+// Schnellaktionen, die der Helfer ausführt: Tasten (mit + = gleichzeitig), Mikrofon, Bildschirm
+const HELP = { mute: 'key 173', desktop: 'combo 91+68', taskview: 'combo 91+9', emoji: 'combo 91+190', micmute: 'micmute', screenoff: 'screenoff' };
 // Feste Listen: die Oberfläche kann nur diese Aktionen auslösen
 const OPEN = {
   wifi: 'ms-settings:network', bluetooth: 'ms-settings:bluetooth', focus: 'ms-settings:quiethours',
@@ -27,7 +29,7 @@ const DEFAULTS = {
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true,
-  dnd: false, muteApps: [], cam: true, gestures: true
+  dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -137,6 +139,24 @@ function pollNotifications() {
     }
   } catch (e) { if (String(e.message) !== wpnErr) { wpnErr = String(e.message); logCrash('benachrichtigungen:', wpnErr); } }
 }
+// Fertige Downloads melden: Browser benennen die Teildatei am Ende in den echten Namen um
+function watchDownloads() {
+  const seen = new Set(), dir = process.env.DI_DL || app.getPath('downloads');
+  try {
+    fs.watch(dir, (ev, name) => {
+      if (!name || !cfg.dlNotify || /\.(crdownload|part|partial|tmp|download|opdownload)$|^[~.]|^desktop\.ini$/i.test(name)) return;
+      const file = path.join(dir, name);
+      setTimeout(() => {
+        try {
+          const st = fs.statSync(file);
+          if (!st.isFile() || !st.size || seen.has(file) || Date.now() - st.mtimeMs > 60000) return;
+          seen.add(file); setTimeout(() => seen.delete(file), 600000);
+          send('notif', { appId: '', app: 'Download', title: name, body: 'Download fertig – klicken zum Anzeigen', path: file, silent: !!cfg.dnd });
+        } catch {}
+      }, 1500);
+    }).on('error', e => logCrash('downloads', e.message));
+  } catch (e) { logCrash('downloads', e.message); }
+}
 const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n');
 
 function startHelper() {
@@ -150,7 +170,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
@@ -228,7 +248,9 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('volume', (_, v) => command('vol ' + Math.min(100, Math.max(0, Number(v) || 0))));
   ipcMain.on('seek', (_, s) => command('seek ' + Math.max(0, Number(s) || 0)));
   ipcMain.on('action', (_, a) => {
-    if (Object.hasOwn(OPEN, a)) shell.openExternal(OPEN[a]);
+    if (Object.hasOwn(HELP, a)) command(HELP[a]);
+    else if (a === 'downloads') shell.openPath(app.getPath('downloads'));
+    else if (Object.hasOwn(OPEN, a)) shell.openExternal(OPEN[a]);
     else if (Object.hasOwn(RUN, a)) execFile(...RUN[a], () => {});
   });
   ipcMain.on('copy', (_, t) => clipboard.writeText(String(t)));
@@ -273,7 +295,15 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   }
   setInterval(sendSys, 1000);
   setInterval(pollNotifications, 1500);
-  ipcMain.on('openState', () => setTimeout(sendSys, 150));
+  ipcMain.on('openState', (_, open) => { command('net ' + (open ? 1 : 0)); setTimeout(sendSys, 150); });
+  // Ablage: Dateien wählen, öffnen, im Ordner zeigen, wieder herausziehen
+  const isFile = p => typeof p === 'string' && path.isAbsolute(p) && fs.existsSync(p);
+  ipcMain.handle('files:pick', async () => (await dialog.showOpenDialog({ properties: ['openFile', 'multiSelections'] })).filePaths);
+  ipcMain.handle('files:icon', async (_, p) => { try { return isFile(p) ? (await app.getFileIcon(p)).toDataURL() : ''; } catch { return ''; } });
+  ipcMain.on('files:open', (_, p) => isFile(p) && shell.openPath(p));
+  ipcMain.on('files:reveal', (_, p) => isFile(p) && shell.showItemInFolder(p));
+  ipcMain.on('files:drag', async (e, p) => { if (!isFile(p)) return; try { e.sender.startDrag({ file: p, icon: await app.getFileIcon(p) }); } catch (err) { logCrash('drag', err.message); } });
+  watchDownloads();
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));

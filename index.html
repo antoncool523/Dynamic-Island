@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <style>
   :root { --accent: #7c8cff; --card: #ffffff0d; --line: #ffffff14; --dim: #ffffff80; }
   * { box-sizing: border-box; }
@@ -453,6 +453,8 @@
   .ibi { width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center; font-weight: 700; background: #ffffff1f center / cover no-repeat; }
   .ibt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ibt b, .ibt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; } .ibm { font-size: 11px; flex: none; }
 </style>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="extras.css">
 <div id="wrap"><svg id="hat" viewBox="0 0 40 36"><path d="M6 28C8 12 16 4 30 6c-4 4-3 10-2 14l6 8z" fill="#e63946"/><rect x="3" y="25" width="34" height="8" rx="4" fill="#fff"/><circle cx="31" cy="6" r="4" fill="#fff"/></svg>
   <div id="island">
   <div id="small"><span id="mtitle"></span><span class="eq" id="seq"><i></i><i></i><i></i><i></i><i></i></span><span id="time"></span><span class="row" style="gap:8px"><span id="wx"></span></span></div>
@@ -499,7 +501,20 @@
     </section>
     <section id="system">
       <div class="mon" id="mon"></div>
-      <div class="card row"><span class="dim">Laufzeit des PCs</span><span id="uptime" style="margin-left:auto;font-weight:600">–</span></div>
+      <div class="card row"><span class="dim">Netz</span><span id="netd" class="netv">↓ –</span><span id="netu" class="netv">↑ –</span><span class="dim" style="margin-left:auto">Laufzeit</span><span id="uptime" style="font-weight:600">–</span></div>
+    </section>
+    <section id="tools">
+      <div class="sub" id="subnav"><button data-sub="act">Aktionen</button><button data-sub="calc">Rechner</button><button data-sub="todo">Aufgaben</button><button data-sub="rem">Erinnern</button><button data-sub="focus">Fokus</button><button data-sub="rnd">Zufall</button></div>
+      <div class="pane" id="p_act"><div id="acts"></div></div>
+      <div class="pane" id="p_calc"><div class="line"><input type="text" class="tin" id="cin" placeholder="z. B. 12,5 * (3 + 4)" spellcheck="false"><span id="cout" title="Klicken zum Kopieren"></span></div><div id="keys"></div></div>
+      <div class="pane" id="p_todo"><div class="line"><input type="text" class="tin" id="todoin" placeholder="Neue Aufgabe + Enter"></div><div class="list" id="todolist"></div></div>
+      <div class="pane" id="p_rem"><div class="line"><input type="text" class="tin" id="remtext" placeholder="Woran erinnern?"><input type="text" class="tin" id="remwhen" placeholder="14:30 oder Min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
+      <div class="pane" id="p_focus"><div class="big" id="pomotext"></div><div class="dim" id="pomoinfo" style="text-align:center"></div><button id="pomobtn" style="align-self:center;padding:10px 26px"></button></div>
+      <div class="pane" id="p_rnd"><div class="big" id="rand">🎲</div><div class="line" style="justify-content:center"><button id="coin">🪙 Münze</button><button id="dice">🎲 Würfel</button><button id="pass">🔑 Passwort kopieren</button></div></div>
+    </section>
+    <section id="shelf">
+      <div class="line"><span class="dim" style="flex:1">Ziehen zum Ablegen, anklicken zum Öffnen</span><button id="shelfadd">＋ Datei</button><button id="shelfclear">Leeren</button></div>
+      <div class="list drop" id="shelflist"></div>
     </section>
     <section id="inbox">
       <div class="row"><span class="dim" style="flex:1">Verpasste App-Nachrichten</span><button id="inboxclear">Leeren</button></div>
@@ -529,19 +544,19 @@
   document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); } }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
-  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', inbox: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
+  const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', tools: 'M14 6a4 4 0 0 0-5 5l-6 6 4 4 6-6a4 4 0 0 0 5-5l-3 3-3-1-1-3z', shelf: 'M4 13h5l1 3h4l1-3h5M4 13l3-8h10l3 8v6H4z', inbox: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
   const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
   $('nav').innerHTML = Object.entries(TABS).map(([k, d]) => `<button data-tab="${k}">${icon(d)}</button>`).join('') + '<span id="tabname"></span><button id="gear" title="Einstellungen">' + icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2') + '</button><span id="clock"></span><span id="pill"></span>';
   $('ctrl').innerHTML = [['prev', 'M7 6v12M19 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M17 6v12M5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
 
   const mark = (sel, fn) => document.querySelectorAll(sel).forEach(e => e.classList.toggle('on', fn(e)));
-  const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen' };
+  const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', tools: 'Werkzeuge', shelf: 'Ablage', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen' };
   function show(tab) {
     if (tab === 'inbox') { unread = 0; updateBadge(); renderInbox(); }
     mark('[data-tab]', e => e.dataset.tab === tab);
     mark('section', e => e.id === tab);
-    bridge?.typing(tab === 'notes' || tab === 'calendar');
+    bridge?.typing(['notes', 'calendar', 'tools'].includes(tab));
     $('tabname').textContent = TABNAMES[tab] || '';
     movePill();
   }
@@ -552,7 +567,7 @@
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
 
   let tabKept = false;
-  const open = (keep) => { $('tip').hidden = true; box.classList.remove('notif'); if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing($('notes').classList.contains('on') || $('calendar').classList.contains('on')); };
+  const open = (keep) => { $('tip').hidden = true; box.classList.remove('notif'); if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing(['notes', 'calendar', 'tools'].some(t => $(t).classList.contains('on'))); };
   const close = () => { box.classList.remove('open'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => { if (box.classList.contains('open')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
@@ -606,23 +621,27 @@
       const t = document.createElement('span'); t.className = 'ibt'; const h = document.createElement('b'); h.textContent = n.title;
       const b = document.createElement('span'); b.className = 'dim'; b.textContent = n.body || ''; t.append(h, b);
       const m = document.createElement('span'); m.className = 'dim ibm'; m.textContent = n.app + ' · ' + new Date(n.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      if (n.path) { d.style.cursor = 'pointer'; d.onclick = () => bridge?.revealFile(n.path); }
       d.append(ic, t, m); el.append(d);
     }
   }
   $('inboxclear').onclick = () => { inboxLog.length = 0; renderInbox(); };
-  bridge?.on('notif', n => {
-    if (cfg.notify === false) return;
+  let nPath = '';
+  const onNotif = n => {
+    if (cfg.notify === false && !n.own && !n.path) return;
     inboxLog.unshift({ ...n, at: Date.now() }); inboxLog.length = Math.min(inboxLog.length, 30);
     const viewing = box.classList.contains('open') && $('inbox').classList.contains('on');
     if (!viewing) unread++; updateBadge(); if (viewing) renderInbox();
+    if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // Erinnerungen auch bei offener Insel zeigen
     if (n.silent || box.classList.contains('open')) return;   // Ruhemodus oder Insel schon offen: kein Banner
-    curApp = n.appId; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
+    curApp = n.appId; nPath = n.path || ''; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
     const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
     $('nbtitle').textContent = n.title; $('nbbody').textContent = n.body || n.app;
     clearTimeout(nHide); $('nb').hidden = false; void $('nb').offsetWidth; box.classList.add('notif');
-    clearTimeout(nTimer); nTimer = setTimeout(hideNotif, 5500);
-  });
-  $('nb').onclick = () => { clearTimeout(nTimer); hideNotif(); };
+    clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : 5500);
+  };
+  bridge?.on('notif', onNotif);
+  $('nb').onclick = () => { if (nPath) bridge?.revealFile(nPath); clearTimeout(nTimer); hideNotif(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
   let appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], cams = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
@@ -779,12 +798,15 @@
   // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
+  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'candy'];
   function applyCfg() {
     for (const k of ['weather', 'bubble', 'wave', 'cover', 'call', 'cam', 'act', 'notify']) document.body.classList.toggle('no-' + k, !cfg[k]);
     document.body.classList.toggle('no-anim', cfg.anim === false);
     document.body.classList.toggle('hat', cfg.hat !== false && new Date().getMonth() === 11);
     box.classList.toggle('lights', !!cfg.lights); document.body.classList.toggle('theme-tint', cfg.theme === 'tint');
-    for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid']) document.body.classList.toggle('style-' + d, (cfg.design || 'iphone') === d);
+    const hr = new Date().getHours(), design = cfg.design === 'auto' ? (hr >= 7 && hr < 19 ? 'hell' : 'iphone') : cfg.design || 'iphone';
+    for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid', ...THEMES]) document.body.classList.toggle('style-' + d, design === d || (d === 'hell' && design === 'candy'));
+    document.body.classList.toggle('themed', THEMES.includes(design) && design !== 'candy');
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}">${icon(d)}${label}</button>`).join('');
@@ -848,3 +870,4 @@
   setInterval(tick, 500); tick();
   setInterval(weather, 15 * 60 * 1000); weather();
 </script>
+<script src="extras.js"></script>

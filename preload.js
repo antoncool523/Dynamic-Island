@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const send = ch => v => ipcRenderer.send(ch, v);
 const call = ch => v => ipcRenderer.invoke(ch, v);
 contextBridge.exposeInMainWorld('api', {
@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('api', {
   seek: send('seek'), action: send('action'), copy: send('copy'), clearClips: send('clearClips'),
   beep: send('beep'), openLog: send('openLog'), dragStart: send('dragStart'), dragMove: send('dragMove'), dragEnd: send('dragEnd'), openState: send('openState'), openSettings: send('openSettings'), checkUpdate: send('checkUpdate'), installUpdate: send('installUpdate'),
   getCfg: call('cfg:get'), setCfg: call('cfg:set'), resetCfg: call('cfg:reset'), displays: call('displays'), version: call('version'),
-  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap', 'mic', 'cam', 'notif', 'icon'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
+  pickFiles: call('files:pick'), fileIcon: call('files:icon'), openFile: send('files:open'), revealFile: send('files:reveal'), dragFile: send('files:drag'), pathFor: f => webUtils.getPathForFile(f),
+  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap', 'mic', 'cam', 'notif', 'icon', 'net'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
 });

@@ -12,9 +12,16 @@ interface IAudioEndpointVolume {
   int SetMasterVolumeLevelScalar(float level, Guid ctx);
   int j();
   int GetMasterVolumeLevelScalar(out float level);
+  int k(); int l(); int m(); int n();
+  int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, IntPtr ctx);
+  int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
 }
+[StructLayout(LayoutKind.Sequential)] struct PKEY { public Guid fmtid; public int pid; }
+[StructLayout(LayoutKind.Sequential)] struct PROPVARIANT { public ushort vt, r1, r2, r3; public IntPtr p; public IntPtr p2; }
+[Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IPropertyStore { int GetCount(out int n); int GetAt(int i, out PKEY k); int GetValue(ref PKEY k, out PROPVARIANT v); }
 [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); int OpenPropertyStore(int access, out IPropertyStore store); }
 [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
 [Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -72,6 +79,29 @@ public static class Win {
     } catch { return null; }
     return sb.ToString();
   }
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
+  // Name des Standard-Ausgabegeraets (z. B. "Kopfhoerer (AirPods)"), leer bei Fehler
+  public static string DeviceName() {
+    try {
+      IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
+      IPropertyStore ps; d.OpenPropertyStore(0, out ps);
+      var k = new PKEY(); k.fmtid = new Guid("a45c254e-df1c-4efd-8020-67d146a850e0"); k.pid = 14;
+      PROPVARIANT v; ps.GetValue(ref k, out v);
+      string s = v.vt == 31 ? Marshal.PtrToStringUni(v.p) : ""; PropVariantClear(ref v); return s;
+    } catch { return ""; }
+  }
+  // Mikrofon: Standardgeraet fuer Aufnahme (0) und fuer Anrufe (2)
+  static IAudioEndpointVolume Mic(int role) {
+    IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(1, role, out d);
+    var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+    return (IAudioEndpointVolume)o;
+  }
+  public static int MicMuted() { try { bool m; Mic(2).GetMute(out m); return m ? 1 : 0; } catch { return -1; } }
+  public static void ToggleMic() {
+    bool m = MicMuted() == 1;
+    foreach (int role in new[] { 0, 2 }) { try { Mic(role).SetMute(!m, IntPtr.Zero); } catch {} }
+  }
   public static float Get() { float v; Vol().GetMasterVolumeLevelScalar(out v); return v; }
   public static void Set(float v) { Vol().SetMasterVolumeLevelScalar(v, Guid.Empty); }
 }
@@ -128,6 +158,7 @@ $micSince = @{}
 $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
 $camNext = [DateTime]::MinValue; $lastCam = ''
+$netOn = $false; $netLast = $null; $netNext = [DateTime]::MinValue
 $camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
 while ($true) {
   if ($line.Wait(100)) {
@@ -142,6 +173,14 @@ while ($true) {
         foreach ($n in ("$($arg[1])" -split ',')) { if ($n) { $d = IconOf $n $null; if ($d) { $data = $d; break } } }
         [Console]::WriteLine((@{ icon = @{ key = "$($arg[0])"; data = $data } } | ConvertTo-Json -Compress -Depth 3))
       }
+      'combo' {
+        $keys = "$arg" -split '\+'
+        foreach ($k in $keys) { [Win]::keybd_event([byte]$k, 0, 0, [UIntPtr]::Zero) }
+        foreach ($k in $keys) { [Win]::keybd_event([byte]$k, 0, 2, [UIntPtr]::Zero) }
+      }
+      'micmute' { [Win]::ToggleMic() }
+      'screenoff' { Start-Sleep -Milliseconds 700; $null = [Win]::PostMessage([IntPtr]0xFFFF, 0x0112, [IntPtr]0xF170, [IntPtr]2) }
+      'net' { $netOn = "$arg" -eq '1'; $netLast = $null; $netNext = [DateTime]::MinValue }
       'seek' { if ($s) { $null = $s.TryChangePlaybackPositionAsync([long]([double]$arg * 10000000)) } }
     }
     $line = $reader.ReadLineAsync()
@@ -226,10 +265,29 @@ while ($true) {
     $cj = ConvertTo-Json -Compress -Depth 3 -InputObject @{ cam = @($cams) }
     if ($cj -ne $lastCam) { $lastCam = $cj; [Console]::WriteLine($cj) }
   }
+  # Netzwerk-Tempo nur messen, solange die Insel offen ist
+  if ($netOn -and [DateTime]::Now -ge $netNext) {
+    $netNext = [DateTime]::Now.AddSeconds(2)
+    $rx = 0L; $tx = 0L
+    try {
+      foreach ($a in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($a.OperationalStatus -ne 'Up' -or $a.NetworkInterfaceType -eq 'Loopback' -or -not $a.GetIPProperties().GatewayAddresses.Count) { continue }
+        $st = $a.GetIPStatistics(); $rx += $st.BytesReceived; $tx += $st.BytesSent
+      }
+      $now = [DateTime]::Now
+      if ($netLast) {
+        $sec = ($now - $netLast.t).TotalSeconds
+        if ($sec -gt 0) { [Console]::WriteLine((@{ net = @{ down = [math]::Max(0, ($rx - $netLast.rx) / $sec); up = [math]::Max(0, ($tx - $netLast.tx) / $sec) } } | ConvertTo-Json -Compress)) }
+      }
+      $netLast = @{ t = $now; rx = $rx; tx = $tx }
+    } catch {}
+  }
   if ([DateTime]::Now -lt $next) { continue }
   $next = [DateTime]::Now.AddSeconds(1)
 
   $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null; sound = $(if ($soundOk) { ([DateTime]::Now - $lastSound).TotalSeconds -lt 3 } else { $null }) }
+  $mm = [Win]::MicMuted(); if ($mm -ge 0) { $out.micMuted = ($mm -eq 1) }
+  $out.device = [Win]::DeviceName()
   $s = if ($mgr) { $mgr.GetCurrentSession() }
   if ($s) {
     $p = Await ($s.TryGetMediaPropertiesAsync()) $Props

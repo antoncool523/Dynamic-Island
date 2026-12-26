@@ -16,7 +16,10 @@
       "preload.js",
       "index.html",
       "settings.html",
-      "helper.ps1"
+      "helper.ps1",
+      "extras.js",
+      "extras.css",
+      "themes.css"
     ],
     "win": {
       "target": "nsis",

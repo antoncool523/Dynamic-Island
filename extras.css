@@ -1,0 +1,16 @@
+#tools { flex-direction: column; gap: 10px; min-height: 0; } #tools.on, #shelf.on { display: flex; flex-direction: column; }
+.sub { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--card); flex: none; } .sub button { flex: 1; background: none; padding: 6px 4px; font-size: 12px; } .sub button.on { background: var(--accent); color: #fff; }
+.pane { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 8px; } .pane.on { display: flex; }
+#acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #acts button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 82px; font-size: 12px; } #acts button.lit { background: #ff453a; color: #fff; }
+.tin { background: var(--card); color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font: inherit; outline: none; min-width: 0; } .tin:focus { border-color: var(--accent); }
+.line { display: flex; gap: 8px; flex: none; align-items: center; } .line .tin { flex: 1; }
+#cin { font-size: 20px; text-align: right; } #cout { min-width: 110px; font-size: 20px; font-weight: 700; text-align: right; cursor: pointer; }
+#keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex: 1; min-height: 0; } #keys button { padding: 0; font-size: 16px; } #keys button[data-c="="] { background: var(--accent); color: #fff; }
+.list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; } .list > .dim { margin: auto; }
+.it { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); flex: none; }
+.it .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; } .it.done .t { text-decoration: line-through; opacity: .5; } .it .x { padding: 2px 9px; background: none; } .it img { width: 24px; height: 24px; }
+.big { font-size: 46px; font-weight: 300; text-align: center; font-variant-numeric: tabular-nums; min-height: 62px; }
+.drop { border: 2px dashed var(--line); border-radius: 16px; } body.dragfile .drop { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+#shelflist { padding: 8px; }
+.netv { font-variant-numeric: tabular-nums; margin-left: 14px; }
+.micon.off { stroke: #ff453a; animation: none; } #bCall .micon { cursor: pointer; }
