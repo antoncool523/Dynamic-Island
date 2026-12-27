@@ -219,3 +219,13 @@ body.edge-bottom.shape-notch #island.peek.peek.peek { border-radius: 40px 40px 0
 body .bub:not([hidden]) { animation: split .55s cubic-bezier(.34,1.5,.5,1) backwards; }
 @keyframes split { from { opacity: 0; transform: translateX(-34px) scale(.5); } }
 #nbapp { font-size: 11px; font-weight: 600; color: var(--dim); } #nbt { gap: 0 !important; line-height: 1.3; } #nbbody { -webkit-line-clamp: 1 !important; }
+
+/* Liedtext */
+#ly, #pk-ly, #mly { display: none; }
+#ly, #pk-ly, #mly > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ly[data-p=music] { --bw: 400px; }
+body.ly[data-p=music] #ly { display: block; flex: 1; padding: 0 10px; text-align: center; font-size: 13px; }
+body.ly #pk-ly { display: block; text-align: center; font-size: 14px; font-weight: 700; line-height: 18px; }
+body.ly #island.peek.peek.peek[data-t=music] { height: 192px !important; }
+body.ly #mly { display: flex; flex-direction: column; line-height: 1.35; }
+#mly b { font-size: 15px; } #mly span { font-size: 13px; }

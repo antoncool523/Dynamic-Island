@@ -42,6 +42,33 @@
   $('pk-plus').onclick = () => { end += 60000; fired = false; tick(); paintPeek(); };
   $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
 
+  // Liedtext: aktuelle Zeile in der Kapsel, in der Karte und in der Musik-Ansicht
+  let lyKey = '', lyLines = [], lySince = 0, lyAsked = true, lyShown = '', stateAt = 0;
+  const lyDraw = () => {
+    let cur = '', next = '';
+    if (lyKey && lyLines.length && media) {
+      const p = media.pos + (media.playing ? (Date.now() - stateAt) / 1000 : 0);
+      let i = -1; while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + 0.25) i++;
+      cur = lyLines[i]?.[1] || '♪'; next = lyLines[i + 1]?.[1] || '';
+    }
+    if (document.body.classList.contains('shape-bar') && media) $('mtitle').textContent = cur || media.title;
+    if (cur + '\n' + next === lyShown) return;
+    lyShown = cur + '\n' + next; document.body.classList.toggle('ly', !!cur);
+    $('mly').firstElementChild.textContent = cur; $('mly').lastElementChild.textContent = next;
+    for (const id of ['ly', 'pk-ly']) { $(id).textContent = cur; $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 260); }
+  };
+  bridge?.on('state', () => { stateAt = Date.now(); lyDraw(); });
+  setInterval(async () => {
+    const key = cfg.lyrics === false || !media?.title ? '' : media.title + '|' + media.artist;
+    if (key !== lyKey) { lyKey = key; lyLines = []; lySince = Date.now(); lyAsked = !key; }
+    else if (!lyAsked && Date.now() - lySince > 1200) {   // kurz warten, bis die Laenge zum neuen Lied passt
+      lyAsked = true;
+      const r = await bridge?.lyrics({ title: media.title, artist: media.artist, dur: media.dur });
+      if (key === lyKey) { lyLines = r || []; if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
+    }
+    lyDraw();
+  }, 250);
+
   // Einblendungen: die Kapsel selbst wird breiter, statt dass darunter etwas erscheint
   const ICONS = {
     '🔊': ['', spk + 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'], '🔇': ['#ff453a', spk + 'M17 9l5 6M22 9l-5 6'],

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer, net } = require('electron');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
@@ -30,7 +30,7 @@ const DEFAULTS = {
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
-  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -343,6 +343,26 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('appVol', (_, o) => pids(o?.pids) && command(`appvol ${Math.min(100, Math.max(0, Math.round(+o.v) || 0))} ${o.pids}`));
   ipcMain.on('appMute', (_, o) => pids(o?.pids) && command(`appmute ${o.on ? 1 : 0} ${o.pids}`));
   ipcMain.on('openUrl', (_, u) => /^https?:\/\//i.test(String(u)) && shell.openExternal(String(u)));
+  // Liedtext von lrclib.net: gibt [[Sekunde, Zeile], ...] zurueck
+  const lyrCache = new Map();
+  ipcMain.handle('lyrics', async (_, q) => {
+    const clean = s => String(s || '').replace(/\s*[([][^)\]]*(official|video|audio|lyric|visuali[sz]er|remaster|feat\.|ft\.)[^)\]]*[)\]]/gi, '').replace(/\s*(- Topic|VEVO)$/i, '').trim();
+    const title = clean(q?.title), artist = clean(q?.artist), dur = Number(q?.dur) || 0, key = `${title}|${artist}|${Math.round(dur)}`;
+    if (lyrCache.has(key)) return lyrCache.get(key);
+    const find = async (t, a) => {
+      const r = await net.fetch('https://lrclib.net/api/search?' + new URLSearchParams({ track_name: t, artist_name: a }), { headers: { 'User-Agent': 'Dynamic-Island (Windows)' }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const off = x => dur ? Math.abs(x.duration - dur) : 0;
+      return (await r.json()).filter(x => x.syncedLyrics && off(x) < 4).sort((x, y) => off(x) - off(y))[0]?.syncedLyrics;
+    };
+    try {
+      const split = title.match(/^(.+?) [-–] (.+)$/);   // Browser: "Interpret - Titel", Kanalname als Interpret
+      const lrc = await find(title, artist) || (split && await find(split[2], split[1])) || '';
+      const lines = lrc.split('\n').map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*?)\s*$/)).filter(Boolean).map(m => [m[1] * 60 + +m[2], m[3]]);
+      lyrCache.set(key, lines); if (lyrCache.size > 50) lyrCache.delete(lyrCache.keys().next().value);
+      return lines;
+    } catch (e) { logCrash('lyrics', e.message); return null; }
+  });
   ipcMain.handle('screentime', screenTime);
   ipcMain.handle('pick', pickColor);
   trackScreenTime();
