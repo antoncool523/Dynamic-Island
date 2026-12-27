@@ -30,7 +30,7 @@ const DEFAULTS = {
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
-  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: ''
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -347,7 +347,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Einstellungen, Stile und Ansichten`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – Live-Karten wie am iPhone`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);

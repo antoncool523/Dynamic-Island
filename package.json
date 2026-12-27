@@ -22,7 +22,8 @@
       "themes.css",
       "apps.js",
       "apps.css",
-      "ui.css"
+      "ui.css",
+      "island.js"
     ],
     "win": {
       "target": "nsis",

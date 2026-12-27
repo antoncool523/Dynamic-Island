@@ -1,0 +1,64 @@
+// Wie am iPhone: Live-Karten (Musik, Timer, Anruf) und Einblendungen direkt in der Insel. Laeuft zuletzt.
+(() => {
+  const spk = 'M4 9h4l5-4v14l-5-4H4z', mic = 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4';
+  const bell = 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0';
+  document.querySelectorAll('#peek [data-media]').forEach(b => b.innerHTML = $('ctrl').querySelector(`[data-media=${b.dataset.media}]`).innerHTML);
+  document.querySelectorAll('#peek .pk-more').forEach(b => { b.innerHTML = icon('M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'); b.title = 'Alles anzeigen'; });
+  $('pk-mute').innerHTML = icon(spk + 'M17 9l5 6M22 9l-5 6');
+  $('pk-x').innerHTML = icon('M7 7l10 10M17 7L7 17');
+  $('pk-mic').innerHTML = icon(mic);
+
+  const paintPeek = () => {
+    if (!box.classList.contains('peek')) return;
+    const left = end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : 0;
+    $('pk-left').textContent = end ? (left ? mmss(left) : 'Fertig!') : sw ? mmss((Date.now() - sw) / 1000) : '0:00';
+    $('pk-plus').hidden = !end;
+    const ca = $('capp'), name = $('bCall').title;
+    $('pk-capp').className = ca.className; $('pk-capp').style.backgroundImage = ca.style.backgroundImage;
+    $('pk-cname').textContent = name ? name[0].toUpperCase() + name.slice(1) : 'Anruf'; $('pk-cdur').textContent = $('cdur').textContent;
+    $('pk-mic').classList.toggle('off', document.querySelector('#bCall .micon').classList.contains('off'));
+  };
+  setInterval(paintPeek, 500);
+
+  window.peekCard = type => {
+    if (cfg.peek === false) { show(type === 'music' ? 'music' : 'home'); return open(true); }
+    box.classList.remove('notif', 'hud', 'open'); $('tip').hidden = true;
+    box.dataset.t = type; box.classList.add('peek'); bridge?.openState(true); bridge?.hover(true); paintPeek();
+  };
+  // Maus oder Klick auf die Kapsel: laeuft etwas, kommt erst die Karte, sonst das ganze Fenster
+  window.reveal = () => {
+    if (box.classList.contains('open') || box.classList.contains('peek')) return;
+    const p = document.body.dataset.p;
+    p === 'music' || p === 'timer' ? peekCard(p) : open();
+  };
+
+  $('peek').onclick = e => {
+    if (moved || e.target.tagName === 'INPUT') return;
+    const b = e.target.closest('button');
+    if (!b || b.classList.contains('pk-more')) { show(box.dataset.t === 'music' ? 'music' : 'home'); open(true); }
+  };
+  $('pk-mute').onclick = () => bridge?.action('mute');
+  $('pk-mic').onclick = () => bridge?.action('micmute');
+  $('pk-plus').onclick = () => { end += 60000; fired = false; tick(); paintPeek(); };
+  $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
+
+  // Einblendungen: die Kapsel selbst wird breiter, statt dass darunter etwas erscheint
+  const ICONS = {
+    '🔊': ['', spk + 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'], '🔇': ['#ff453a', spk + 'M17 9l5 6M22 9l-5 6'],
+    '📋': ['#30d158', 'M8 5H6v15h12V5h-2M9 3h6v4H9zM9 14l2 2 4-4'], '⏰': ['#ff9f0a', bell], '🔔': ['#ffd60a', bell],
+    '⚠️': ['#ff9f0a', 'M12 4l9 16H3zM12 10v4M12 17h.01'], '🌙': ['#7d7aff', 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z'],
+    '📡': ['#ff453a', 'M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01M4 4l16 16'], '📶': ['#30d158', 'M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01'],
+    '🎙️': ['#30d158', mic], '🎧': ['#0a84ff', 'M4 17v-4a8 8 0 0 1 16 0v4M4 15h3v5H4zM17 15h3v5h-3z'], '🔓': ['#30d158', 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0']
+  };
+  const toast = act; let hudTimer;
+  act = (ico, txt, bar, warn) => {
+    if (cfg.act === false) return;
+    if (box.matches('.open,.peek,.notif')) return toast(ico, txt, bar, warn);
+    const [color, d] = ICONS[ico] || [], h = $('hico');
+    h.style.color = warn ? '#ff453a' : color || '';
+    if (d) h.innerHTML = icon(d); else h.textContent = ico;
+    $('hbar').hidden = bar == null; if (bar != null) $('hbar').firstElementChild.style.width = bar + '%';
+    $('htxt').textContent = txt; box.classList.add('hud');
+    clearTimeout(hudTimer); hudTimer = setTimeout(() => box.classList.remove('hud'), 2200);
+  };
+})();
