@@ -28,7 +28,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: true, act: true,
+  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true
 };
@@ -50,6 +50,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
   try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
   if (!cfg.designMig) { cfg.design = 'iphone'; cfg.designMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
+  if (!cfg.hatMig) { cfg.hat = false; cfg.hatMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (!cfg.hideMig) { cfg.hideBrowser = false; cfg.hideMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (cfg.place === 'Berlin') cfg.place = '';   // alter Standard: jetzt automatisch per Standort
 }
@@ -355,7 +356,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
-  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, welcomed: cfg.welcomed }));   // Migrations-Merker behalten, sonst springt die Optik beim Neustart zurück
+  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, welcomed: cfg.welcomed }));   // Migrations-Merker behalten, sonst springt die Optik beim Neustart zurück
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `Bildschirm ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
 
