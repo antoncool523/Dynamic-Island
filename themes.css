@@ -9,9 +9,9 @@ body.themed nav button.on { background: color-mix(in srgb, var(--t-acc) 32%, tra
 body.themed .ctrl button[data-media=play] { background: var(--t-acc); color: var(--t-on, #000); }
 body.themed input[type=text], body.themed textarea { color: var(--t-fg, #fff); }
 
-body.style-sunset { --t-acc: #ffb26b; --t-line: #ffd3a055; --t-glow: #b8405e66; --t-bg: linear-gradient(100deg, #4b1d5c, #a8325f 55%, #e8704f); --t-open: linear-gradient(165deg, #2a1440 0%, #7d2a63 52%, #d9604f 100%); }
-body.style-ocean { --t-acc: #4cc9f0; --t-line: #4cc9f055; --t-glow: #0b4f6c77; --t-bg: linear-gradient(100deg, #022437, #0b5a75); --t-open: linear-gradient(170deg, #021b2b, #07415a 55%, #046a68); }
-body.style-forest { --t-acc: #7bd389; --t-fg: #eefbee; --t-line: #7bd38944; --t-bg: linear-gradient(100deg, #0d2117, #1b4030); --t-open: linear-gradient(170deg, #0a1a12, #15352a 60%, #24503a); }
+body.style-sunset { --t-acc: #ffb26b; --t-line: #ffd3a055; --t-glow: #b8405e66; --t-bg: linear-gradient(100deg, #4b1d5c, #a8325f 55%, #e8704f); --t-open: radial-gradient(380px 220px at 90% 100%, #ffb26b66, transparent 70%), linear-gradient(165deg, #2a1440 0%, #7d2a63 52%, #d9604f 100%); }
+body.style-ocean { --t-acc: #4cc9f0; --t-line: #4cc9f055; --t-glow: #0b4f6c77; --t-bg: linear-gradient(100deg, #022437, #0b5a75); --t-open: radial-gradient(400px 220px at 10% 0, #4cc9f044, transparent 70%), linear-gradient(170deg, #021b2b, #07415a 55%, #046a68); }
+body.style-forest { --t-acc: #7bd389; --t-fg: #eefbee; --t-line: #7bd38944; --t-bg: linear-gradient(100deg, #0d2117, #1b4030); --t-open: radial-gradient(400px 220px at 85% 0, #7bd38933, transparent 70%), linear-gradient(170deg, #0a1a12, #15352a 60%, #24503a); }
 body.style-matrix { --t-acc: #00e65c; --t-fg: #62ff9c; --t-line: #00e65c66; --t-glow: #00e65c44; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; --t-bg: #020a04; --t-open: repeating-linear-gradient(90deg, #00e65c0a 0 1px, transparent 1px 18px), #020a04; }
 body.style-gold { --t-acc: #e5b84b; --t-fg: #ffedbd; --t-line: #e5b84baa; --t-glow: #e5b84b33; --t-bg: linear-gradient(180deg, #19140a, #070603); --t-open: radial-gradient(500px 220px at 50% -20%, #e5b84b33, transparent 70%), #0b0905; }
 body.style-winter { --t-acc: #a5d8ff; --t-line: #cfe8ff66; --t-glow: #4f8fd055; --t-bg: linear-gradient(100deg, #12294a, #2c5d91); --t-open: radial-gradient(2px 2px at 30px 40px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 100px, #fffc, transparent), radial-gradient(2.5px 2.5px at 140px 20px, #fffb, transparent), linear-gradient(175deg, #0c1f3b, #1d4670 70%, #3c6c99); }
@@ -22,3 +22,10 @@ body.style-dracula { --t-acc: #bd93f9; --t-fg: #f8f8f2; --t-line: #6272a4; --t-o
 body.style-candy { color: #4a1836; --accent: #ff4fa3 !important; --art: #ff4fa3; }
 body.style-candy #island, body.style-candy .bub, body.style-candy #act, body.style-candy #tip { background: linear-gradient(100deg, #ffe3f1, #e8e0ff) !important; color: #4a1836; border-color: #ff4fa366 !important; }
 body.style-candy #island.open { background: linear-gradient(160deg, #ffe0ef, #efe4ff 55%, #dff1ff) !important; }
+body.style-graphite { --t-acc: #ff9f0a; --t-line: #ffffff22; --t-bg: linear-gradient(170deg, #3a3a3f, #1b1b1f); --t-open: linear-gradient(170deg, #3a3a3f, #1b1b1f); }
+body.style-midnight { --t-acc: #6e8bff; --t-line: #6e8bff44; --t-glow: #1b2a8855; --t-bg: linear-gradient(100deg, #0a1030, #05060f); --t-open: radial-gradient(420px 230px at 80% 0, #3b5bff55, transparent 70%), linear-gradient(170deg, #0a1030, #05060f); }
+body.style-berry { --t-acc: #ff6fb5; --t-line: #ff6fb544; --t-glow: #a8105f55; --t-bg: linear-gradient(100deg, #2b0a3d, #5c1049); --t-open: radial-gradient(420px 240px at 90% 100%, #ff3d8166, transparent 70%), linear-gradient(165deg, #2b0a3d, #5c1049); }
+/* Minze: baut wie Bonbon auf "Hell" auf */
+body.style-mint { color: #0f3b30; --accent: #10b981 !important; --art: #10b981; }
+body.style-mint #island, body.style-mint .bub, body.style-mint #act, body.style-mint #tip { background: linear-gradient(100deg, #effff8, #d3f5e8) !important; color: #0f3b30; border-color: #10b98155 !important; }
+body.style-mint #island.open { background: linear-gradient(160deg, #effff8, #d3f5e8 60%, #d9efff) !important; }

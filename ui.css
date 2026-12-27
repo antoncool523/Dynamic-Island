@@ -86,11 +86,6 @@ body nav button:not(.on) { box-shadow: none; }
 .tg small { font-size: 9px; font-weight: 500; margin-left: 1px; opacity: .6; }
 .tg svg { width: 16px; height: 16px; }
 
-/* Musik etwas groesser */
-body #music.on { grid-template-columns: 112px 1fr 90px; align-content: center; row-gap: 18px !important; }
-body #cover { width: 112px; height: 112px; border-radius: 26px; }
-body #title { font-size: 22px; }
-
 /* Apps wie auf dem iPhone-Startbildschirm */
 #appgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 4px; align-content: center; flex: 1; }
 #appgrid button { background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font-size: 11px; min-width: 0; }
@@ -111,3 +106,58 @@ body #title { font-size: 22px; }
 #cgrid i.day { min-height: 25px; }
 #cnote { flex: none; padding: 8px 14px; }
 body.style-hell .vol #vtext { color: inherit; filter: none; }
+
+/* Musik */
+#music { position: relative; }
+#music.on { flex-direction: row; align-items: center; gap: 26px; padding: 0 6px; }
+#bg { position: absolute; inset: -50px -18px -60px; pointer-events: none; background: radial-gradient(60% 60% at 22% 50%, color-mix(in srgb, var(--art) 40%, transparent), transparent 80%); }
+#music > :not(#bg) { position: relative; }
+#cover { width: 208px; height: 208px; flex: none; border-radius: 28px; object-fit: cover; background: var(--card); box-shadow: 0 18px 44px color-mix(in srgb, var(--art) 45%, transparent); transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+body:not(.playing) #cover { transform: scale(.9); }
+#cover:not([src]) { visibility: visible; content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='208' fill='none' stroke='%23888' stroke-width='4'%3E%3Cpath d='M90 134V76l46-10v58'/%3E%3Ccircle cx='78' cy='134' r='12'/%3E%3Ccircle cx='124' cy='124' r='12'/%3E%3C/svg%3E"); }
+#mbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+#mtop { display: flex; align-items: center; gap: 12px; } .mname { flex: 1; min-width: 0; }
+#title { font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#artist { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wave { display: flex; align-items: center; justify-content: flex-end; gap: 2px; width: 72px; height: 30px; flex: none; }
+#wave i { width: 2px; height: var(--h, 20px); transform: scaleY(.15); border-radius: 2px; background: var(--art); transition: transform .4s; }
+.playing #wave i { animation: wv var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
+#ctrl { justify-content: center; gap: 36px; }
+#ctrl button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: none; color: inherit; box-shadow: none; }
+#ctrl button:hover { transform: scale(1.12); }
+#ctrl svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
+#ctrl button[data-media=play] svg { width: 42px; height: 42px; }
+#music input[type=range] { color: inherit; height: 6px; background: linear-gradient(90deg, currentColor var(--fill, 0%), color-mix(in srgb, currentColor 18%, transparent) var(--fill, 0%)); }
+#mseek span { font-size: 11px; min-width: 32px; font-variant-numeric: tabular-nums; }
+#mvrow svg { width: 16px; height: 16px; color: var(--dim); }
+
+/* Wetter */
+#weather.on { gap: 8px; }
+#weather .whero { display: flex; align-items: center; gap: 18px; height: 108px; flex: none; padding: 10px 24px; color: #fff; border: 0 !important; background: linear-gradient(135deg, #3a6ea5, #6f94b8) !important; }
+#weather .whero[data-sky=clear] { background: linear-gradient(135deg, #1e73d8, #5ab4f0) !important; }
+#weather .whero[data-sky=night] { background: linear-gradient(135deg, #0b1640, #31407f) !important; }
+#weather .whero[data-sky=cloud] { background: linear-gradient(135deg, #46526a, #7d8a9c) !important; }
+#weather .whero[data-sky=rain] { background: linear-gradient(135deg, #1f3150, #47648c) !important; }
+#weather .whero[data-sky=snow] { background: linear-gradient(135deg, #4d6c8c, #93abc4) !important; }
+#weather .whero[data-sky=storm] { background: linear-gradient(135deg, #1d1734, #4b3f6b) !important; }
+#weather .whero .dim { color: #ffffffc4; }
+#wicon { font-size: 56px; line-height: 1; filter: drop-shadow(0 6px 12px #0006); }
+.winfo { flex: 1; min-width: 0; } #city { font-size: 19px; font-weight: 700; } #cond { font-size: 12.5px; }
+#wchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+#weather .chip { padding: 2px 8px; font-size: 11px; background: #ffffff26; box-shadow: none; }
+#weather #temp { font-size: 60px; font-weight: 200; letter-spacing: -.04em; background: none; color: #fff; -webkit-text-fill-color: #fff; text-shadow: none; }
+#hours { display: grid; grid-template-columns: repeat(9, 1fr); flex: none; min-height: 72px; padding: 8px 6px; text-align: center; }
+#hours div { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; } #hours span { font-size: 10.5px; } #hours b { font-size: 17px; font-weight: 400; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; flex: 1; min-height: 0; text-align: center; }
+.days .card { display: flex; flex-direction: column; justify-content: center; padding: 2px; font-size: 12px; border-radius: 16px; }
+
+/* Kalender mit Seitenleiste */
+#calendar.on { flex-direction: row; gap: 10px; }
+#calmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+#calmain button { padding: 5px 11px; } #cmonth { font-size: 16px !important; }
+#calside { width: 212px; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+#cday { font-size: 13.5px; font-weight: 700; }
+#calside #cnote { flex: 1; min-height: 0; width: 100%; resize: none; font: inherit; font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 12px; }
+#cup { display: flex; flex-direction: column; gap: 2px; height: 78px; flex: none; overflow: hidden; font-size: 12px; }
+#cup button { display: flex; gap: 8px; padding: 2px 0; background: none; box-shadow: none; text-align: left; flex: none; }
+#cup b { color: var(--accent); flex: none; } #cup span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

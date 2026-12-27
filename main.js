@@ -247,9 +247,9 @@ function place() {
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
-    width: 980, height: 700, minWidth: 780, minHeight: 520, title: 'Dynamic Island – Einstellungen',
-    backgroundColor: '#0d0f15', titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0d0f15', symbolColor: '#ffffff', height: 40 },
+    width: 1060, height: 760, minWidth: 860, minHeight: 560, title: 'Dynamic Island – Einstellungen',
+    backgroundColor: '#000000', titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#000000', symbolColor: '#ffffff', height: 40 },
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   settingsWin.removeMenu();
@@ -347,7 +347,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Oberfläche mit Widgets und Dock`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Einstellungen, Stile und Ansichten`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);
