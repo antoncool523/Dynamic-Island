@@ -1,0 +1,113 @@
+/* Oberflaeche v9: Kopfzeile, Widgets wie auf dem iPhone, Dock unten */
+#island.open { width: 640px; height: 404px; }
+#big { width: 638px; height: 402px; padding: 13px 18px 9px; gap: 10px; }
+.card { border-radius: 22px; }
+
+#head { display: flex; align-items: center; gap: 9px; height: 30px; flex: none; padding: 0 4px; cursor: grab; }
+#tabname { flex: 1; min-width: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#clock { font-size: 14px; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+#head button { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; }
+#head button[hidden] { display: none; }
+#head svg { width: 17px; height: 17px; }
+
+nav { position: relative; align-self: center; display: flex; flex: none; gap: 2px; padding: 4px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); cursor: pointer; }
+nav button { position: relative; z-index: 1; width: 90px; height: 40px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10px; font-weight: 600; background: none; border-radius: 22px; color: var(--dim); }
+nav button:hover { background: none; color: inherit; }
+nav button svg { width: 19px; height: 19px; }
+nav button.on { color: var(--accent); background: none; }
+body.style-iphone nav button.on { color: #fff; }
+#pill { position: absolute; left: 0; top: 4px; height: 40px; border-radius: 22px; background: #ffffff1f; transition: transform .35s cubic-bezier(.25,1.3,.4,1), width .35s; }
+nav button[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; top: 0; left: 50%; margin-left: 5px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: #ff453a; color: #fff; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
+
+/* Startseite */
+.wrow { display: flex; gap: 10px; height: 150px; flex: none; }
+.wrow.low { height: auto; flex: 1; min-height: 0; }
+.wrow .card { padding: 12px; min-width: 0; }
+.wh { display: flex; justify-content: space-between; align-items: center; height: 16px; flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+
+.hero { display: flex; flex-direction: column; justify-content: center; }
+#wclock { width: 152px; flex: none; cursor: pointer; }
+#hello { font-size: 12px; font-weight: 600; }
+#bigtime { font-size: 42px; font-weight: 200; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#bigtime.long { font-size: 29px; }
+#date { font-size: 11.5px; line-height: 1.3; }
+#hwx { margin-top: 7px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#hmusic { flex: 1; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+#hcover { width: 52px; height: 52px; border-radius: 13px; object-fit: cover; flex: none; }
+#hcover:not([src]) { visibility: visible; background: #ffffff14; content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M22 34V19l12-3v15'/%3E%3Ccircle cx='19' cy='34' r='3'/%3E%3Ccircle cx='31' cy='31' r='3'/%3E%3C/svg%3E"); }
+#htitle { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hartist { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
+.mbtns { display: flex; justify-content: space-between; padding: 0 6px; }
+#hmusic .mbtns button { background: none; box-shadow: none; padding: 2px 6px; display: grid; }
+.mbtns svg { width: 21px; height: 21px; fill: currentColor; stroke-width: 1; }
+
+#tiles { display: grid; grid-template-columns: repeat(4, 44px); grid-auto-rows: 44px; gap: 9px 7px; align-content: center; justify-content: center; width: 197px; flex: none; }
+#tiles button { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+body.style-iphone #tiles button { background: #262628 !important; border: 0 !important; }
+#tiles button:hover { background: var(--c) !important; color: #fff; transform: scale(1.1); }
+body.style-neon #tiles button { --c: color-mix(in srgb, var(--accent) 45%, #000) !important; }
+body.style-retro #tiles button { --c: #ffb00055 !important; }
+body.style-oled #tiles button { --c: #ffffff2a !important; }
+#home #tiles svg { width: 20px; height: 20px; padding: 0; background: none; color: inherit; }
+
+.vol { position: relative; width: 46px; flex: none; padding: 0 !important; overflow: hidden; --vf: #fff; }
+body.themed .vol { --vf: var(--t-acc); }
+body.style-hell .vol, body.style-neon .vol { --vf: var(--accent); }
+body.style-retro .vol { --vf: #ffb000; }
+#volume { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; writing-mode: vertical-lr; direction: rtl; border-radius: 0; background: linear-gradient(to top, var(--vf) var(--fill, 0%), transparent var(--fill, 0%)); }
+#volume::-webkit-slider-thumb { appearance: none; width: 46px; height: 2px; opacity: 0; box-shadow: none; }
+#vtext, .vol svg { position: absolute; left: 0; right: 0; margin: 0 auto; text-align: center; pointer-events: none; color: #8e8e93; }
+body.themed .vol :is(#vtext, svg), body.style-hell .vol :is(#vtext, svg), body.style-neon .vol :is(#vtext, svg), body.style-retro .vol :is(#vtext, svg) { color: #fff; filter: drop-shadow(0 0 2px #000c); }
+body nav button:not(.on) { box-shadow: none; }
+#vtext { top: 10px; font-size: 11px; font-weight: 700; }
+.vol svg { bottom: 12px; width: 20px; height: 20px; }
+
+.wnext { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+#wnext { display: flex; flex-direction: column; justify-content: center; gap: 2px; flex: 1; min-height: 0; }
+#wnext button { display: flex; align-items: center; gap: 8px; padding: 3px 0; background: none; box-shadow: none; text-align: left; font-size: 12.5px; flex: none; }
+#wnext i { width: 8px; height: 8px; border-radius: 50%; background: #ff9f0a; flex: none; }
+#wnext i.todo { background: #30d158; }
+#wnext span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wnext b { font-size: 11px; color: var(--dim); }
+
+.wsys { width: 154px; flex: none; display: flex; justify-content: space-around; align-items: center; cursor: pointer; }
+.ring { position: relative; width: 58px; height: 58px; margin-bottom: 14px; display: grid; place-items: center; --rc: #30d158; }
+#r_cpu { --rc: #0a84ff; }
+.ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--rc) calc(var(--v, 0) * 1%), color-mix(in srgb, var(--rc) 22%, transparent) 0); -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 7px), #000 calc(100% - 6px)); }
+.ring b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ring span { position: absolute; bottom: -16px; font-size: 10px; font-weight: 600; }
+
+#timers { width: 232px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+#timer { color: #ff9f0a; font-size: 13px; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.tg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#timers .tg button { height: 32px; padding: 0; border-radius: 12px; font-size: 13px; font-weight: 700; background: #ffffff14; display: flex; align-items: center; justify-content: center; }
+#timers .tg button:hover { background: color-mix(in srgb, var(--accent) 45%, #ffffff14); }
+.tg small { font-size: 9px; font-weight: 500; margin-left: 1px; opacity: .6; }
+.tg svg { width: 16px; height: 16px; }
+
+/* Musik etwas groesser */
+body #music.on { grid-template-columns: 112px 1fr 90px; align-content: center; row-gap: 18px !important; }
+body #cover { width: 112px; height: 112px; border-radius: 26px; }
+body #title { font-size: 22px; }
+
+/* Apps wie auf dem iPhone-Startbildschirm */
+#appgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 4px; align-content: center; flex: 1; }
+#appgrid button { background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font-size: 11px; min-width: 0; }
+#appgrid span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#appgrid i { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; align-content: center; color: #fff; font-style: normal; box-shadow: 0 6px 14px #0005, inset 0 1px 0 #fff4; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+#appgrid button:hover i { transform: scale(1.12); }
+#appgrid i svg { width: 28px; height: 28px; stroke: #fff; }
+#appgrid .cal small { color: #ff3b30; font-size: 10px; font-weight: 700; line-height: 1; }
+#appgrid .cal b { color: #16161d; font-size: 26px; font-weight: 300; line-height: 1.05; }
+#tools.in #appgrid { display: none; }
+
+#date { white-space: pre-line; }
+#wnext { justify-content: flex-start; padding-top: 5px; }
+.tg { display: flex; flex-wrap: wrap; }
+#timers .tg button { flex: 1 0 calc(25% - 5px); }
+/* Kalender darf nicht ins Dock ragen */
+#cgrid { gap: 3px 5px; min-height: 0; overflow: hidden; }
+#cgrid i.day { min-height: 25px; }
+#cnote { flex: none; padding: 8px 14px; }
+body.style-hell .vol #vtext { color: inherit; filter: none; }

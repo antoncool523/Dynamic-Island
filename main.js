@@ -347,7 +347,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Formen, Designs und Apps`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neue Oberfläche mit Widgets und Dock`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);

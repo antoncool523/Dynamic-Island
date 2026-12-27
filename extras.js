@@ -7,18 +7,46 @@
   const banner = (title, body, app = 'Insel') => onNotif({ appId: '', app, title, body, own: true });
 
   // ---- Unterseiten
-  // App-Übersicht wie der iPhone-Startbildschirm
-  const APPS = [['act', 'Aktionen', '⚡', '#ff9f0a,#ff375f'], ['calc', 'Rechner', '🧮', '#8e8e93,#3a3a3c'], ['todo', 'Aufgaben', '✅', '#e8f8ec,#9fe0b0'], ['rem', 'Erinnern', '⏰', '#ff8a80,#b3261e'], ['focus', 'Fokus', '🍅', '#7d7aff,#2c2a8c'], ['mix', 'Mixer', '🎚️', '#40a9ff,#0040a0'],
-    ['fav', 'Favoriten', '⭐', '#3a3a5c,#1c1c2e'], ['time', 'Bildschirmzeit', '⌛', '#d68cff,#6e2a9c'], ['game', 'Spiele', '🎮', '#7fe0ff,#0a84ff'], ['world', 'Weltuhr', '🌍', '#1c3f5c,#0b1a2b'], ['pick', 'Pipette', '🎨', '#ffe0ea,#ff9ab8'], ['rnd', 'Zufall', '🎲', '#b0b0b8,#55555c']];
-  $('appgrid').innerHTML = APPS.map(([k, l, e, c]) => `<button data-app="${k}"><i style="background:linear-gradient(160deg,${c})">${e}</i><span>${l}</span></button>`).join('');
+  // App-Übersicht wie der iPhone-Startbildschirm: [Kennung, Name, Farben, Symbol, eigene Ansicht?]
+  const APPS = [
+    ['calendar', 'Kalender', '#ffffff,#e9e9ee', '', true],
+    ['notes', 'Notizen', '#ffd84d,#f0a500', 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', true],
+    ['todo', 'Aufgaben', '#3ddc68,#1c9a3e', 'M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7'],
+    ['rem', 'Erinnern', '#ff8a7a,#e03a2f', 'M12 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 9v4l3 2M3 7l4-4M21 7l-4-4'],
+    ['calc', 'Rechner', '#8e8e93,#48484c', 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01'],
+    ['clip', 'Zwischenablage', '#ffb13d,#d97a00', 'M8 5H6v15h12V5h-2M9 3h6v4H9zM9 12h6M9 16h4', true],
+    ['shelf', 'Ablage', '#55d3ff,#1783bd', 'M3 6h6l2 2h10v11H3z', true],
+    ['focus', 'Fokus', '#7d7aff,#3f3cbf', 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l7-7'],
+    ['mix', 'Mixer', '#3ab0ff,#0a5fd0', 'M6 3v8M6 17v4M12 3v2M12 11v10M18 3v10M18 19v2M4 14h4M10 8h4M16 16h4'],
+    ['fav', 'Favoriten', '#ffd23f,#ff8a00', 'M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z'],
+    ['act', 'Aktionen', '#ff9f0a,#ff375f', 'M13 3L5 13h6l-1 8 8-10h-6z'],
+    ['pick', 'Pipette', '#ff8fbd,#d6336c', 'M14 6l4 4M16 4a2.8 2.8 0 0 1 4 4l-3 3-4-4zM14 9l-9 9v2h2l9-9'],
+    ['world', 'Weltuhr', '#3a7bb8,#10263f', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'],
+    ['time', 'Bildschirmzeit', '#c877ff,#6e2a9c', 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9'],
+    ['system', 'System', '#48484a,#1c1c1e', 'M3 12h4l3-7 4 14 3-7h4', true],
+    ['game', 'Spiele', '#5ad8ff,#0a84ff', 'M7 8h10a5 5 0 0 1 5 5c0 3-1 5-3 5l-3-3H8l-3 3c-2 0-3-2-3-5a5 5 0 0 1 5-5zM8 11v4M6 13h4M16 12h.01M18 14h.01'],
+    ['rnd', 'Zufall', '#a5a5ab,#5c5c62', 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01']];
+  $('appgrid').innerHTML = APPS.map(([k, l, c, d, view]) => `<button data-${view ? 'tab' : 'app'}="${k}"><i ${d ? '' : 'class="cal" '}style="background:linear-gradient(160deg,${c})">${d ? icon(d) : '<small></small><b></b>'}</i><span>${l}</span></button>`).join('');
+  const today = () => { const n = new Date(), i = $('appgrid').querySelector('.cal'); i.firstChild.textContent = n.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '').toUpperCase(); i.lastChild.textContent = n.getDate(); };
   const sub = name => {
     const a = APPS.find(x => x[0] === name);
-    mark('.pane', p => p.id === 'p_' + name); $('tools').classList.toggle('in', !!a); $('appname').textContent = a ? a[1] : '';
+    mark('.pane', p => p.id === 'p_' + name); $('tools').classList.toggle('in', !!a); $('tools').dataset.app = a ? a[1] : ''; header(); today();
     document.dispatchEvent(new CustomEvent('app', { detail: name }));
   };
-  $('appgrid').onclick = e => { const b = e.target.closest('button'); if (b) sub(b.dataset.app); };
-  $('appback').onclick = () => sub('home');
-  document.querySelector('[data-tab=tools]').addEventListener('click', () => sub('home'));
+  today();
+  $('appgrid').onclick = e => { const b = e.target.closest('[data-app]'); if (b) sub(b.dataset.app); };
+  document.querySelector('nav [data-tab=tools]').addEventListener('click', () => sub('home'));
+
+  // ---- Startseite: "Als Naechstes" (Erinnerungen und offene Aufgaben)
+  const go = name => { show('tools'); sub(name); };
+  const drawNext = () => {
+    const items = rems.slice(0, 2).map(r => ['rem', r.text, hm(r.at)]);
+    for (const t of todos.filter(t => !t.done).slice(0, 3 - items.length)) items.push(['todo', t.text, '']);
+    if (!items.length) items.push(['rem', 'Erinnerung anlegen', '+'], ['todo', 'Aufgabe anlegen', '+']);
+    $('wnext').replaceChildren(...items.map(([app, text, time]) => { const b = make('button'); b.dataset.go = app; b.append(make('i', app), make('span', '', text), make('b', '', time)); return b; }));
+  };
+  const next = () => queueMicrotask(drawNext);   // erst wenn Aufgaben und Erinnerungen geladen sind
+  $('wnext').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
 
   // ---- Schnellaktionen
   const ACTS = [['micmute', 'Mikro stumm', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16'],
@@ -64,7 +92,7 @@
   // ---- Aufgaben
   let todos = jget('todos', []);
   function drawTodos() {
-    jset('todos', todos);
+    jset('todos', todos); next();
     if (!todos.length) return empty($('todolist'), 'Alles erledigt 🎉');
     $('todolist').replaceChildren(...todos.map((t, i) => {
       const d = make('div', 'it' + (t.done ? ' done' : '')), txt = make('span', 't', t.text), x = make('button', 'x', '✕');
@@ -86,7 +114,7 @@
     const n = Number(v.trim().replace(',', '.')); return n > 0 && n <= 10080 ? Date.now() + n * 60000 : 0;
   }
   function drawRems() {
-    jset('reminders', rems);
+    jset('reminders', rems); next();
     if (!rems.length) return empty($('remlist'), 'Keine Erinnerungen');
     $('remlist').replaceChildren(...rems.map((r, i) => {
       const d = make('div', 'it'), x = make('button', 'x', '✕'); x.onclick = () => { rems.splice(i, 1); drawRems(); };

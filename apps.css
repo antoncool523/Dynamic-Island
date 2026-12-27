@@ -54,12 +54,6 @@ body.motion-fast #island { transition: width .2s ease-out, height .2s ease-out, 
 .unlock #island { animation: unlock .9s ease; } @keyframes unlock { 30% { transform: scale(1.14, 1.08); box-shadow: 0 0 26px #30d158cc; } }
 
 /* ===== App-Uebersicht und neue Apps ===== */
-#appgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; align-content: center; flex: 1; }
-#appgrid button { background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px; font-size: 12px; }
-#appgrid i { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-style: normal; font-size: 26px; box-shadow: 0 6px 14px #0005, inset 0 1px 0 #fff4; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
-#appgrid button:hover i { transform: scale(1.12); } #appgrid button:hover { background: none !important; box-shadow: none !important; }
-#apphead { display: none; align-items: center; gap: 10px; flex: none; } #apphead b { font-size: 15px; } #tools.in #apphead { display: flex; } #tools.in #appgrid { display: none; }
-#appback { padding: 4px 12px; }
 .mx { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 14px; background: var(--card); flex: none; } .mx .n { width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mx input { flex: 1; min-width: 0; } .mx i, .fv i { width: 28px; height: 28px; border-radius: 8px; flex: none; background: #ffffff1a center / cover no-repeat; display: grid; place-items: center; font-style: normal; }
 .mx button { padding: 4px 9px; background: none; }
 #favgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; overflow-y: auto; flex: 1; min-height: 0; align-content: start; }

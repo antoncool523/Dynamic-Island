@@ -21,7 +21,8 @@
       "extras.css",
       "themes.css",
       "apps.js",
-      "apps.css"
+      "apps.css",
+      "ui.css"
     ],
     "win": {
       "target": "nsis",
