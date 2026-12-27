@@ -232,3 +232,10 @@ body.ly #pk-ly { display: block; text-align: center; font-size: 14px; font-weigh
 body.ly #island.peek.peek.peek[data-t=music] { height: 192px !important; }
 body.ly #mly { display: flex; flex-direction: column; line-height: 1.35; }
 #mly b { font-size: 15px; } #mly span { font-size: 13px; }
+
+/* App-Symbol des Players auf dem Cover */
+#il, #pk-music { position: relative; }
+#ibadge { display: none; position: absolute; left: 15px; top: 12px; width: 15px; height: 15px; object-fit: contain; filter: drop-shadow(0 0 1.5px #000); }
+body[data-vis~=music] #ibadge:not([hidden]) { display: block; }
+#pk-badge { position: absolute; left: 40px; top: 40px; width: 21px; height: 21px; object-fit: contain; filter: drop-shadow(0 0 2px #000); }
+#pk-badge[hidden] { display: none; }

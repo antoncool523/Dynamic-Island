@@ -184,6 +184,50 @@ function IconOf($n, $path) {
   if ($res) { $iconCache[$n] = $res }; return $res
 }
 
+# Richtiger Player: wer wirklich spielt, nicht nur die "aktuelle" Sitzung von Windows (sonst bleibt z.B. Spotify stehen)
+$lastSrc = ''
+function PickSession {
+  if (-not $mgr) { return }
+  $cur = $mgr.GetCurrentSession(); $last = $null; $other = $null
+  try {
+    if ($cur -and "$($cur.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing') { $script:lastSrc = "$($cur.SourceAppUserModelId)"; return $cur }
+    foreach ($x in $mgr.GetSessions()) {
+      $isLast = "$($x.SourceAppUserModelId)" -eq $script:lastSrc
+      if ($isLast) { $last = $x }
+      if ("$($x.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing' -and (-not $other -or $isLast)) { $other = $x }
+    }
+  } catch {}
+  if ($other) { $script:lastSrc = "$($other.SourceAppUserModelId)"; return $other }
+  if ($last) { return $last }
+  $cur
+}
+
+# Symbol der Musik-App: Store-App-Logo, sonst Programmdatei, sonst das Programm, das gerade Ton ausgibt
+function MediaIcon($aumid, $name) {
+  if ($iconCache.ContainsKey($aumid)) { return $iconCache[$aumid] }
+  $res = ''
+  try {
+    if ($aumid -match '!') {
+      $pkg = Get-AppxPackage -Name (($aumid -split '!')[0] -split '_')[0] | Select-Object -First 1
+      if ($pkg) {
+        $logo = Join-Path $pkg.InstallLocation @((Get-AppxPackageManifest $pkg).Package.Applications.Application)[0].VisualElements.Square44x44Logo
+        $file = Get-ChildItem ($logo -replace '\.png$', '*.png') | Where-Object { $_.Name -notmatch 'contrast' -and $_.Length -lt 200KB } | Sort-Object Length -Descending | Select-Object -First 1
+        if ($file) { $res = 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName)) }
+      }
+    }
+    if (-not $res) { $res = IconOf $name $null }
+    if (-not $res) {
+      # Kennung ist nicht immer der Prozessname (z.B. Firefox): unter den Programmen mit Ton suchen
+      $procs = @(@(foreach ($role in 0, 1) { foreach ($id in ("$([Win]::Sessions(0, $role))" -split ';')) { if ($id) { Get-Process -Id ([int]$id) -ErrorAction SilentlyContinue } } }) | Where-Object { $_.ProcessName -notmatch $micSkip })
+      $low = $aumid.ToLower()
+      $hit = $procs | Where-Object { $_.ProcessName.Length -gt 2 -and $low.Contains($_.ProcessName.ToLower()) } | Select-Object -First 1
+      if (-not $hit -and @($procs | Select-Object -ExpandProperty ProcessName -Unique).Count -eq 1) { $hit = $procs[0] }
+      if ($hit) { $res = IconOf $hit.ProcessName.ToLower() $hit.Path }
+    }
+  } catch {}
+  if ($res) { $iconCache[$aumid] = $res }; return $res
+}
+
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
@@ -201,10 +245,16 @@ while ($true) {
   if ($line.Wait(50)) {
     if ($null -eq $line.Result) { break }   # App beendet
     $cmd, $arg = $line.Result -split ' '
-    $s = if ($mgr) { $mgr.GetCurrentSession() }
+    $s = PickSession
     switch ($cmd) {
       'vol'  { [Win]::Set([float]$arg / 100) }
-      'key'  { [Win]::keybd_event([byte]$arg, 0, 0, [UIntPtr]::Zero); [Win]::keybd_event([byte]$arg, 0, 2, [UIntPtr]::Zero) }
+      'key'  {
+        # Play/Pause und Weiter gehen an den angezeigten Player, nicht an irgendeinen
+        if ($s -and "$arg" -eq '179') { $null = $s.TryTogglePlayPauseAsync() }
+        elseif ($s -and "$arg" -eq '176') { $null = $s.TrySkipNextAsync() }
+        elseif ($s -and "$arg" -eq '177') { $null = $s.TrySkipPreviousAsync() }
+        else { [Win]::keybd_event([byte]$arg, 0, 0, [UIntPtr]::Zero); [Win]::keybd_event([byte]$arg, 0, 2, [UIntPtr]::Zero) }
+      }
       'icon' {
         $data = ''
         foreach ($n in ("$($arg[1])" -split ',')) { if ($n) { $d = IconOf $n $null; if ($d) { $data = $d; break } } }
@@ -234,8 +284,8 @@ while ($true) {
     [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
   }
   # Lautstaerke, Play/Pause und Spulen sofort melden, nicht erst beim naechsten Sekundentakt
-  $m = if ($mgr) { $mgr.GetCurrentSession() }
-  $quick = "$([math]::Round([Win]::Get() * 100))|$(if ($m) { $m.GetPlaybackInfo().PlaybackStatus; $m.GetTimelineProperties().LastUpdatedTime.Ticks })"
+  $m = PickSession
+  $quick = "$([math]::Round([Win]::Get() * 100))|$(if ($m) { $m.SourceAppUserModelId; $m.GetPlaybackInfo().PlaybackStatus; $m.GetTimelineProperties().LastUpdatedTime.Ticks })"
   if ($quick -ne $lastQuick) { $lastQuick = $quick; $next = [DateTime]::Now }
   $pk = [Win]::Peak()
   if ($pk -lt 0) { $soundOk = $false } else { $soundOk = $true; if ($pk -gt 0.0005) { $lastSound = [DateTime]::Now } }
@@ -349,7 +399,7 @@ while ($true) {
   $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null; sound = $(if ($soundOk) { ([DateTime]::Now - $lastSound).TotalSeconds -lt 3 } else { $null }) }
   $mm = [Win]::MicMuted(); if ($mm -ge 0) { $out.micMuted = ($mm -eq 1) }
   $out.device = [Win]::DeviceName()
-  $s = if ($mgr) { $mgr.GetCurrentSession() }
+  $s = PickSession
   if ($s) {
     $p = Await ($s.TryGetMediaPropertiesAsync()) $Props
     if ($p -and $p.Title) {
@@ -357,7 +407,8 @@ while ($true) {
       if ($key -ne $lastKey) { $art = ''; $lastKey = $key }
       if (-not $art) { $art = Cover $p.Thumbnail; $send = [bool]$art }
       $appName = (("$($s.SourceAppUserModelId)" -split '[!\\/]')[-1] -replace '\.exe$', '').ToLower()
-      if ($appName -ne $lastApp) { $lastApp = $appName; $appIcon = IconOf $appName $null; $sendIcon = $true }
+      if ($appName -ne $lastApp) { $lastApp = $appName; $appIcon = ''; $iconNext = [DateTime]::MinValue }
+      if (-not $appIcon -and [DateTime]::Now -ge $iconNext) { $iconNext = [DateTime]::Now.AddSeconds(5); $appIcon = MediaIcon "$($s.SourceAppUserModelId)" $appName; $sendIcon = [bool]$appIcon }
       $t = $s.GetTimelineProperties()
       $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
       $pos = $t.Position.TotalSeconds
