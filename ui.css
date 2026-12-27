@@ -211,7 +211,10 @@ body.edge-bottom.shape-notch #island.peek.peek.peek { border-radius: 40px 40px 0
 #hr { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 #htxt { overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 #hbar { display: block; flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
-#hbar[hidden] { display: none; } #hbar i { display: block; height: 100%; background: currentColor; transition: width .2s; }
+#hbar[hidden] { display: none; } #hbar i { display: block; height: 100%; background: currentColor; transition: width .06s linear; }
+/* Einblendung ohne Verzoegerung */
+body #island.hud.hud.hud:not(.open) { transition: width .15s ease-out, height .15s ease-out !important; }
+body #island.hud > #hud { animation: morph .12s ease-out; }
 
 /* Weiche Verwandlung und Abloesen der Kapseln daneben */
 #small, #ios, #peek, #hud, body #island.notif #nb { animation: morph .42s .03s cubic-bezier(.2,.9,.3,1) backwards; }

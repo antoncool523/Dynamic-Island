@@ -198,7 +198,7 @@ $netOn = $false; $netLast = $null; $netNext = [DateTime]::MinValue
 $mixOn = $false; $lastMix = ''; $mixNext = [DateTime]::MinValue
 $camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
 while ($true) {
-  if ($line.Wait(100)) {
+  if ($line.Wait(50)) {
     if ($null -eq $line.Result) { break }   # App beendet
     $cmd, $arg = $line.Result -split ' '
     $s = if ($mgr) { $mgr.GetCurrentSession() }
@@ -233,6 +233,10 @@ while ($true) {
     $name = if ($pidStr) { (Get-Process -Id ([int]$pidStr) -ErrorAction SilentlyContinue).ProcessName } else { '' }
     [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
   }
+  # Lautstaerke, Play/Pause und Spulen sofort melden, nicht erst beim naechsten Sekundentakt
+  $m = if ($mgr) { $mgr.GetCurrentSession() }
+  $quick = "$([math]::Round([Win]::Get() * 100))|$(if ($m) { $m.GetPlaybackInfo().PlaybackStatus; $m.GetTimelineProperties().LastUpdatedTime.Ticks })"
+  if ($quick -ne $lastQuick) { $lastQuick = $quick; $next = [DateTime]::Now }
   $pk = [Win]::Peak()
   if ($pk -lt 0) { $soundOk = $false } else { $soundOk = $true; if ($pk -gt 0.0005) { $lastSound = [DateTime]::Now } }
   # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
