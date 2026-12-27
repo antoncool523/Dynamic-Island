@@ -6,6 +6,7 @@ const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
 const W = 780, H = 460;
+let islandW = 0;
 const KEYS = { prev: 0xB1, play: 0xB3, next: 0xB0 };
 // Schnellaktionen, die der Helfer ausführt: Tasten (mit + = gleichzeitig), Mikrofon, Bildschirm
 const HELP = { mute: 'key 173', desktop: 'combo 91+68', taskview: 'combo 91+9', emoji: 'combo 91+190', micmute: 'micmute', screenoff: 'screenoff' };
@@ -30,7 +31,7 @@ const DEFAULTS = {
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
-  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -223,7 +224,7 @@ function updateHidden() {
   if ((strong || browser) && !islandOpen) {
     const c = screen.getCursorScreenPoint(), b = win.getBounds(), mid = b.x + b.width / 2;
     const nearY = cfg.edge === 'bottom' ? c.y <= b.y + b.height && c.y > b.y + b.height - 52 - cfg.hideZone : c.y >= b.y && c.y < b.y + 52 + cfg.hideZone;
-    const near = nearY && Math.abs(c.x - mid) < 115 + 120 + cfg.hideZone;
+    const near = nearY && Math.abs(c.x - mid) < Math.max(235, islandW / 2 + 60) + cfg.hideZone;
     // Browser: Insel bleibt blass sichtbar und verschwindet erst, wenn die Maus näher kommt
     hide = strong ? !(cfg.hideReveal && near) : (near ? true : 'ghost');
   }
@@ -314,6 +315,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('openLog', () => shell.openPath(app.getPath('userData')));
   ipcMain.on('beep', () => shell.beep());
   ipcMain.on('openState', (_, open) => { islandOpen = !!open; updateHidden(); });
+  ipcMain.on('size', (_, w) => islandW = Number(w) || 0);
   setInterval(updateHidden, 200);
   const GB = 1024 ** 3;
   let prevCores = os.cpus().map(c => ({ ...c.times }));

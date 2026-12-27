@@ -169,7 +169,7 @@
         S('idle', 'Im Ruhezustand', '', [['clock', 'Uhr'], ['date', 'Datum'], ['stats', 'System'], ['next', 'Termin'], ['countdown', 'Countdown'], ['black', 'Schwarz']])]),
       G('Bewegung', [S('motion', 'Aufklappen', '', [['spring', 'Federnd'], ['soft', 'Weich'], ['fast', 'Schnell']])]),
       G('Feinschliff', [
-        R('scale', 'Größe', '', 85, 115, v => v + ' %'), R('top', 'Abstand zum Rand', '', 0, 40, v => v + ' px'), R('opacity', 'Deckkraft', '', 94, 100, v => v + ' %'),
+        R('scale', 'Größe', '', 85, 115, v => v + ' %'), R('len', 'Länge der Insel', 'Macht die kleine Insel länger', 0, 300, v => v ? '+' + v + ' px' : 'normal'), R('top', 'Abstand zum Rand', '', 0, 40, v => v + ' px'), R('opacity', 'Deckkraft', '', 94, 100, v => v + ' %'),
         S('theme', 'Farbe der Kapsel', '', [['black', 'Schwarz'], ['tint', 'Farbverlauf']]),
         T('lights', 'Lichterkette', 'Blinkende Punkte rund um die Insel'), T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel')])
     ] },

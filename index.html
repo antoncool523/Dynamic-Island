@@ -295,7 +295,7 @@
   body #island.open { transition: width .6s cubic-bezier(.34,1.45,.5,1), height .6s cubic-bezier(.34,1.45,.5,1), border-radius .4s; }
   body.style-iphone #island:not(.open) { background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; }
   body { --bw: 124px; } body[data-p=music] { --bw: 236px; } body[data-p=timer] { --bw: 190px; }
-  body #island:not(.open) { width: calc(var(--bw) + (var(--n, 1) - 1) * 36px); }
+  body #island:not(.open) { width: calc(var(--bw) + var(--len, 0px) + (var(--n, 1) - 1) * 36px); }
   body[data-m=inside] #bTimer, body[data-m=inside] #bmusic { display: none; }
   body.style-iphone #island:not(.open)::after { display: none; }
   body #small { display: none !important; }
@@ -762,7 +762,7 @@
     for (const [name, list, val] of [['shape', ['island', 'notch', 'bar', 'dot'], cfg.shape], ['edge', ['top', 'bottom'], cfg.edge], ['idle', ['clock', 'date', 'stats', 'next', 'countdown', 'black'], cfg.idle], ['motion', ['spring', 'soft', 'fast'], cfg.motion]])
       for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
-    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
+    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
     $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `<button data-sw title="Stoppuhr">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stopp">${icon('M7 7h10v10H7z')}</button></div>`;
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }

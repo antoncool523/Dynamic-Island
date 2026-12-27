@@ -226,12 +226,23 @@ body .bub:not([hidden]) { animation: split .55s cubic-bezier(.34,1.5,.5,1) backw
 /* Liedtext */
 #ly, #pk-ly, #mly { display: none; }
 #ly, #pk-ly, #mly > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.ly[data-p=music] { --bw: 400px; }
+body.ly[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.peek) { width: var(--lyw, 400px); }
+body.shape-bar #island:not(.open):not(.hud):not(.peek) { width: calc(540px + var(--len, 0px)) !important; }
+body.ly.shape-bar[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.peek) { width: var(--lyw, 540px) !important; }
 body.ly[data-p=music] #ly { display: block; flex: 1; padding: 0 10px; text-align: center; font-size: 13px; }
 body.ly #pk-ly { display: block; text-align: center; font-size: 14px; font-weight: 700; line-height: 18px; }
-body.ly #island.peek.peek.peek[data-t=music] { height: 192px !important; }
+body.ly #island.peek.peek.peek[data-t=music] { height: var(--pkh, 192px) !important; }
 body.ly #mly { display: flex; flex-direction: column; line-height: 1.35; }
 #mly b { font-size: 15px; } #mly span { font-size: 13px; }
+/* lange Zeilen umbrechen statt abschneiden */
+body.ly #pk-ly { white-space: normal; flex-shrink: 0; }
+#mly > * { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#mly > b { -webkit-line-clamp: 3; }
+body.ly.ly2[data-p=music] #ly { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
+body.ly.ly2[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.peek) { height: 50px !important; }
+body.ly.ly2[data-p=music] #ios { height: 50px; }
+body.ly.ly2.shape-bar[data-p=music] #island:not(.open) #small { height: 50px; }
+body.ly.ly2.shape-bar[data-p=music] #small #mtitle { white-space: normal; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
 
 /* App-Symbol des Players auf dem Cover */
 #il, #pk-music { position: relative; }

@@ -56,6 +56,26 @@
     lyShown = cur + '\n' + next; document.body.classList.toggle('ly', !!cur);
     $('mly').firstElementChild.textContent = cur; $('mly').lastElementChild.textContent = next;
     for (const id of ['ly', 'pk-ly']) { $(id).textContent = cur; $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 260); }
+    lyFit();
+  };
+  // Kapsel so breit wie die Zeile; passt sie nicht auf den Bildschirm, wird sie zweizeilig
+  const cx = document.createElement('canvas').getContext('2d');
+  const textW = el => { cx.font = getComputedStyle(el).font; return cx.measureText(el.textContent).width; };
+  let lastW = 0;
+  const lyFit = () => {
+    const b = document.body, bar = b.classList.contains('shape-bar'), el = $(bar ? 'mtitle' : 'ly');
+    const idle = !box.matches('.open,.peek,.hud,.notif');
+    if (b.classList.contains('ly') && idle && el.clientWidth) {
+      const z = box.getBoundingClientRect().width / box.offsetWidth || 1, bub = $('bubbles').offsetWidth;
+      const cap = Math.floor(innerWidth / z - 2 * (bub && !bar ? bub + 14 : 12));
+      const rest = bar ? $('small').offsetWidth - el.offsetWidth : $('il').offsetWidth + $('ir').offsetWidth + 54;
+      const need = Math.ceil(textW(el)) + rest + 8;
+      b.style.setProperty('--lyw', Math.min(cap, Math.max((bar ? 540 : 400) + (cfg.len || 0), need)) + 'px');
+      b.classList.toggle('ly2', need > cap);
+    }
+    if ($('pk-ly').offsetHeight) b.style.setProperty('--pkh', 174 + $('pk-ly').offsetHeight + 'px');   // Karte waechst mit der Zeile
+    const w = Math.round(box.getBoundingClientRect().width);
+    if (idle && w !== lastW) bridge?.size(lastW = w);
   };
   bridge?.on('state', () => { stateAt = Date.now(); lyDraw(); });
   setInterval(async () => {
@@ -66,7 +86,7 @@
       const r = await bridge?.lyrics({ title: media.title, artist: media.artist, dur: media.dur });
       if (key === lyKey) { lyLines = r || []; if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
     }
-    lyDraw();
+    lyDraw(); lyFit();
   }, 250);
 
   // Einblendungen: die Kapsel selbst wird breiter, statt dass darunter etwas erscheint

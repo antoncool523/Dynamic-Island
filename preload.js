@@ -4,7 +4,7 @@ const call = ch => v => ipcRenderer.invoke(ch, v);
 contextBridge.exposeInMainWorld('api', {
   hover: send('hover'), typing: send('typing'), media: send('media'), volume: send('volume'),
   seek: send('seek'), action: send('action'), copy: send('copy'), clearClips: send('clearClips'),
-  beep: send('beep'), openLog: send('openLog'), dragStart: send('dragStart'), dragMove: send('dragMove'), dragEnd: send('dragEnd'), openState: send('openState'), openSettings: send('openSettings'), checkUpdate: send('checkUpdate'), installUpdate: send('installUpdate'),
+  beep: send('beep'), openLog: send('openLog'), dragStart: send('dragStart'), dragMove: send('dragMove'), dragEnd: send('dragEnd'), openState: send('openState'), size: send('size'), openSettings: send('openSettings'), checkUpdate: send('checkUpdate'), installUpdate: send('installUpdate'),
   getCfg: call('cfg:get'), setCfg: call('cfg:set'), resetCfg: call('cfg:reset'), displays: call('displays'), version: call('version'),
   pickFiles: call('files:pick'), fileIcon: call('files:icon'), openFile: send('files:open'), revealFile: send('files:reveal'), dragFile: send('files:drag'), pathFor: f => webUtils.getPathForFile(f),
   mixer: send('mixer:on'), appVol: send('appVol'), appMute: send('appMute'), screentime: call('screentime'), lyrics: call('lyrics'), pick: call('pick'), openUrl: send('openUrl'),
