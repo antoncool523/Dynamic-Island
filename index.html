@@ -368,11 +368,13 @@
       <div class="pk-row pk-ctl"><button class="pk-more"></button><button data-media="prev"></button><button data-media="play"></button><button data-media="next"></button><button id="pk-mute" title="Ton stumm"></button></div>
     </div>
     <div class="pk pk-row" id="pk-timer"><button class="pk-round" id="pk-x" data-min="0" title="Abbrechen"></button><button class="pk-round" id="pk-plus" title="Eine Minute mehr">+1</button><span class="pk-lbl">Timer</span><b id="pk-left"></b><button class="pk-more"></button></div>
-    <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-mic" title="Mikrofon stumm"></button><button class="pk-more"></button></div>
+    <div class="pk pk-row" id="pk-shot"><img id="shotimg" alt=""><div class="shott"><b>Screenshot</b><span class="dim">Kopiert</span></div><button id="shotsave">Speichern</button></div>
+      <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-mic" title="Mikrofon stumm"></button><button class="pk-more"></button></div>
   </div>
   <div id="hud"><span id="hico"></span><span id="hr"><span id="hbar" hidden><i></i></span><b id="htxt"></b></span></div>
   <div id="big">
-    <header id="head"><button id="appback" title="Zurück" hidden></button><span id="tabname"></span><span id="clock"></span><button id="gear" title="Einstellungen"></button></header>
+    <header id="head"><button id="appback" title="Zurück" hidden></button><span id="tabname"></span><span id="clock"></span><button id="find" title="Suchen (Strg+Alt+Leertaste)"></button><button id="gear" title="Einstellungen"></button></header>
+    <section id="search"><input id="findin" type="text" placeholder="App suchen, rechnen oder im Web suchen" spellcheck="false" autocomplete="off"><div id="findres"></div></section>
     <section id="home">
       <div class="wrow">
         <div class="card hero" id="wclock"><div id="hello" class="dim">Hallo</div><div id="bigtime">--:--</div><div id="date" class="dim"></div><div id="hwx"></div></div>
@@ -471,7 +473,7 @@
   const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
   const DOCK = ['home', 'music', 'weather', 'tools', 'inbox'];   // alle anderen Ansichten liegen unter "Apps"
-  const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', tools: 'Apps', shelf: 'Ablage', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen' };
+  const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', tools: 'Apps', shelf: 'Ablage', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen', search: 'Suche' };
   $('nav').innerHTML = DOCK.map(k => `<button data-tab="${k}">${icon(TABS[k])}<span>${TABNAMES[k]}</span></button>`).join('') + '<span id="pill"></span>';
   $('gear').innerHTML = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'); $('appback').innerHTML = icon('M15 5l-7 7 7 7');
   $('ctrl').innerHTML = [['prev', 'M11.5 6l-9 6 9 6zM21.5 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M12.5 6l9 6-9 6zM2.5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
@@ -482,7 +484,7 @@
     mark('[data-tab]', e => e.dataset.tab === tab);
     if (!DOCK.includes(tab)) mark('nav [data-tab]', e => e.dataset.tab === 'tools');
     mark('section', e => e.id === tab);
-    bridge?.typing(['notes', 'calendar', 'tools'].includes(tab));
+    bridge?.typing(['notes', 'calendar', 'tools', 'search'].includes(tab));
     header();
     movePill();
   }
@@ -836,3 +838,4 @@
 <script src="extras.js"></script>
 <script src="apps.js"></script>
 <script src="island.js"></script>
+<script src="find.js"></script>

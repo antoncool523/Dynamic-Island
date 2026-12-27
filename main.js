@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer, net } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer, net, nativeTheme } = require('electron');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
@@ -31,7 +31,7 @@ const DEFAULTS = {
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
-  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark'
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Vollbild gilt nur bei Spielen und Videos, nicht bei Browser, Desktop oder Systemfenstern
@@ -76,10 +76,12 @@ function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
   if (prev.hotkey !== cfg.hotkey) registerHotkey();
   if (prev.dnd !== cfg.dnd) buildTray();
+  if (prev.setLook !== cfg.setLook && settingsWin && !settingsWin.isDestroyed()) try { settingsWin.setTitleBarOverlay(overlay()); } catch {}
   if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY || prev.edge !== cfg.edge) && win) place();
 }
 function registerHotkey() {
   globalShortcut.unregisterAll();
+  try { globalShortcut.register('Control+Alt+Space', () => send('find')); } catch {}
   if (!cfg.hotkey) return;
   try { globalShortcut.register(cfg.hotkey, () => send('toggle')); } catch {}
 }
@@ -201,7 +203,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.clip) { setTimeout(grabShot, 300); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
@@ -246,12 +248,31 @@ function place() {
   win.setBounds({ x: Math.round(x + (width - W) / 2 + cfg.offsetX), y: homeY(d.workArea) + cfg.offsetY, width: W, height: H });
 }
 
+// Fensterknoepfe passend zum hellen oder dunklen Aussehen der Einstellungen
+function overlay() {
+  const light = cfg.setLook === 'light' || cfg.setLook === 'auto' && !nativeTheme.shouldUseDarkColors;
+  return { color: light ? '#f2f2f7' : '#000000', symbolColor: light ? '#000000' : '#ffffff', height: 40 };
+}
+
+// Screenshot-Vorschau: neues Bild in der Zwischenablage
+let shotBuf = null;
+async function grabShot() {
+  if (!cfg.shot) return;
+  try {
+    if (await clipboard.readText()) return;   // Office & Co. legen neben Text auch ein Bild ab
+    const item = (await clipboard.read()).find(i => i.types.includes('image/png'));
+    if (!item) return;
+    shotBuf = Buffer.from(await (await item.getType('image/png')).arrayBuffer());
+    const img = nativeImage.createFromBuffer(shotBuf);
+    if (!img.isEmpty()) send('shot', img.resize({ height: Math.min(128, img.getSize().height) }).toDataURL());
+  } catch (e) { logCrash('shot', e.message); }
+}
+
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 1060, height: 760, minWidth: 860, minHeight: 560, title: 'Dynamic Island – Einstellungen',
-    backgroundColor: '#000000', titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#000000', symbolColor: '#ffffff', height: 40 },
+    backgroundColor: overlay().color, titleBarStyle: 'hidden', titleBarOverlay: overlay(),
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   settingsWin.removeMenu();
@@ -365,12 +386,28 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
       return lines;
     } catch (e) { logCrash('lyrics', e.message); return null; }
   });
+  ipcMain.handle('shot:save', () => {
+    if (!shotBuf) return '';
+    try {
+      const dir = path.join(app.getPath('pictures'), 'Dynamic Island');
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, `Screenshot ${new Date().toLocaleString('sv').replace(/:/g, '-')}.png`);
+      fs.writeFileSync(file, shotBuf); return file;
+    } catch (e) { logCrash('shot', e.message); return ''; }
+  });
+  // Pausen-Erinnerung: zaehlt Minuten am PC, 5 Minuten ohne Eingabe gelten als Pause
+  let sat = 0;
+  setInterval(() => {
+    const max = +cfg.breakMin;
+    sat = !max || locked || powerMonitor.getSystemIdleTime() > 300 ? 0 : sat + 1;
+    if (max && sat >= max) { sat = 0; send('notif', { appId: '', app: 'Pause', title: 'Zeit für eine Pause ☕', body: `Du sitzt seit ${max} Minuten am PC. Kurz aufstehen!`, own: true }); }
+  }, 60000);
   ipcMain.handle('screentime', screenTime);
   ipcMain.handle('pick', pickColor);
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – Live-Karten wie am iPhone`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – Suche, Screenshot-Vorschau und neuer Look`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);

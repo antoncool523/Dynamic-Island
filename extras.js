@@ -75,6 +75,7 @@
     };
     const v = sum(); if (i < s.length || !isFinite(v)) throw 0; return +v.toPrecision(12);
   }
+  window.calc = calc;
   const show_ = () => { try { $('cout').textContent = $('cin').value ? '= ' + String(calc($('cin').value)).replace('.', ',') : ''; } catch { $('cout').textContent = '…'; } };
   $('keys').innerHTML = ['C', '(', ')', '%', '⌫', '7', '8', '9', '÷', '√', '4', '5', '6', '×', 'x²', '1', '2', '3', '-', 'π', '0', ',', '=', '+', '1/x'].map(k => `<button data-c="${k}">${k}</button>`).join('');
   $('keys').onclick = e => {
@@ -158,6 +159,7 @@
     }));
   }
   const addFiles = list => { const add = list.filter(f => f && !files.includes(f)); if (add.length) { files = [...add, ...files].slice(0, 30); drawShelf(); } };
+  window.addFiles = addFiles;
   $('shelfadd').onclick = () => bridge?.pickFiles().then(addFiles);
   $('shelfclear').onclick = () => { files = []; drawShelf(); };
   drawShelf();

@@ -23,7 +23,8 @@
       "apps.js",
       "apps.css",
       "ui.css",
-      "island.js"
+      "island.js",
+      "find.js"
     ],
     "win": {
       "target": "nsis",

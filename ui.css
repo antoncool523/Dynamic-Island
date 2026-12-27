@@ -250,3 +250,44 @@ body.ly.ly2.shape-bar[data-p=music] #small #mtitle { white-space: normal; displa
 body[data-vis~=music] #ibadge:not([hidden]) { display: block; }
 #pk-badge { position: absolute; left: 40px; top: 40px; width: 21px; height: 21px; object-fit: contain; filter: drop-shadow(0 0 2px #000); }
 #pk-badge[hidden] { display: none; }
+
+/* ---- v10: Dock wie iOS 26, Glas-Kacheln, farbige Schalter ---- */
+nav button { width: 54px; flex-direction: row; gap: 7px; font-size: 12.5px; }
+nav button span { display: none; }
+nav button.on { width: 118px; } nav button.on span { display: inline; }
+nav button svg { width: 21px; height: 21px; }
+.card { background-image: linear-gradient(180deg, #ffffff0d, #ffffff00 55%); box-shadow: inset 0 1px 0 #ffffff14; }
+body.style-iphone #bigtime { font-weight: 300; background: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--accent) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.style-iphone #tiles button { background: color-mix(in srgb, var(--c) 26%, #1c1c1e) !important; color: color-mix(in srgb, var(--c) 40%, #fff); }
+#island.open section.on > * { animation: rise .34s cubic-bezier(.2,.9,.3,1) backwards; }
+#island.open section.on > :nth-child(2) { animation-delay: .04s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Suche */
+#search.on { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+#findin { flex: none; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 15px; outline: none; }
+#findin:focus { border-color: var(--accent); }
+#findres { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+#findres button { display: flex; align-items: center; gap: 12px; height: 41px; flex: none; padding: 0 12px; border-radius: 14px; background: none; box-shadow: none; text-align: left; font-size: 13.5px; }
+#findres button.sel, #findres button:hover { background: var(--card); }
+#findres button > i, #findres button > svg { width: 28px; height: 28px; flex: none; margin: 0; border-radius: 8px; display: grid; place-items: center; background-size: cover; font-style: normal; }
+#findres button > i:not([style]) { background: #ffffff14; }
+#findres i svg { width: 17px; height: 17px; }
+#findres i small, #findres i b { display: none; }
+#findres span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Screenshot-Karte */
+body #island.peek.peek.peek[data-t=shot] { height: 100px !important; border-radius: 34px !important; }
+#island[data-t=shot] > #peek { padding: 18px 20px; }
+#island[data-t=shot] #pk-shot { display: flex; }
+#shotimg { height: 64px; max-width: 130px; flex: none; border-radius: 12px; object-fit: cover; border: 1px solid #ffffff33; }
+.shott { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+#shotsave { flex: none; padding: 9px 16px; border-radius: 20px; border: 0; background: #0a84ff; color: #fff; font-weight: 700; }
+
+/* Farbe vom Cover */
+body.amb[data-p=music] #island:not(.open):not(.peek) { box-shadow: 0 6px 18px #0006, 0 0 20px -3px var(--amb) !important; }
+body.amb #hmusic { background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 30%, #0006), #000d), var(--artbg) center / cover !important; color: #fff; }
+body.amb #hmusic #hcover { visibility: hidden; }
+body.amb #hmusic .dim { color: #ffffffb0; }
+body.amb #island.peek[data-t=music] { background: radial-gradient(130% 110% at 0 0, color-mix(in srgb, var(--amb) 60%, #000), #060606 78%) !important; color: #fff; }
+body.amb #island.peek[data-t=music] .dim { color: #ffffffa0; }

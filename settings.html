@@ -24,6 +24,20 @@
 
   main { flex: 1; min-width: 0; overflow-y: auto; padding: 36px 30px 40px; }
   .wrap { max-width: 720px; margin: 0 auto; }
+  #hero { text-align: center; padding: 20px 20px 18px; margin-bottom: 16px; background: var(--card); border-radius: 22px; }
+  #hero i { width: 62px; height: 62px; margin: 0 auto 10px; border-radius: 17px; display: grid; place-items: center; color: #fff; box-shadow: inset 0 1px 0 #fff5, 0 8px 22px -8px currentColor; }
+  #hero i svg { width: 34px; height: 34px; }
+  #hero #sub { margin: 3px 0 0; }
+  body.light { --card: #fff; --card2: #e9e9ee; --line: #00000014; --dim: #6c6c70; background: #f2f2f7; color: #000; }
+  body.light aside { background: #e7e7ec; }
+  body.light .nav:hover { background: #0000000a; } body.light .nav.on { background: #00000014; }
+  body.light .seg button { color: #3a3a3c; } body.light .seg button.on { background: #fff; color: #000; box-shadow: 0 1px 4px #0003; }
+  body.light .sw { background: #d6d6db; } body.light .sw.on { background: #34c759; }
+  body.light input[type=range] { background: linear-gradient(90deg, var(--accent) var(--fill, 0%), #00000018 var(--fill, 0%)); }
+  body.light .picker button.on, body.light .tile.on { color: #000; } body.light .tile.on i { color: #fff; }
+  body.light select option { background: #fff; }
+  body.light .b.p { color: #fff; }
+  body.light .dot.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
   h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; } #sub { margin: 2px 0 16px; color: var(--dim); }
   h2 { margin: 22px 0 7px 18px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
   .card { background: var(--card); border-radius: 16px; overflow: hidden; }
@@ -75,6 +89,7 @@
 
   /* Vorschau oben */
   #stage { position: sticky; top: -36px; z-index: 5; background: #000; padding: 8px 0 6px; }
+  #stage:empty { display: none; } body.light #stage { background: #f2f2f7; }
   .scr { position: relative; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 8px; background: radial-gradient(500px 260px at 15% 110%, #0a84ffaa, transparent 60%), radial-gradient(420px 240px at 90% -10%, #ff6b8aaa, transparent 60%), linear-gradient(140deg, #1b1f4a, #3a1c55); padding: 10px; }
   .scr .m { zoom: .8; box-shadow: 0 14px 34px #0009; }
   .caps { display: flex; gap: 8px; align-items: center; justify-content: center; }
@@ -97,7 +112,7 @@
   <nav id="side"></nav>
 </aside>
 <main><div class="wrap">
-  <h1 id="title"></h1><p id="sub"></p>
+  <div id="hero"><i id="hicon"></i><h1 id="title"></h1><p id="sub"></p></div>
   <div id="stage"></div>
   <div id="page"></div>
 </div></main>
@@ -158,7 +173,7 @@
   const G = (h, items, o = {}) => ({ h, items, ...o });
   const PAGES = [
     { id: 'look', title: 'Stile', sub: 'So sieht deine Insel aus', color: '#ff375f', stage: 'open', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12zM8 9h.01M13 7h.01M7 14h.01', groups: [
-      G('Akzentfarbe', [{ k: 'color', type: 'color', label: 'Farbe', desc: 'Für Regler, Dock und Wellen' }]),
+      G('Akzentfarbe', [{ k: 'color', type: 'color', label: 'Farbe', desc: 'Für Regler, Dock und Wellen' }, T('amb', 'Farbe vom Cover', 'Bei Musik nehmen Insel, Karte und Startseite die Farben des Albumbilds an')]),
       G('Eigener Stil', [{ k: 'custom1', type: 'rgb', label: 'Farbe 1' }, { k: 'custom2', type: 'rgb', label: 'Farbe 2' }, { k: 'customFg', type: 'rgb', label: 'Schrift' }, { k: 'customAcc', type: 'rgb', label: 'Akzent' }], { show: () => cfg.design === 'custom' }),
       ...['Klassisch', 'Farben', 'Besonders', 'Hell & bunt', 'Eigenes'].map(g => G(g, [{ type: 'designs', group: g, label: 'Stil ' + g, desc: Object.values(D).filter(x => x[1] === g).map(x => x[0]).join(', ') }], { bare: true }))
     ] },
@@ -186,10 +201,12 @@
     { id: 'notify', title: 'Nachrichten', sub: 'Banner und Live-Aktivitäten', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
       G('App-Nachrichten', [T('notify', 'In der Insel anzeigen', 'Discord, WhatsApp, E-Mail und andere'), T('dnd', 'Ruhemodus', 'Keine Banner, Nachrichten landen nur im Verlauf'), { k: 'muteApps', type: 'applist', label: 'Stumme Apps', desc: 'Werden ganz ignoriert, z. B. steam, spotify' }]),
       G('Anruf und Kamera', [T('call', 'Anruf-Bubble', 'Dauer und Mikrofon während eines Anrufs'), T('cam', 'Kamera-Anzeige', 'Grüne Bubble, solange die Kamera läuft')]),
-      G('Kurze Einblendungen', [T('act', 'Live-Einblendungen', 'Lautstärke und Timer unter der Insel'), T('devToast', 'Audiogerät', 'Wechsel zu Kopfhörern oder Lautsprechern'), T('copyToast', '„Kopiert“', 'Braucht den Zwischenablage-Verlauf'), T('dlNotify', 'Download fertig'), T('unlockFx', 'Entsperr-Animation')])
+      G('Kurze Einblendungen', [T('act', 'Live-Einblendungen', 'Lautstärke und Timer unter der Insel'), T('devToast', 'Audiogerät', 'Wechsel zu Kopfhörern oder Lautsprechern'), T('copyToast', '„Kopiert“', 'Braucht den Zwischenablage-Verlauf'), T('dlNotify', 'Download fertig'), T('unlockFx', 'Entsperr-Animation'), T('shot', 'Screenshot-Vorschau', 'Zeigt ein neu kopiertes Bild zum Speichern')]),
+      G('Pausen', [S('breakMin', 'Pausen-Erinnerung', 'Erinnert dich nach dieser Zeit am PC', [['0', 'Aus'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
     ] },
     { id: 'general', title: 'Allgemein', sub: 'Start, Tastenkürzel und Position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
-      G('System', [T('autostart', 'Mit Windows starten'), { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel' }, { k: 'display', type: 'display', label: 'Bildschirm' }, T('anim', 'Animationen hier im Fenster')]),
+      G('Aussehen', [S('setLook', 'Dieses Fenster', '', [['dark', 'Dunkel'], ['light', 'Hell'], ['auto', 'Wie Windows']])]),
+      G('System', [T('autostart', 'Mit Windows starten'), { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel. Die Suche öffnet Strg+Alt+Leertaste' }, { k: 'display', type: 'display', label: 'Bildschirm' }, T('anim', 'Animationen hier im Fenster')]),
       G('Position', [T('magnet', 'Magnetisch', 'Rastet beim Verschieben in der Mitte ein'), T('lockPos', 'Position sperren'), { type: 'btn', act: 'pos', btn: 'Zurücksetzen', label: 'Zurück in die Mitte' }], { foot: 'Zum Verschieben die Kapsel, die Kopfzeile oder das Dock ziehen.' })
     ] },
     { id: 'hide', title: 'Verstecken', sub: 'Wann die Insel verschwindet', color: '#5e5ce6', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', groups: [
@@ -237,6 +254,8 @@
       title = 'Suche'; sub = shown.length ? '' : 'Nichts gefunden';
     } else { const p = PAGES.find(x => x.id === page); shown = p.groups; title = p.title; sub = p.sub; }
     $('title').textContent = title; $('sub').textContent = sub;
+    const head = q ? { color: '#8e8e93', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' } : PAGES.find(x => x.id === page);
+    $('hicon').style.background = $('hicon').style.color = head.color; $('hicon').innerHTML = icon(head.icon); $('hicon').firstChild.style.color = '#fff';
     document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', !q && n.dataset.p === page));
     $('page').innerHTML = shown.map(group).join('');
     $('hkx') && ($('hkx').onclick = () => set({ hotkey: '' }));
@@ -290,6 +309,7 @@
     if (!cfg.tiles) return;
     document.documentElement.style.setProperty('--accent', cfg.color);
     document.body.classList.toggle('noanim', !cfg.anim);
+    document.body.classList.toggle('light', cfg.setLook === 'light' || cfg.setLook === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
     shown.forEach((g, n) => { const s = document.querySelector(`[data-g="${n}"]`); if (s) s.hidden = !!g.show && !g.show(); });
     document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
     document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', cfg[s.dataset.k] === b.dataset.v)));

@@ -86,6 +86,7 @@ public static class Win {
     } catch { return null; }
     return sb.ToString();
   }
+  [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
   // Name des Standard-Ausgabegeraets (z. B. "Kopfhoerer (AirPods)"), leer bei Fehler
@@ -287,6 +288,8 @@ while ($true) {
   $m = PickSession
   $quick = "$([math]::Round([Win]::Get() * 100))|$(if ($m) { $m.SourceAppUserModelId; $m.GetPlaybackInfo().PlaybackStatus; $m.GetTimelineProperties().LastUpdatedTime.Ticks })"
   if ($quick -ne $lastQuick) { $lastQuick = $quick; $next = [DateTime]::Now }
+  $cs = [Win]::GetClipboardSequenceNumber()
+  if ($cs -ne $lastClipSeq) { if ($null -ne $lastClipSeq) { [Console]::WriteLine('{"clip":true}') }; $lastClipSeq = $cs }
   $pk = [Win]::Peak()
   if ($pk -lt 0) { $soundOk = $false } else { $soundOk = $true; if ($pk -gt 0.0005) { $lastSound = [DateTime]::Now } }
   # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
