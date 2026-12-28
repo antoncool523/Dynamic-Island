@@ -196,8 +196,8 @@
         S('startTab', 'Beim Öffnen zeigen', '', [['home', 'Start'], ['music', 'Musik'], ['last', 'Zuletzt']]), T('gestures', 'Gesten auf der Kapsel', 'Mausrad: Lautstärke, Mittelklick: Play/Pause')])
     ] },
     { id: 'lyrics', title: 'Liedtext', sub: 'Zeilen zur laufenden Musik', color: '#ff2d55', icon: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', groups: [
-      G('Anzeige', [T('lyrics', 'Liedtext anzeigen', 'Titel und Interpret gehen dafür an lrclib.net'), T('karaoke', 'Wörter leuchten mit', 'Wie beim Karaoke, der Takt ist geschätzt')]),
-      G('Zeitpunkt', [R('lyOff', 'Versatz', 'Wenn der Text zu früh oder zu spät kommt', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'Im Tab „Musik“ springst du mit einem Klick auf eine Zeile dorthin.' })
+      G('Anzeige', [T('lyrics', 'Liedtext anzeigen', 'Titel und Interpret gehen dafür an lrclib.net'), T('wordlight', 'Wörter leuchten mit', 'Geschätzter Takt, kann hinter dem Gesang liegen')]),
+      G('Zeitpunkt', [R('lyOff', 'Versatz', 'Wenn der Text zu früh oder zu spät kommt', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'Im Tab „Musik“: Klick auf eine Zeile springt dorthin, Rechtsklick gleicht den Text an („diese Zeile läuft jetzt“).' })
     ] },
     { id: 'start', title: 'Startseite', sub: 'Schnellschalter und Timer', color: '#ff9f0a', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', groups: [
       G('Schnellschalter', [{ type: 'tiles', label: 'Schnellschalter auswählen', desc: 'WLAN, Bluetooth, Screenshot, Sperren …' }]),

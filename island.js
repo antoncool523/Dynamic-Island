@@ -43,15 +43,15 @@
   $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
 
   // Liedtext: Zeile in Kapsel und Karte (Woerter leuchten mit), ganze Liste in der Musik-Ansicht
-  let lyKey = '', lyLines = [], lyApprox = false, lySince = 0, lyAsked = true, lyBusy = false, lyShown = '', stateAt = 0, clock = 0, clockAt = Date.now(), listOf = null, lyCur = -1;
+  let lyKey = '', lyLines = [], lyApprox = false, lySince = 0, lyAsked = true, lyBusy = false, lyShown = '', stateAt = 0, clock = 0, clockAt = Date.now(), listOf = null, lyCur = -1, lyShift = 0;
   const pos = () => media.dur > 0 ? media.pos + (media.playing ? (Date.now() - stateAt) / 1000 : 0) : clock;   // Player ohne Zeitleiste: selbst mitzaehlen
   const words = (el, text) => el.replaceChildren(...text.split(/(?<=\s)/).map(w => { const s = document.createElement('span'); s.textContent = w; return s; }));
-  const light = (el, frac) => { const w = el.children, n = cfg.karaoke === false ? w.length : Math.ceil(frac * w.length); for (let i = 0; i < w.length; i++) w[i].classList.toggle('on', i < n); };
+  const light = (el, frac) => { const w = el.children, n = cfg.wordlight ? Math.ceil(frac * w.length) : w.length; for (let i = 0; i < w.length; i++) w[i].classList.toggle('on', i < n); };
   const lyList = i => {
     const list = $('lylist');
     if (listOf !== lyLines) {
       listOf = lyLines;
-      list.replaceChildren(...lyLines.map(([t, text]) => { const p = document.createElement('p'); p.textContent = text || '♪'; p.onclick = e => { e.stopPropagation(); bridge?.seek(Math.max(0, t - (cfg.lyOff || 0) / 10)); clock = t; }; return p; }));
+      list.replaceChildren(...lyLines.map(([t, text]) => { const p = document.createElement('p'); p.textContent = text || '♪'; p.onclick = e => { e.stopPropagation(); bridge?.seek(Math.max(0, t - (cfg.lyOff || 0) / 10)); clock = t; lyShift = 0; }; p.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); lyShift = t - pos() - (cfg.lyOff || 0) / 10; lyDraw(); }; return p; }));
     }
     $('lyinfo').textContent = lyLines.length ? (lyApprox ? 'Zeiten geschätzt' : '') : cfg.lyrics === false ? 'Liedtext ist ausgeschaltet' : !media?.title ? '' : !lyAsked || lyBusy ? 'Liedtext wird gesucht …' : 'Kein Liedtext gefunden';
     $('lyinfo').classList.toggle('foot', lyLines.length > 0);
@@ -63,10 +63,10 @@
   const lyDraw = () => {
     let cur = '', frac = 1, i = -1;
     if (lyKey && lyLines.length && media) {
-      const p = pos() + (cfg.lyOff || 0) / 10;
-      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + 0.25) i++;
+      const p = pos() + (cfg.lyOff || 0) / 10 + lyShift;
+      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + 0.7) i++;   // etwas voraus, damit die Zeile zum Gesang steht
       cur = lyLines[i]?.[1] || '♪';
-      if (i >= 0) { const from = lyLines[i][0], to = lyLines[i + 1]?.[0] ?? from + 5; frac = (p + 0.3 - from) / Math.min(Math.max(.5, to - from) * .9, 1 + cur.length * .11); }
+      if (i >= 0) { const from = lyLines[i][0], to = lyLines[i + 1]?.[0] ?? from + 5; frac = (p + 0.7 - from) / Math.min(Math.max(.5, to - from) * .9, 1 + cur.length * .11); }
     }
     if (document.body.classList.contains('shape-bar') && media) $('mtitle').textContent = cur || media.title;
     lyList(i);
@@ -74,7 +74,7 @@
     lyShown = cur; lyCur = i;
     if (changed) {
       document.body.classList.toggle('ly', !!cur);
-      for (const id of ['ly', 'pk-ly']) { words($(id), cur); $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 260); }
+      for (const id of ['ly', 'pk-ly']) { words($(id), cur); $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 130); }
     }
     light($('ly'), frac); light($('pk-ly'), frac);
     if (changed) lyFit();
@@ -102,7 +102,7 @@
   setInterval(async () => {
     const now = Date.now(); if (media?.playing) clock += (now - clockAt) / 1000; clockAt = now;
     const key = cfg.lyrics === false || !media?.title ? '' : media.title + '|' + media.artist;
-    if (key !== lyKey) { lyKey = key; lyLines = []; lyApprox = false; clock = 0; lySince = now; lyAsked = !key; }
+    if (key !== lyKey) { lyKey = key; lyLines = []; lyApprox = false; lyShift = 0; clock = 0; lySince = now; lyAsked = !key; }
     else if (!lyAsked && now - lySince > 1200) {   // kurz warten, bis die Laenge zum neuen Lied passt
       lyAsked = lyBusy = true;
       const r = await bridge?.lyrics({ title: media.title, artist: media.artist, dur: media.dur });
