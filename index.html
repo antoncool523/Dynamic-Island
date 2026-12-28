@@ -463,7 +463,13 @@
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
   };
-  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') { lastArt = ''; e.target.removeAttribute('src'); } }, true);
+  const arts = new Map(), badArt = new Set(), askedArt = new Set();   // Cover je Lied
+  const keepArt = (k, v) => { arts.set(k, v); if (arts.size > 30) arts.delete(arts.keys().next().value); };
+  document.addEventListener('error', e => {
+    if (e.target.tagName !== 'IMG') return;
+    if (lastArt && e.target.getAttribute('src') === lastArt) { badArt.add(lastArt); arts.delete(lastKey); askedArt.delete(lastKey); lastArt = ''; }   // nur das kaputte Cover verwerfen
+    e.target.removeAttribute('src');
+  }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
   const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', tools: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', shelf: 'M4 13h5l1 3h4l1-3h5M4 13l3-8h10l3 8v6H4z', inbox: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
@@ -671,7 +677,7 @@
     if (dragging !== 'mvol') { $('mvol').value = s.volume; paint($('mvol')); }
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
-    if (media?.app !== iconApp) { iconApp = media?.app; appIcon = ''; }   // anderer Player: altes Symbol weg
+    if (media && media.app !== iconApp) { iconApp = media.app; appIcon = ''; }   // anderer Player: altes Symbol weg
     if (media?.appicon) appIcon = media.appicon;
     if (s.sound === true) lastSoundTs = Date.now();
     soundKnown = s.sound === true || s.sound === false;
@@ -686,8 +692,18 @@
     $('htitle').textContent = media?.title || 'Keine Wiedergabe'; $('hartist').textContent = media?.artist || '';
     $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
     const key = media ? media.title + '|' + media.artist : '';
-    if (key !== lastKey) { lastKey = key; lastArt = ''; }
-    if (media?.art) lastArt = media.art;
+    lastKey = key;
+    if (media?.art && !badArt.has(media.art)) keepArt(key, media.art);
+    lastArt = arts.get(key) || '';
+    if (key && !lastArt && cfg.webCover !== false && !askedArt.has(key)) {   // Windows liefert keins: im Netz suchen
+      askedArt.add(key);
+      const q = { title: media.title, artist: media.artist };
+      setTimeout(async () => {
+        if (lastKey !== key || arts.has(key)) return askedArt.delete(key);
+        const d = await bridge?.cover(q);
+        if (d && !arts.has(key)) keepArt(key, d);
+      }, 2500);
+    }
     if (lastArt !== artSrc) { artSrc = lastArt; artColor(lastArt); }
     for (const img of [$('cover'), $('bcover'), $('hcover')]) lastArt ? img.src = lastArt : img.removeAttribute('src');
     if (dragging !== 'seek') { $('seek').max = media?.dur || 1; $('seek').value = media?.pos || 0; }

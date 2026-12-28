@@ -217,7 +217,7 @@
         T('lights', 'Lichterkette', 'Bunte Lämpchen laufen um die Insel'), T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel')])
     ] },
     { id: 'small', title: 'Kleine Insel', sub: 'Was die Kapsel zeigt und wie du sie bedienst', color: '#0a84ff', stage: 'screen', icon: 'M3 12a4 4 0 0 1 4-4h10a4 4 0 0 1 0 8H7a4 4 0 0 1-4-4z', groups: [
-      G('Anzeige', [T('weather', 'Wetter', 'Symbol und Temperatur'), T('seconds', 'Sekunden'), T('bubble', 'Musik-Bubble', 'Kleine Blase neben der Insel'), T('cover', 'Albumbild im Bubble'), T('wave', 'Welle im Bubble'),
+      G('Anzeige', [T('weather', 'Wetter', 'Symbol und Temperatur'), T('seconds', 'Sekunden'), T('bubble', 'Musik-Bubble', 'Kleine Blase neben der Insel'), T('webCover', 'Cover aus dem Netz', 'Wenn Windows keins liefert. Titel und Interpret gehen dafür an Apple (iTunes)'), T('cover', 'Albumbild im Bubble'), T('wave', 'Welle im Bubble'),
         S('actMode', 'Mehrere Aktivitäten', 'Wenn Musik und Timer gleichzeitig laufen', [['beside', 'Daneben'], ['inside', 'Drinnen']])]),
       G('Bedienung', [T('peek', 'Live-Karte wie am iPhone', 'Zeigt erst Musik, Timer oder Anruf, ein Klick öffnet alles'), S('mode', 'Insel öffnen', '', [['hover', 'Maus darüber'], ['click', 'Klick']]), R('delay', 'Schließen nach', 'Nachdem die Maus weg ist', 0, 20, v => v ? v + ' s' : 'sofort'),
         S('startTab', 'Beim Öffnen zeigen', '', [['home', 'Start'], ['music', 'Musik'], ['last', 'Zuletzt']]), T('gestures', 'Gesten auf der Kapsel', 'Mausrad: Lautstärke, Mittelklick: Play/Pause')])

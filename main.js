@@ -29,7 +29,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, wordlight: false, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
+  startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, wordlight: false, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark'
 };
@@ -367,14 +367,38 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('appVol', (_, o) => pids(o?.pids) && command(`appvol ${Math.min(100, Math.max(0, Math.round(+o.v) || 0))} ${o.pids}`));
   ipcMain.on('appMute', (_, o) => pids(o?.pids) && command(`appmute ${o.on ? 1 : 0} ${o.pids}`));
   ipcMain.on('openUrl', (_, u) => /^https?:\/\//i.test(String(u)) && shell.openExternal(String(u)));
+  // Titel ohne Zusaetze wie "(Official Video)"
+  const clean = s => String(s || '')
+    .replace(/\s*[([【][^)\]】]*\b(official|offiziell\w*|musikvideo|music video|video|audio|lyrics?|visuali[sz]er|remaster(ed)?|version|edit|feat|ft|prod|with|mv|hd|4k|explicit|slowed|reverb|sped up|nightcore|bass boosted|8d|letra|songtext|color coded)\b[^)\]】]*[)\]】]/gi, '')
+    .replace(/\s+[-–]\s+(\d{4}\s+)?(remaster(ed)?|radio edit|single version|album version|official|lyrics|mono|stereo)\b.*$/i, '')
+    .replace(/\s*(\||\/\/).*$/, '').replace(/\s+(feat\.|ft\.)\s.*$/i, '')
+    .replace(/\s*(- Topic|VEVO|Official)$/i, '').replace(/["“”„]/g, '').trim();
+
+  // Cover aus dem iTunes-Verzeichnis, falls Windows keins liefert
+  const covers = new Map();
+  ipcMain.handle('cover', async (_, q) => {
+    const low = v => clean(v).toLowerCase(), title = low(q?.title), artist = low(q?.artist), term = `${artist} ${title}`.trim();
+    if (!title) return '';
+    if (covers.has(term)) return covers.get(term);
+    try {
+      const r = await net.fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term, media: 'music', entity: 'song', limit: 10 }), { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const hit = (await r.json()).results.find(x => {
+        const t = low(x.trackName), a = low(x.artistName);
+        return t && (t.includes(title) || title.includes(t)) && (!artist || a.includes(artist) || artist.includes(a) || title.includes(a));
+      });
+      let res = '';
+      if (/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(hit?.artworkUrl100)) {
+        const img = await net.fetch(hit.artworkUrl100.replace('100x100', '400x400'), { signal: AbortSignal.timeout(8000) });
+        if (img.ok) res = 'data:image/jpeg;base64,' + Buffer.from(await img.arrayBuffer()).toString('base64');
+      }
+      covers.set(term, res); if (covers.size > 40) covers.delete(covers.keys().next().value);
+      return res;
+    } catch (e) { logCrash('cover', e.message); return ''; }
+  });
   // Liedtext von lrclib.net: { lines: [[Sekunde, Zeile]], approx }. Ohne Zeitangaben werden die Zeiten geschaetzt.
   const lyrCache = new Map();
   ipcMain.handle('lyrics', async (_, q) => {
-    const clean = s => String(s || '')
-      .replace(/\s*[([【][^)\]】]*\b(official|offiziell\w*|musikvideo|music video|video|audio|lyrics?|visuali[sz]er|remaster(ed)?|version|edit|feat|ft|prod|with|mv|hd|4k|explicit|slowed|reverb|sped up|nightcore|bass boosted|8d|letra|songtext|color coded)\b[^)\]】]*[)\]】]/gi, '')
-      .replace(/\s+[-–]\s+(\d{4}\s+)?(remaster(ed)?|radio edit|single version|album version|official|lyrics|mono|stereo)\b.*$/i, '')
-      .replace(/\s*(\||\/\/).*$/, '').replace(/\s+(feat\.|ft\.)\s.*$/i, '')
-      .replace(/\s*(- Topic|VEVO|Official)$/i, '').replace(/["“”„]/g, '').trim();
     const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     const has = (a, b) => !!a && !!b && (a.includes(b) || b.includes(a));
     const title = clean(q?.title), artist = clean(q?.artist), dur = Number(q?.dur) || 0, key = `${title}|${artist}|${Math.round(dur)}`;

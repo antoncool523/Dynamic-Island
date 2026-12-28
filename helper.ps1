@@ -151,7 +151,7 @@ $Manager = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManag
 $Props = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType=WindowsRuntime]
 $Stream = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime]
 $mgr = Await ($Manager::RequestAsync()) $Manager
-$lastKey = ''; $art = ''; $send = $false; $lastApp = ''; $appIcon = ''
+$lastKey = ''; $art = ''; $send = $false; $lastApp = ''; $appIcon = ''; $artNext = [DateTime]::MinValue
 
 $Reader = [Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType=WindowsRuntime]
 function Cover($thumb) {
@@ -408,10 +408,13 @@ while ($true) {
     if ($p -and $p.Title) {
       $key = "$($p.Title)|$($p.Artist)"
       if ($key -ne $lastKey) { $art = ''; $lastKey = $key }
-      if (-not $art) { $art = Cover $p.Thumbnail; $send = [bool]$art }
+      $due = [DateTime]::Now -ge $artNext   # alle 5 s neu lesen und senden: Vorschaubild kommt oft erst nach dem Titel
+      if ($due) { $artNext = [DateTime]::Now.AddSeconds(5) }
+      if ($due -or -not $art) { $c = Cover $p.Thumbnail; if ($c) { $art = $c; $send = $true } }
       $appName = (("$($s.SourceAppUserModelId)" -split '[!\\/]')[-1] -replace '\.exe$', '').ToLower()
       if ($appName -ne $lastApp) { $lastApp = $appName; $appIcon = ''; $iconNext = [DateTime]::MinValue }
       if (-not $appIcon -and [DateTime]::Now -ge $iconNext) { $iconNext = [DateTime]::Now.AddSeconds(5); $appIcon = MediaIcon "$($s.SourceAppUserModelId)" $appName; $sendIcon = [bool]$appIcon }
+      if ($due -and $appIcon) { $sendIcon = $true }
       $t = $s.GetTimelineProperties()
       $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
       $pos = $t.Position.TotalSeconds
