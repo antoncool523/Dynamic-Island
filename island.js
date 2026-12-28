@@ -112,6 +112,49 @@
     lyDraw(); lyFit();
   }, 200);
 
+  // Lichterkette: laeuft an den Seiten und unten um die Insel und folgt ihrer Form
+  const chain = $('garland'), LC = ['#ff4d61', '#ffc93c', '#3fe08a', '#4aa8ff'];
+  let chainKey = '';
+  const drawChain = () => {
+    const on = box.classList.contains('lights'), w = box.offsetWidth, h = box.offsetHeight, cs = getComputedStyle(box);
+    const a = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2), b = Math.min(parseFloat(cs.borderBottomLeftRadius) || 0, w / 2, h / 2);
+    const key = [on, w, h, a, b, box.offsetLeft, box.offsetTop].join();
+    if (key === chainKey) return;
+    chainKey = key;
+    if (!on) return chain.replaceChildren();
+    Object.assign(chain.style, { left: box.offsetLeft + 'px', top: box.offsetTop + 'px', width: w + 'px', height: h + 'px' });
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', `M${a} 0A${a} ${a} 0 0 0 0 ${a}V${h - b}A${b} ${b} 0 0 0 ${b} ${h}H${w - b}A${b} ${b} 0 0 0 ${w} ${h - b}V${a}A${a} ${a} 0 0 0 ${w - a} 0`);
+    line.setAttribute('fill', 'none');
+    chain.replaceChildren(line);
+    const len = line.getTotalLength(), n = Math.max(3, Math.round(len / 25)), step = len / n;
+    // Punkt im Abstand s auf dem Rand, mit Richtung nach aussen und Drehwinkel
+    const at = s => {
+      const p = line.getPointAtLength(s), q = line.getPointAtLength(Math.min(len, s + .5)), o = line.getPointAtLength(Math.max(0, s - .5));
+      const dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1;
+      return { x: p.x, y: p.y, nx: -dy / d, ny: dx / d, turn: Math.atan2(dy, dx) * 180 / Math.PI };
+    };
+    const xy = (q, off) => `${(q.x + q.nx * off).toFixed(1)} ${(q.y + q.ny * off).toFixed(1)}`;
+    let front = '', back = '', bulbs = '';
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j <= 8; j++) {   // durchhaengendes, verdrilltes Kabel
+        const q = at(Math.min(len, (i + j / 8) * step)), sag = 1 + 3 * Math.sin(Math.PI * j / 8), twist = 1.2 * Math.sin(Math.PI * j / 2);
+        front += (j ? 'L' : 'M') + xy(q, sag + twist); back += (j ? 'L' : 'M') + xy(q, sag - twist);
+      }
+      const q = at((i + .5) * step);
+      if (q.ny < -.3) continue;   // nach oben gerichtet: waere am Bildschirmrand abgeschnitten
+      bulbs += `<g transform="translate(${xy(q, 4)}) rotate(${q.turn})"><circle class="glow p${i % 3}" cy="8" r="12" fill="url(#lg${i % 4})"/>`
+        + `<path d="M-2 3C-4.600 5.500-5.200 10-2.600 12.800-1.200 14.300 1.200 14.300 2.600 12.800 5.200 10 4.600 5.500 2 3Z" fill="${LC[i % 4]}"/>`
+        + `<ellipse cx="-1.200" cy="7.500" rx="1.100" ry="2.600" fill="#fff" opacity=".75"/><rect x="-2.500" y="-.5" width="5" height="4.200" rx="1.200" fill="#46574e"/></g>`;
+    }
+    const grad = LC.map((c, i) => `<radialGradient id="lg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset=".45" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+    chain.innerHTML = `<defs>${grad}</defs><g fill="none" stroke-linecap="round"><path d="${back}" stroke="#1d5136" stroke-width="1.400"/><path d="${front}" stroke="#2f8a55" stroke-width="1.500"/></g>${bulbs}`;
+  };
+  new ResizeObserver(drawChain).observe(box);
+  new MutationObserver(() => requestAnimationFrame(drawChain)).observe(box, { attributes: true, attributeFilter: ['class'] });
+  box.addEventListener('transitionend', drawChain);
+  drawChain();
+
   // Einblendungen: die Kapsel selbst wird breiter, statt dass darunter etwas erscheint
   const ICONS = {
     '🔊': ['', spk + 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'], '🔇': ['#ff453a', spk + 'M17 9l5 6M22 9l-5 6'],
