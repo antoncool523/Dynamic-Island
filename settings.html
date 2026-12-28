@@ -96,7 +96,7 @@
   .cap { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 34px; min-width: 190px; padding: 0 16px; border-radius: 18px; background: var(--bg); color: var(--fg); border: 1px solid var(--ln); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 18px #0008; font-variant-numeric: tabular-nums; }
   .cap.tint { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, #000), #000 65%); }
   .cap.bar { min-width: 460px; border-radius: 14px; } .cap.dot_ { min-width: 62px; height: 11px; padding: 0; }
-  .cap.lights { border: 3px dotted #ff4d4d; animation: lights 1.2s steps(1) infinite; } @keyframes lights { 25% { border-color: #ffd23f; } 50% { border-color: #4dff88; } 75% { border-color: #4da6ff; } }
+  .cap.lights::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -7px; height: 9px; background: radial-gradient(3px 4px at 6px 5px,#ff4d61 90%,#0000), radial-gradient(3px 4px at 18px 5px,#ffc93c 90%,#0000), radial-gradient(3px 4px at 30px 5px,#3fe08a 90%,#0000), radial-gradient(3px 4px at 42px 5px,#4aa8ff 90%,#0000); background-size: 48px 9px; }
   .bb { min-width: 0; padding: 0 12px 0 5px; gap: 8px; justify-content: flex-start; } .bb u { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #ff5f6d, #ffc371); }
   .wv { display: flex; gap: 2px; align-items: center; } .wv i { width: 3px; border-radius: 2px; background: var(--ac); }
   .scr.screen { height: 150px; padding: 0 10px; } .scr.screen.bottom { justify-content: flex-end; }
@@ -187,7 +187,7 @@
       G('Feinschliff', [
         R('scale', 'Größe', '', 85, 115, v => v + ' %'), R('len', 'Länge der Insel', 'Macht die kleine Insel länger', 0, 300, v => v ? '+' + v + ' px' : 'normal'), R('top', 'Abstand zum Rand', '', 0, 40, v => v + ' px'), R('opacity', 'Deckkraft', '', 94, 100, v => v + ' %'),
         S('theme', 'Farbe der Kapsel', '', [['black', 'Schwarz'], ['tint', 'Farbverlauf']]),
-        T('lights', 'Lichterkette', 'Blinkende Punkte rund um die Insel'), T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel')])
+        T('lights', 'Lichterkette', 'Bunte Lämpchen hängen unter der Insel'), T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel')])
     ] },
     { id: 'small', title: 'Kleine Insel', sub: 'Was die Kapsel zeigt und wie du sie bedienst', color: '#0a84ff', stage: 'screen', icon: 'M3 12a4 4 0 0 1 4-4h10a4 4 0 0 1 0 8H7a4 4 0 0 1-4-4z', groups: [
       G('Anzeige', [T('weather', 'Wetter', 'Symbol und Temperatur'), T('seconds', 'Sekunden'), T('bubble', 'Musik-Bubble', 'Kleine Blase neben der Insel'), T('cover', 'Albumbild im Bubble'), T('wave', 'Welle im Bubble'),
