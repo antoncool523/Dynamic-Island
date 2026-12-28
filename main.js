@@ -29,7 +29,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'iphone', designMig: false, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
+  startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, karaoke: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark'
 };
@@ -51,6 +51,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'settings.json');
 function loadCfg() {
   try { setCfg(JSON.parse(fs.readFileSync(cfgFile(), 'utf8')), false); } catch {}
   if (!cfg.designMig) { cfg.design = 'iphone'; cfg.designMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
+  if (!cfg.look26Mig) { cfg.design = 'ios26'; cfg.look26Mig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (!cfg.hatMig) { cfg.hat = false; cfg.hatMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (!cfg.hideMig) { cfg.hideBrowser = false; cfg.hideMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (cfg.place === 'Berlin') cfg.place = '';   // alter Standard: jetzt automatisch per Standort
@@ -366,24 +367,46 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('appVol', (_, o) => pids(o?.pids) && command(`appvol ${Math.min(100, Math.max(0, Math.round(+o.v) || 0))} ${o.pids}`));
   ipcMain.on('appMute', (_, o) => pids(o?.pids) && command(`appmute ${o.on ? 1 : 0} ${o.pids}`));
   ipcMain.on('openUrl', (_, u) => /^https?:\/\//i.test(String(u)) && shell.openExternal(String(u)));
-  // Liedtext von lrclib.net: gibt [[Sekunde, Zeile], ...] zurueck
+  // Liedtext von lrclib.net: { lines: [[Sekunde, Zeile]], approx }. Ohne Zeitangaben werden die Zeiten geschaetzt.
   const lyrCache = new Map();
   ipcMain.handle('lyrics', async (_, q) => {
-    const clean = s => String(s || '').replace(/\s*[([][^)\]]*(official|video|audio|lyric|visuali[sz]er|remaster|feat\.|ft\.)[^)\]]*[)\]]/gi, '').replace(/\s*(- Topic|VEVO)$/i, '').trim();
+    const clean = s => String(s || '')
+      .replace(/\s*[([【][^)\]】]*\b(official|offiziell\w*|musikvideo|music video|video|audio|lyrics?|visuali[sz]er|remaster(ed)?|version|edit|feat|ft|prod|with|mv|hd|4k|explicit|slowed|reverb|sped up|nightcore|bass boosted|8d|letra|songtext|color coded)\b[^)\]】]*[)\]】]/gi, '')
+      .replace(/\s+[-–]\s+(\d{4}\s+)?(remaster(ed)?|radio edit|single version|album version|official|lyrics|mono|stereo)\b.*$/i, '')
+      .replace(/\s*(\||\/\/).*$/, '').replace(/\s+(feat\.|ft\.)\s.*$/i, '')
+      .replace(/\s*(- Topic|VEVO|Official)$/i, '').replace(/["“”„]/g, '').trim();
+    const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const has = (a, b) => !!a && !!b && (a.includes(b) || b.includes(a));
     const title = clean(q?.title), artist = clean(q?.artist), dur = Number(q?.dur) || 0, key = `${title}|${artist}|${Math.round(dur)}`;
+    if (!title) return { lines: [] };
     if (lyrCache.has(key)) return lyrCache.get(key);
-    const find = async (t, a) => {
-      const r = await net.fetch('https://lrclib.net/api/search?' + new URLSearchParams({ track_name: t, artist_name: a }), { headers: { 'User-Agent': 'Dynamic-Island (Windows)' }, signal: AbortSignal.timeout(8000) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const off = x => dur ? Math.abs(x.duration - dur) : 0;
-      return (await r.json()).filter(x => x.syncedLyrics && off(x) < 4).sort((x, y) => off(x) - off(y))[0]?.syncedLyrics;
-    };
+    const first = artist.split(/\s*(?:,|;|&| x | und | and )\s*/i)[0];
+    const split = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);   // Browser: "Interpret - Titel", Kanalname als Interpret
+    const tries = [[title, artist], first !== artist && [title, first], split && [split[2], split[1]], split && [split[1], split[2]], [null, `${first} ${title}`], [title, '']].filter(Boolean);
+    let synced, plain;
     try {
-      const split = title.match(/^(.+?) [-–] (.+)$/);   // Browser: "Interpret - Titel", Kanalname als Interpret
-      const lrc = await find(title, artist) || (split && await find(split[2], split[1])) || '';
-      const lines = lrc.split('\n').map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*?)\s*$/)).filter(Boolean).map(m => [m[1] * 60 + +m[2], m[3]]);
-      lyrCache.set(key, lines); if (lyrCache.size > 50) lyrCache.delete(lyrCache.keys().next().value);
-      return lines;
+      for (const [t, a] of tries) {
+        const r = await net.fetch('https://lrclib.net/api/search?' + new URLSearchParams(t === null ? { q: a } : { track_name: t, ...(a && { artist_name: a }) }), { headers: { 'User-Agent': 'Dynamic-Island (Windows)' }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const list = (await r.json()).map(x => {
+          const off = dur ? Math.abs(x.duration - dur) : 0, nt = norm(x.trackName), na = norm(x.artistName);
+          const tOk = has(nt, norm(t ?? (split ? split[2] : title))), aOk = has(na, norm(t === null || !a ? first : a));
+          return { x, off, aOk, ok: tOk && (aOk || (dur > 0 && off <= 3)) };
+        }).filter(c => c.ok).sort((m, n) => n.aOk - m.aOk || m.off - n.off);
+        synced = list.find(c => c.x.syncedLyrics && c.off <= 15)?.x.syncedLyrics;
+        if (synced) break;
+        plain ||= list.map(c => c.x.plainLyrics || c.x.syncedLyrics?.replace(/^\[[^\]]*\]\s*/gm, '')).find(Boolean);
+      }
+      let res;
+      if (synced) res = { lines: synced.split('\n').map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*?)\s*$/)).filter(Boolean).map(m => [m[1] * 60 + +m[2], m[3]]) };
+      else {
+        // ohne Zeiten: nach Zeilenlaenge ueber das Lied verteilen
+        const lines = (plain || '').split('\n').map(l => l.trim()).filter(Boolean), total = lines.reduce((n, l) => n + l.length + 12, 0), len = dur || 200, from = Math.min(15, len * .08);
+        let at = 0;
+        res = { approx: true, lines: lines.map(l => { const t = from + (len * .95 - from) * at / total; at += l.length + 12; return [t, l]; }) };
+      }
+      lyrCache.set(key, res); if (lyrCache.size > 80) lyrCache.delete(lyrCache.keys().next().value);
+      return res;
     } catch (e) { logCrash('lyrics', e.message); return null; }
   });
   ipcMain.handle('shot:save', () => {
@@ -407,7 +430,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – Suche, Screenshot-Vorschau und neuer Look`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neuer Player mit Liedtext und neuer Stil`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);
@@ -415,7 +438,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   ipcMain.on('openSettings', openSettings);
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
-  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, welcomed: cfg.welcomed }));   // Migrations-Merker behalten, sonst springt die Optik beim Neustart zurück
+  ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Migrations-Merker behalten, sonst springt die Optik beim Neustart zurück
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `Bildschirm ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
 

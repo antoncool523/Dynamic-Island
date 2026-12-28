@@ -389,13 +389,17 @@
       </div>
     </section>
     <section id="music"><div id="bg"></div>
-      <img id="cover" alt="">
       <div id="mbody">
-        <div id="mtop"><div class="mname"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div><div id="wave"></div></div>
-        <div id="mly"><b></b><span class="dim"></span></div>
+        <div id="mleft"><img id="cover" alt="">
+          <div id="mtop"><div class="mname"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div><div id="wave"></div></div>
+        </div>
+        <div id="mright"><div id="lylist"></div></div>
+        <div id="lyinfo" class="dim"></div>
+      </div>
+      <div id="mfoot">
         <div class="row" id="mseek"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
-        <div class="row ctrl" id="ctrl"></div>
-        <div class="row" id="mvrow"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input type="range" id="mvol" max="100" title="Lautstärke"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div>
+        <div class="mline"><div class="row ctrl" id="ctrl"></div>
+          <div class="row" id="mvrow"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input type="range" id="mvol" max="100" title="Lautstärke"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div></div>
       </div>
     </section>
     <section id="weather">
@@ -749,7 +753,7 @@
   // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
-  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura', 'graphite', 'midnight', 'berry', 'mint'];
+  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura', 'graphite', 'midnight', 'berry', 'mint', 'ios26'];
   const LIGHT = ['candy', 'sakura', 'mint'];   // bauen auf "Hell" auf
   const TILECOL = { wifi: '#0a84ff', bluetooth: '#0a84ff', focus: '#5e5ce6', display: '#ff9f0a', sound: '#ff375f', snip: '#30b0c7', record: '#ff453a', calc: '#ff9f0a', files: '#32ade6', tasks: '#30d158' };
   function applyCfg() {
