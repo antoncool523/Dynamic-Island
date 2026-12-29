@@ -42,42 +42,60 @@
   $('pk-plus').onclick = () => { end += 60000; fired = false; tick(); paintPeek(); };
   $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
 
-  // Liedtext: Zeile in Kapsel und Karte (Woerter leuchten mit), ganze Liste in der Musik-Ansicht
-  let lyKey = '', lyLines = [], lyApprox = false, lySince = 0, lyAsked = true, lyBusy = false, lyShown = '', stateAt = 0, clock = 0, clockAt = Date.now(), listOf = null, lyCur = -1, lyShift = 0;
+  // Liedtext: Zeile in Kapsel und Karte, Liste in der Musik-Ansicht. Woerter leuchten nur mit echten Wort-Zeiten.
+  let lyKey = '', lyLines = [], lyRes = {}, lyDur = 0, lySince = 0, lyAsked = true, lyBusy = false, lyShown = '', stateAt = 0, clock = 0, clockAt = Date.now(), listOf = null, lyCur = -1, lyShift = 0, nextT = 0;
   const pos = () => media.dur > 0 ? media.pos + (media.playing ? (Date.now() - stateAt) / 1000 : 0) : clock;   // Player ohne Zeitleiste: selbst mitzaehlen
-  const words = (el, text) => el.replaceChildren(...text.split(/(?<=\s)/).map(w => { const s = document.createElement('span'); s.textContent = w; return s; }));
-  const light = (el, frac) => { const w = el.children, n = cfg.wordlight ? Math.ceil(frac * w.length) : w.length; for (let i = 0; i < w.length; i++) w[i].classList.toggle('on', i < n); };
-  const lyList = i => {
-    const list = $('lylist');
+  const off = () => (cfg.lyOff || 0) / 10 + lyShift;
+  const timedOk = () => !(lyRes.approx && cfg.lyExact !== false);
+  const words = (el, [, text, w]) => el.replaceChildren(...(w?.length && cfg.wordlight ? w : [[-1e9, text || '♪']]).map(([t, s]) => { const x = document.createElement('span'); x.textContent = s; x.dataset.t = t; return x; }));
+  const light = (el, p) => { for (const s of el.children) s.classList.toggle('on', p >= s.dataset.t); };
+  const shift = d => { lyShift = Math.round((lyShift + d) * 100) / 100; store.set('ly:' + lyKey, lyShift); lyDraw(); };   // Korrektur je Lied merken
+  $('lyearly').onclick = e => { e.stopPropagation(); shift(.25); };
+  $('lylate').onclick = e => { e.stopPropagation(); shift(-.25); };
+  const lyList = (i, p) => {
+    const list = $('lylist'), n = lyLines.length;
     if (listOf !== lyLines) {
       listOf = lyLines;
-      list.replaceChildren(...lyLines.map(([t, text]) => { const p = document.createElement('p'); p.textContent = text || '♪'; p.onclick = e => { e.stopPropagation(); bridge?.seek(Math.max(0, t - (cfg.lyOff || 0) / 10)); clock = t; lyShift = 0; }; p.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); lyShift = t - pos() - (cfg.lyOff || 0) / 10; lyDraw(); }; return p; }));
+      list.replaceChildren(...lyLines.map(l => {
+        const el = document.createElement('p'); words(el, l);
+        el.onclick = e => { e.stopPropagation(); if (!timedOk()) return; clock = l[0] - off(); bridge?.seek(Math.max(0, clock)); };
+        el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); if (timedOk()) shift(l[0] - pos() - off()); };
+        return el;
+      }));
     }
-    $('lyinfo').textContent = lyLines.length ? (lyApprox ? 'Zeiten geschätzt' : '') : cfg.lyrics === false ? 'Liedtext ist ausgeschaltet' : !media?.title ? '' : !lyAsked || lyBusy ? 'Liedtext wird gesucht …' : 'Kein Liedtext gefunden';
-    $('lyinfo').classList.toggle('foot', lyLines.length > 0);
-    const h = $('mright').clientHeight; if (!h || !lyLines.length) return;
-    [...list.children].forEach((p, n) => p.classList.toggle('on', n === i));
-    const p = list.children[Math.max(0, i)];
-    list.style.transform = `translateY(${Math.round(h / 2 - p.offsetTop - p.offsetHeight / 2)}px)`;
+    $('lymsg').textContent = n ? [lyRes.approx ? 'ohne Zeitangaben' : lyRes.other ? 'andere Fassung' : lyRes.word ? 'wortgenau' : 'zeilengenau', lyShift && `${lyShift > 0 ? '+' : ''}${String(lyShift).replace('.', ',')} s`].filter(Boolean).join(' · ')
+      : cfg.lyrics === false ? 'Liedtext ist ausgeschaltet' : !media?.title ? '' : !lyAsked || lyBusy ? 'Liedtext wird gesucht …' : 'Kein Liedtext gefunden';
+    $('lyinfo').classList.toggle('foot', n > 0);
+    $('lyinfo').classList.toggle('fixed', !timedOk());
+    $('mright').classList.toggle('static', n > 0 && !timedOk());
+    const h = $('mright').clientHeight; if (!h || !n || !timedOk()) return;
+    [...list.children].forEach((el, k) => el.classList.toggle('on', k === i));
+    const el = list.children[Math.max(0, i)];
+    light(el, p);
+    list.style.transform = `translateY(${Math.round(h / 2 - el.offsetTop - el.offsetHeight / 2)}px)`;
   };
   const lyDraw = () => {
-    let cur = '', frac = 1, i = -1;
-    if (lyKey && lyLines.length && media) {
-      const p = pos() + (cfg.lyOff || 0) / 10 + lyShift;
-      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + 0.7) i++;   // etwas voraus, damit die Zeile zum Gesang steht
+    let cur = '', i = -1, p = 0;
+    if (lyKey && lyLines.length && media && timedOk()) {
+      p = pos() + off();
+      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + .25) i++;   // .25 s voraus fuer das Einblenden
       cur = lyLines[i]?.[1] || '♪';
-      if (i >= 0) { const from = lyLines[i][0], to = lyLines[i + 1]?.[0] ?? from + 5; frac = (p + 0.7 - from) / Math.min(Math.max(.5, to - from) * .9, 1 + cur.length * .11); }
     }
     if (document.body.classList.contains('shape-bar') && media) $('mtitle').textContent = cur || media.title;
-    lyList(i);
+    lyList(i, p + .05);
     const changed = cur !== lyShown || i !== lyCur;
     lyShown = cur; lyCur = i;
     if (changed) {
       document.body.classList.toggle('ly', !!cur);
-      for (const id of ['ly', 'pk-ly']) { words($(id), cur); $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 130); }
+      for (const id of ['ly', 'pk-ly']) { words($(id), cur && lyLines[i] || [0, cur || ' ']); $(id).animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], 130); }
     }
-    light($('ly'), frac); light($('pk-ly'), frac);
+    light($('ly'), p + .05); light($('pk-ly'), p + .05);
     if (changed) lyFit();
+    clearTimeout(nextT);   // naechstes Wort oder naechste Zeile punktgenau
+    if (cur && media.playing) {
+      const dt = Math.min(...[lyLines[i + 1]?.[0] - .25, ...(lyLines[i]?.[2] || []).map(w => w[0] - .05)].map(t => t - p).filter(d => d > .005));
+      if (dt < .2) nextT = setTimeout(lyDraw, dt * 1000);
+    }
   };
   // Kapsel so breit wie die Zeile; passt sie nicht auf den Bildschirm, wird sie zweizeilig
   const cx = document.createElement('canvas').getContext('2d');
@@ -98,16 +116,18 @@
     const w = Math.round(box.getBoundingClientRect().width);
     if (idle && w !== lastW) bridge?.size(lastW = w);
   };
-  bridge?.on('state', () => { stateAt = Date.now(); lyDraw(); });
+  // at = Zeitpunkt, zu dem der Helfer die Position gelesen hat
+  bridge?.on('state', () => { stateAt = media?.at && Math.abs(Date.now() - media.at) < 5000 ? media.at : Date.now(); lyDraw(); });
   setInterval(async () => {
     const now = Date.now(); if (media?.playing) clock += (now - clockAt) / 1000; clockAt = now;
     const key = cfg.lyrics === false || !media?.title ? '' : media.title + '|' + media.artist;
-    if (key !== lyKey) { lyKey = key; lyLines = []; lyApprox = false; lyShift = 0; clock = 0; lySince = now; lyAsked = !key; }
+    if (key !== lyKey) { lyKey = key; lyLines = []; lyRes = {}; lyShift = +store.get('ly:' + key, 0) || 0; clock = 0; lySince = now; lyAsked = !key; }
+    else if (lyAsked && !lyBusy && key && media.dur > 0 && Math.abs(media.dur - lyDur) > 2) { lyAsked = false; lySince = now; }   // Laenge kam spaeter: passende Fassung suchen
     else if (!lyAsked && now - lySince > 1200) {   // kurz warten, bis die Laenge zum neuen Lied passt
-      lyAsked = lyBusy = true;
-      const r = await bridge?.lyrics({ title: media.title, artist: media.artist, dur: media.dur });
+      lyAsked = lyBusy = true; lyDur = media.dur || 0;
+      const r = await bridge?.lyrics({ title: media.title, artist: media.artist, album: media.album, dur: media.dur });
       lyBusy = false;
-      if (key === lyKey) { lyLines = r?.lines || []; lyApprox = !!r?.approx; if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
+      if (key === lyKey) { lyRes = r || {}; lyLines = r?.lines || []; if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
     }
     lyDraw(); lyFit();
   }, 200);

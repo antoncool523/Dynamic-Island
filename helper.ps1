@@ -419,7 +419,7 @@ while ($true) {
       $playing = "$($s.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing'
       $pos = $t.Position.TotalSeconds
       if ($playing) { $pos += ([DateTimeOffset]::Now - $t.LastUpdatedTime).TotalSeconds }
-      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $(if ($send) { $art } else { '' }); appicon = $(if ($sendIcon) { $appIcon } else { '' }); app = $appName; playing = $playing
+      $out.media = @{ title = $p.Title; artist = $p.Artist; art = $(if ($send) { $art } else { '' }); appicon = $(if ($sendIcon) { $appIcon } else { '' }); app = $appName; playing = $playing; album = $p.AlbumTitle; at = [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
         pos = [math]::Min($pos, $t.EndTime.TotalSeconds); dur = $t.EndTime.TotalSeconds }
     }
   }

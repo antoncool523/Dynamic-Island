@@ -41,7 +41,8 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "js-yaml": "^4.3.3"
   },
   "devDependencies": {
     "electron": "^45.7.0",

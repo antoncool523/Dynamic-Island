@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
+const yaml = require('js-yaml');
 
 const W = 780, H = 460;
 let islandW = 0;
@@ -29,7 +30,7 @@ const DEFAULTS = {
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
-  startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, wordlight: false, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
+  startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, wordlight: true, lyExact: true, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark'
 };
@@ -396,38 +397,58 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
       return res;
     } catch (e) { logCrash('cover', e.message); return ''; }
   });
-  // Liedtext von lrclib.net: { lines: [[Sekunde, Zeile]], approx }. Ohne Zeitangaben werden die Zeiten geschaetzt.
+  // Liedtext von lrclib.net: { lines: [[Sekunde, Zeile, Woerter?]], word, other } oder ohne Zeitangaben { lines, approx }
   const lyrCache = new Map();
+  // echte Wort-Zeiten aus dem Lyricsfile (YAML), falls das Lied welche hat
+  const wordLines = x => {
+    if (!x.hasWordSync || !x.lyricsfile) return null;
+    try {
+      const d = yaml.load(x.lyricsfile), shift = d.metadata?.offset_ms || 0, sec = ms => (ms - shift) / 1000;
+      const lines = d.lines.filter(l => l.start_ms >= 0).map(l => {
+        const text = String(l.text || '').trim(), w = (l.words || []).filter(v => v.start_ms >= 0).map(v => [sec(v.start_ms), String(v.text || '')]);
+        if (text.includes(' ') && !w.some(v => /\s$/.test(v[1]))) w.forEach((v, i) => { if (i < w.length - 1) v[1] += ' '; });
+        return [sec(l.start_ms), text, w];
+      });
+      return lines.some(l => l[2].length) ? lines : null;
+    } catch { return null; }
+  };
   ipcMain.handle('lyrics', async (_, q) => {
     const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     const has = (a, b) => !!a && !!b && (a.includes(b) || b.includes(a));
-    const title = clean(q?.title), artist = clean(q?.artist), dur = Number(q?.dur) || 0, key = `${title}|${artist}|${Math.round(dur)}`;
+    const title = clean(q?.title), artist = clean(q?.artist), album = String(q?.album || '').trim(), dur = Number(q?.dur) || 0, key = `${title}|${artist}|${Math.round(dur)}`;
     if (!title) return { lines: [] };
     if (lyrCache.has(key)) return lyrCache.get(key);
     const first = artist.split(/\s*(?:,|;|&| x | und | and )\s*/i)[0];
     const split = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);   // Browser: "Interpret - Titel", Kanalname als Interpret
-    const tries = [[title, artist], first !== artist && [title, first], split && [split[2], split[1]], split && [split[1], split[2]], [null, `${first} ${title}`], [title, '']].filter(Boolean);
-    let synced, plain;
+    const tries = [dur > 0 && artist && [title, first, true], [title, artist], first !== artist && [title, first], split && [split[2], split[1]], split && [split[1], split[2]], [null, `${first} ${title}`], [title, '']].filter(Boolean);
+    // gleiche Laenge zuerst, darunter Wort-Zeiten vor Zeilen-Zeiten
+    const rank = c => (c.aOk ? 8 : 0) + (c.off <= 3 ? 4 : 0) + (c.word && c.off <= 3 ? 2 : 0) + (c.off <= 1 ? 1 : 0);
+    let best, plain;
     try {
-      for (const [t, a] of tries) {
-        const r = await net.fetch('https://lrclib.net/api/search?' + new URLSearchParams(t === null ? { q: a } : { track_name: t, ...(a && { artist_name: a }) }), { headers: { 'User-Agent': 'Dynamic-Island (Windows)' }, signal: AbortSignal.timeout(8000) });
+      for (const [t, a, exact] of tries) {
+        const params = t === null ? { q: a } : { track_name: t, ...(a && { artist_name: a }) };
+        if (exact) Object.assign(params, { duration: Math.round(dur), ...(album && { album_name: album }) });
+        const r = await net.fetch(`https://lrclib.net/api/${exact ? 'get' : 'search'}?` + new URLSearchParams(params), { headers: { 'User-Agent': 'Dynamic-Island (Windows)' }, signal: AbortSignal.timeout(8000) });
+        if (exact && !r.ok) continue;   // 404: keine Fassung mit genau dieser Laenge
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const list = (await r.json()).map(x => {
-          const off = dur ? Math.abs(x.duration - dur) : 0, nt = norm(x.trackName), na = norm(x.artistName);
-          const tOk = has(nt, norm(t ?? (split ? split[2] : title))), aOk = has(na, norm(t === null || !a ? first : a));
-          return { x, off, aOk, ok: tOk && (aOk || (dur > 0 && off <= 3)) };
-        }).filter(c => c.ok).sort((m, n) => n.aOk - m.aOk || m.off - n.off);
-        synced = list.find(c => c.x.syncedLyrics && c.off <= 15)?.x.syncedLyrics;
-        if (synced) break;
-        plain ||= list.map(c => c.x.plainLyrics || c.x.syncedLyrics?.replace(/^\[[^\]]*\]\s*/gm, '')).find(Boolean);
+        for (const x of [].concat(await r.json())) {
+          const off = dur ? Math.abs(x.duration - dur) : 0, aOk = has(norm(x.artistName), norm(t === null || !a ? first : a));
+          if (!has(norm(x.trackName), norm(t ?? (split ? split[2] : title))) || !(aOk || (dur > 0 && off <= 3))) continue;
+          plain ||= x.plainLyrics || x.syncedLyrics?.replace(/^\[[^\]]*\]\s*/gm, '');
+          const c = { x, off, aOk, word: !!x.hasWordSync };
+          if ((x.syncedLyrics || c.word) && off <= 15 && (!best || rank(c) > rank(best) || (rank(c) === rank(best) && off < best.off))) best = c;
+        }
+        if (best && best.off <= 3 && (best.word || !exact)) break;
       }
-      let res;
-      if (synced) res = { lines: synced.split('\n').map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*?)\s*$/)).filter(Boolean).map(m => [m[1] * 60 + +m[2], m[3]]) };
+      let lines = best && wordLines(best.x), res;
+      const word = !!lines;
+      if (!lines) lines = best?.x.syncedLyrics?.split('\n').map(l => l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*?)\s*$/)).filter(Boolean).map(v => [v[1] * 60 + +v[2], v[3]]);
+      if (lines) res = { lines, word, other: dur > 0 && best.off > 2.5 };
       else {
         // ohne Zeiten: nach Zeilenlaenge ueber das Lied verteilen
-        const lines = (plain || '').split('\n').map(l => l.trim()).filter(Boolean), total = lines.reduce((n, l) => n + l.length + 12, 0), len = dur || 200, from = Math.min(15, len * .08);
+        const texts = (plain || '').split('\n').map(l => l.trim()).filter(Boolean), total = texts.reduce((n, l) => n + l.length + 12, 0), len = dur || 200, from = Math.min(15, len * .08);
         let at = 0;
-        res = { approx: true, lines: lines.map(l => { const t = from + (len * .95 - from) * at / total; at += l.length + 12; return [t, l]; }) };
+        res = { approx: true, lines: texts.map(l => { const t = from + (len * .95 - from) * at / total; at += l.length + 12; return [t, l]; }) };
       }
       lyrCache.set(key, res); if (lyrCache.size > 80) lyrCache.delete(lyrCache.keys().next().value);
       return res;
@@ -454,7 +475,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – neues Menü links und neue Einstellungen`, own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: 'Update installiert ✨', body: `Version ${version} – genauerer Liedtext, mit Wort-Zeiten wo es sie gibt`, own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);
