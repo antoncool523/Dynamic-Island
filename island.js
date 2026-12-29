@@ -52,6 +52,15 @@
   const shift = d => { lyShift = Math.round((lyShift + d) * 100) / 100; store.set('ly:' + lyKey, lyShift); lyDraw(); };   // Korrektur je Lied merken
   $('lyearly').onclick = e => { e.stopPropagation(); shift(.25); };
   $('lylate').onclick = e => { e.stopPropagation(); shift(-.25); };
+  // ohne echte Wort-Zeiten: nach Silben auf die Dauer der Zeile verteilt
+  const estimate = lines => lines.map(([t, text, w], k) => {
+    if (w?.length) return [t, text, w];
+    const parts = text.match(/[\u3040-\u30ff\u4e00-\u9fff]\s*|[^\s\u3040-\u30ff\u4e00-\u9fff]+\s*/g) || [];
+    const syl = parts.map(s => Math.max(1, (s.match(/[aeiouyäöü]+/gi) || []).length)), all = syl.reduce((a, b) => a + b, 0);
+    const span = Math.min(((lines[k + 1]?.[0] ?? t + 5) - t) * .9, all * .33 + .4);
+    let done = 0;
+    return [t, text, parts.map((s, j) => { const at = t + span * done / all - .1; done += syl[j]; return [at, s]; })];
+  });
   const lyList = (i, p) => {
     const list = $('lylist'), n = lyLines.length;
     if (listOf !== lyLines) {
@@ -63,7 +72,7 @@
         return el;
       }));
     }
-    $('lymsg').textContent = n ? [lyRes.approx ? 'ohne Zeitangaben' : lyRes.other ? 'andere Fassung' : lyRes.word ? 'wortgenau' : 'zeilengenau', lyShift && `${lyShift > 0 ? '+' : ''}${String(lyShift).replace('.', ',')} s`].filter(Boolean).join(' · ')
+    $('lymsg').textContent = n ? [lyRes.approx ? 'ohne Zeitangaben' : lyRes.other ? 'andere Fassung' : lyRes.word ? 'wortgenau' : cfg.wordlight ? 'Wörter geschätzt' : 'zeilengenau', lyShift && `${lyShift > 0 ? '+' : ''}${String(lyShift).replace('.', ',')} s`].filter(Boolean).join(' · ')
       : cfg.lyrics === false ? 'Liedtext ist ausgeschaltet' : !media?.title ? '' : !lyAsked || lyBusy ? 'Liedtext wird gesucht …' : 'Kein Liedtext gefunden';
     $('lyinfo').classList.toggle('foot', n > 0);
     $('lyinfo').classList.toggle('fixed', !timedOk());
@@ -127,7 +136,7 @@
       lyAsked = lyBusy = true; lyDur = media.dur || 0;
       const r = await bridge?.lyrics({ title: media.title, artist: media.artist, album: media.album, dur: media.dur });
       lyBusy = false;
-      if (key === lyKey) { lyRes = r || {}; lyLines = r?.lines || []; if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
+      if (key === lyKey) { lyRes = r || {}; lyLines = estimate(r?.lines || []); if (!r) { lyAsked = false; lySince = Date.now() + 15000; } }
     }
     lyDraw(); lyFit();
   }, 200);
