@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <style>
   :root { --accent: #7c8cff; --card: #ffffff0d; --line: #ffffff14; --dim: #ffffff80; }
   * { box-sizing: border-box; }
@@ -365,12 +365,12 @@
   </div>
   <div id="hud"><span id="hico"></span><span id="hr"><span id="hbar" hidden><i></i></span><b id="htxt"></b></span></div>
   <div id="big">
-    <header id="head"><button id="appback" title="Zurück" hidden></button><span id="tabname"></span><span id="clock"></span><button id="find" title="Suchen (Strg+Alt+Leertaste)"></button><button id="gear" title="Einstellungen"></button></header>
+    <header id="head"><div class="hl"><button id="appback" title="Zurück" hidden></button><span id="tabname"></span><span id="clock"></span></div><nav id="nav"></nav><div class="hri"><button id="find" title="Suchen (Strg+Alt+Leertaste)"></button><button id="gear" title="Einstellungen"></button></div></header>
     <section id="search"><input id="findin" type="text" placeholder="App suchen, rechnen oder im Web suchen" spellcheck="false" autocomplete="off"><div id="findres"></div></section>
     <section id="home">
       <div class="wrow">
         <div class="card hero" id="wclock"><div id="hello" class="dim">Hallo</div><div id="bigtime">--:--</div><div id="date" class="dim"></div><div id="hwx"></div></div>
-        <div class="card" id="hmusic"><img id="hcover" alt=""><div><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><div class="mbtns"></div></div>
+        <div class="card" id="hmusic"><img id="hcover" alt=""><div><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><div class="hprog"><i id="hprog"></i></div><div class="mbtns"></div></div>
         <div class="grid" id="tiles"></div>
         <div class="card vol"><input type="range" id="volume" max="100" title="Lautstärke"><span id="vtext">–</span><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/></svg></div>
       </div>
@@ -395,9 +395,9 @@
       </div>
     </section>
     <section id="weather">
-      <div class="card whero"><span id="wicon">⛅</span><div class="winfo"><div id="city"></div><div id="cond" class="dim">Lädt …</div><div id="wchips"></div><div id="more" hidden></div></div><span id="temp">–°</span><span id="now" hidden></span></div>
+      <div class="card whero"><div id="city"></div><div class="wnow"><span id="temp">–°</span><span id="wicon"></span></div><div id="cond">Lädt …</div><div id="hilo"></div><div id="wchips"></div><span id="now" hidden></span></div>
       <div class="card" id="hours"></div>
-      <div class="days" id="days"></div>
+      <div class="card days" id="days"></div>
     </section>
     <section id="clip">
       <div class="row"><span class="dim" style="flex:1">Klicken zum Kopieren</span><button id="clear">Leeren</button></div>
@@ -441,8 +441,6 @@
       <div id="inboxlist"><span class="dim">Keine Nachrichten</span></div>
     </section>
     <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
-    <nav id="nav"></nav>
-    
   </div>
 </div>
   <div id="act" hidden><span id="aico"></span><span id="atxt"></span><span id="abar"><i></i></span></div>
@@ -478,7 +476,6 @@
   const DOCK = ['home', 'music', 'weather', 'tools', 'inbox'];   // alle anderen Ansichten liegen unter "Apps"
   const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', tools: 'Apps', shelf: 'Ablage', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen', search: 'Suche' };
   $('nav').innerHTML = DOCK.map(k => `<button data-tab="${k}">${icon(TABS[k])}<span>${TABNAMES[k]}</span></button>`).join('') + '<span id="pill"></span>';
-  $('nav').append($('find'), $('gear'));   // Suche und Einstellungen wohnen unten in der Leiste
   $('gear').innerHTML = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'); $('appback').innerHTML = icon('M15 5l-7 7 7 7');
   $('ctrl').innerHTML = [['prev', 'M11.5 6l-9 6 9 6zM21.5 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M12.5 6l9 6-9 6zM2.5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
 
@@ -494,13 +491,14 @@
   }
   function header() {
     const tab = document.querySelector('section.on')?.id, sub = tab === 'tools' && $('tools').dataset.app;
-    $('tabname').textContent = sub || TABNAMES[tab] || '';
-    $('appback').hidden = !sub && DOCK.includes(tab);
+    const title = sub || (DOCK.includes(tab) ? '' : TABNAMES[tab] || '');   // Haupt-Tabs: Uhr wie in der iPhone-Statusleiste
+    $('tabname').textContent = title; $('clock').hidden = !!title; $('appback').hidden = !title;
   }
   $('appback').onclick = e => { e.stopPropagation(); document.querySelector('nav [data-tab=tools]').click(); };
   function movePill() {
     const b = document.querySelector('nav button.on');
-    if (b?.offsetWidth) { $('pill').style.height = b.offsetHeight + 'px'; $('pill').style.transform = `translateY(${b.offsetTop}px)`; }
+    $('pill').style.opacity = b ? 1 : 0;
+    if (b?.offsetWidth) { $('pill').style.width = b.offsetWidth + 'px'; $('pill').style.transform = `translateX(${b.offsetLeft}px)`; }
   }
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
 
@@ -541,7 +539,7 @@
     drag = null;
   });
   $('hmusic').onclick = e => { if (!e.target.closest('button')) show('music'); };
-  $('wclock').onclick = e => show(e.target.id === 'hwx' ? 'weather' : 'calendar');
+  $('wclock').onclick = e => show(e.target.closest('#hwx') ? 'weather' : 'calendar');
   $('wsys').onclick = () => show('system');
   $('bmusic').onclick = () => peekCard('music'); $('bTimer').onclick = () => peekCard('timer');
   // App-Nachrichten: iPhone-Banner, bei anderen Designs als Einblendung
@@ -619,7 +617,8 @@
     if (cam) { const ca = $('cpapp'); ca.hidden = !cam.icon; ca.className = 'app ' + (cam.icon ? 'img' : 'gen'); ca.style.backgroundImage = cam.icon ? `url(${cam.icon})` : ''; $('bCam').classList.toggle('noicon', !cam.icon); $('bCam').title = cam.name; }
     $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
     const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
-    $('wx').textContent = $('now').dataset.short || '';
+    const wxNow = $('now').dataset.short || '', wxKey = $('now').dataset.icon + wxNow;
+    if ($('wx').firstElementChild?.dataset.k !== wxKey) $('wx').innerHTML = wxNow ? WX($('now').dataset.icon, wxKey) + wxNow : '';
     // iPhone-Kompaktansicht: wichtigste Aktivität links/rechts, die anderen als kleine Kapsel daneben
     const acts = [(end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';   // der Anruf bleibt immer daneben
     document.body.dataset.p = p;
@@ -632,7 +631,8 @@
     for (const id of ['ibadge', 'pk-badge']) {   // kleines App-Symbol auf dem Cover
       const b = $(id); b.hidden = !(lastArt && appIcon); if (!b.hidden && b.getAttribute('src') !== appIcon) b.src = appIcon;
     }
-    $('bigtime').textContent = fmt(cfg.seconds); $('bigtime').classList.toggle('long', fmt(cfg.seconds).length > 5); $('hwx').textContent = [$('now').dataset.short, $('city').textContent, battery].filter(Boolean).join(' · ');
+    $('bigtime').textContent = fmt(cfg.seconds); $('bigtime').classList.toggle('long', fmt(cfg.seconds).length > 5); const place = [wxNow, $('city').textContent, battery].filter(Boolean).join(' · ');
+    if ($('hwx').dataset.k !== wxKey + place) { $('hwx').dataset.k = wxKey + place; $('hwx').innerHTML = (wxNow ? WX($('now').dataset.icon) : '') + '<span></span>'; $('hwx').lastChild.textContent = place; }
     window.afterTick?.();
   }
 
@@ -711,10 +711,11 @@
     $('pk-title').textContent = $('title').textContent; $('pk-artist').textContent = $('artist').textContent;
     lastArt ? $('pk-cover').src = lastArt : $('pk-cover').removeAttribute('src');
     if (dragging !== 'pk-seek') { $('pk-seek').max = media?.dur || 1; $('pk-seek').value = media?.pos || 0; }
-    paint($('pk-seek')); $('pk-pos').textContent = mmss(media?.pos || 0); $('pk-dur').textContent = mmss(media?.dur || 0);
+    paint($('pk-seek')); $('pk-pos').textContent = mmss(media?.pos || 0);
     document.querySelectorAll('[data-media=play] path').forEach(p => p.setAttribute('d', media?.playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5l11 7-11 7z'));
     $('pos').textContent = mmss(media?.pos || 0);
-    $('dur').textContent = mmss(media?.dur || 0);
+    $('dur').textContent = $('pk-dur').textContent = media?.dur ? '-' + mmss(Math.max(0, media.dur - media.pos)) : '0:00';   // wie am iPhone: Restzeit
+    $('hprog').style.width = (media?.dur ? Math.min(100, media.pos / media.dur * 100) : 0) + '%';
   });
 
   bridge?.on('clips', list => {
@@ -727,7 +728,38 @@
   $('clear').onclick = () => bridge?.clearClips();
 
   // Wettercodes: https://open-meteo.com/en/docs
-  const sky = c => c === 0 ? ['☀️', 'Klar'] : c <= 2 ? ['🌤️', 'Leicht bewölkt'] : c === 3 ? ['☁️', 'Bewölkt'] : c <= 48 ? ['🌫️', 'Nebel'] : c <= 67 ? ['🌧️', 'Regen'] : c <= 77 ? ['❄️', 'Schnee'] : c <= 82 ? ['🌧️', 'Schauer'] : c <= 86 ? ['❄️', 'Schneeschauer'] : ['⛈️', 'Gewitter'];
+  const sky = (c, day = 1) => c === 0 ? [day ? 'sun' : 'moon', 'Klar'] : c <= 2 ? [day ? 'partly' : 'mpartly', 'Leicht bewölkt'] : c === 3 ? ['cloud', 'Bewölkt'] : c <= 48 ? ['fog', 'Nebel'] : c <= 67 ? ['rain', 'Regen'] : c <= 77 ? ['snow', 'Schnee'] : c <= 82 ? ['rain', 'Schauer'] : c <= 86 ? ['snow', 'Schneeschauer'] : ['storm', 'Gewitter'];
+  // eigene Wettersymbole
+  const cloud = '<path class="cl" d="M9.5 26h13a6.5 6.5 0 0 0 .9-12.9 8.5 8.5 0 0 0-16.2 1.6A5.7 5.7 0 0 0 9.500 26z"/>';
+  const sun = (x, y, r) => `<g stroke="#ffd60a" stroke-width="${r / 3}">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${x} ${y - r * 1.45}v${-r * .45}" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd60a"/>`;
+  const moon = '<path fill="#dfe5ff" d="M19.5 4.5a12 12 0 1 0 8 19.500 10 10 0 0 1-8-19.500z"/>';
+  const small = x => `<g transform="translate(3.500 4) scale(.86)">${x}</g>`, up = x => `<g transform="translate(0 -5)">${x}</g>`;
+  const WXS = {
+    sun: sun(16, 16, 7), moon, cloud: `<g transform="translate(0 -2.500)">${cloud}</g>`, partly: sun(12.500, 11.500, 5.600) + small(cloud),
+    mpartly: `<g transform="translate(-1 -1) scale(.72)">${moon}</g>` + small(cloud),
+    fog: up(cloud) + '<path stroke="#c3cbd9" stroke-width="2.400" d="M7 25h18M10 29.500h13"/>',
+    rain: up(cloud) + '<path stroke="#64d2ff" stroke-width="2.400" d="M11.500 24.500l-1.500 4.500M17 24.500l-1.500 4.500M22.500 24.500l-1.500 4.500"/>',
+    snow: up(cloud) + '<g fill="#9fdcff"><circle cx="10.500" cy="25.500" r="1.800"/><circle cx="16" cy="28.500" r="1.800"/><circle cx="21.500" cy="25.500" r="1.800"/></g>',
+    storm: up(cloud) + '<path fill="#ffd60a" d="M16.500 18l-5 8h3.800l-2 6 7.200-8.500h-4l2.500-5.500z"/>'
+  };
+  const WX = (name, key = '') => WXS[name] ? `<svg class="wxi" viewBox="0 0 32 32" data-k="${key}">${WXS[name]}</svg>` : '';
+  const tcol = t => { const c = cfg.fahrenheit ? (t - 32) / 1.8 : t; return c < -5 ? '#7d7aff' : c < 5 ? '#64d2ff' : c < 13 ? '#5ed9b5' : c < 20 ? '#a8df4a' : c < 26 ? '#ffd60a' : c < 32 ? '#ff9f0a' : '#ff453a'; };
+  function drawWeather(w, place) {
+    const c = w.current, d = w.daily, r = v => Math.round(v) + '°', [ico, text] = sky(c.weather_code, c.is_day), k = c.weather_code;
+    $('temp').textContent = r(c.temperature_2m); $('city').textContent = place; $('cond').textContent = text; $('wicon').innerHTML = WX(ico);
+    $('hilo').textContent = `H: ${r(d.temperature_2m_max[0])}  T: ${r(d.temperature_2m_min[0])}`;
+    $('now').dataset.short = r(c.temperature_2m); $('now').dataset.icon = ico;
+    $('wchips').innerHTML = [['Gefühlt', r(c.apparent_temperature)], ['Feuchte', c.relative_humidity_2m + ' %'], ['Wind', Math.round(c.wind_speed_10m) + ' km/h'], ['Sonne', d.sunrise[0].slice(11) + '–' + d.sunset[0].slice(11)]].map(([n, v]) => `<span class="chip"><span class="dim">${n}</span>${v}</span>`).join('');
+    const h0 = Math.max(0, w.hourly.time.findIndex(x => x >= c.time.slice(0, 13)));
+    $('hours').innerHTML = w.hourly.time.slice(h0, h0 + 8).map((x, i) => `<div><span>${i ? x.slice(11, 13) + ' Uhr' : 'Jetzt'}</span>${WX(sky(w.hourly.weather_code[h0 + i], w.hourly.is_day?.[h0 + i] ?? 1)[0])}${r(w.hourly.temperature_2m[h0 + i])}</div>`).join('');
+    // Balken: Spanne jedes Tages im Verhaeltnis zur ganzen Woche, Punkt = jetzt
+    const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max), at = v => Math.min(100, Math.max(0, (v - lo) / Math.max(1, hi - lo) * 100));
+    $('days').innerHTML = d.time.map((day, i) => {
+      const min = d.temperature_2m_min[i], max = d.temperature_2m_max[i];
+      return `<div class="dr"><span>${i ? new Date(day + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }) : 'Heute'}</span>${WX(sky(d.weather_code[i])[0])}<em>${r(min)}</em><span class="tb"><i style="left:${at(min)}%;right:${100 - at(max)}%;--a:${tcol(min)};--b:${tcol(max)}"></i>${i ? '' : `<u style="left:${at(c.temperature_2m)}%"></u>`}</span><b>${r(max)}</b></div>`;
+    }).join('');
+    document.querySelector('.whero').dataset.sky = k >= 95 ? 'storm' : (k >= 71 && k <= 77) || k === 85 || k === 86 ? 'snow' : k >= 51 ? 'rain' : !c.is_day ? 'night' : k >= 3 ? 'cloud' : 'clear';
+  }
 
   let wxRetry, wxFail = 0;
   async function weather() {
@@ -737,16 +769,8 @@
       if (cfg.place.trim()) p = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(cfg.place.trim()))).json()).results?.[0];
       else { const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json(); p = { latitude: g.latitude, longitude: g.longitude, name: g.city || g.region || 'Standort' }; }
       if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
-      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
-      const c = w.current, [emoji, text] = sky(c.weather_code), t = Math.round(c.temperature_2m) + '°';
-      $('temp').textContent = t; $('city').textContent = p.name; $('cond').textContent = `${emoji} ${text}`;
-      $('more').textContent = `Gefühlt ${Math.round(c.apparent_temperature)}° · Feuchte ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h · Sonne ${w.daily.sunrise[0].slice(11)}–${w.daily.sunset[0].slice(11)}`;
-      $('now').dataset.short = `${emoji} ${t}`; $('wicon').textContent = emoji;
-      $('wchips').innerHTML = [['Gefühlt', Math.round(c.apparent_temperature) + '°'], ['Feuchte', c.relative_humidity_2m + '%'], ['Wind', Math.round(c.wind_speed_10m) + ' km/h'], ['Sonne', w.daily.sunrise[0].slice(11) + ' – ' + w.daily.sunset[0].slice(11)]].map(([k, v]) => `<span class="chip"><span class="dim">${k}</span> ${v}</span>`).join('');
-      const h0 = Math.max(0, w.hourly.time.findIndex(x => x >= c.time.slice(0, 13))), k = c.weather_code;
-      $('hours').innerHTML = w.hourly.time.slice(h0, h0 + 9).map((x, i) => `<div><span class="dim">${i ? x.slice(11, 13) + ' Uhr' : 'Jetzt'}</span><b>${sky(w.hourly.weather_code[h0 + i])[0]}</b>${Math.round(w.hourly.temperature_2m[h0 + i])}°</div>`).join('');
-      document.querySelector('.whero').dataset.sky = k >= 95 ? 'storm' : (k >= 71 && k <= 77) || k === 85 || k === 86 ? 'snow' : k >= 51 ? 'rain' : !c.is_day ? 'night' : k >= 3 ? 'cloud' : 'clear';
-      $('days').innerHTML = w.daily.time.map((d, i) => `<div class="card${i === 0 ? " d0" : ""}"><div class="dim">${i === 0 ? "Heute" : new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' })}</div><div style="font-size:22px">${sky(w.daily.weather_code[i])[0]}</div>${Math.round(w.daily.temperature_2m_max[i])}° <span class="dim">${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
+      const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
+      drawWeather(w, p.name);
       wxFail = 0; tick();
     } catch { $('cond').textContent = 'Kein Internet'; wxRetry = setTimeout(weather, Math.min(300, 20 * 2 ** wxFail++) * 1000); }   // ohne Netz bald erneut versuchen (z. B. direkt nach dem Windows-Start)
   }
@@ -763,7 +787,7 @@
   // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
-  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura', 'graphite', 'midnight', 'berry', 'mint', 'ios26'];
+  const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura', 'graphite', 'midnight', 'berry', 'mint', 'ios26', 'p_orange', 'p_blue', 'p_silver', 'p_ultra', 'p_sage', 'p_rose'];
   const LIGHT = ['candy', 'sakura', 'mint'];   // bauen auf "Hell" auf
   const TILECOL = { wifi: '#0a84ff', bluetooth: '#0a84ff', focus: '#5e5ce6', display: '#ff9f0a', sound: '#ff375f', snip: '#30b0c7', record: '#ff453a', calc: '#ff9f0a', files: '#32ade6', tasks: '#30d158' };
   function applyCfg() {
@@ -780,7 +804,7 @@
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
-    $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `<button data-sw title="Stoppuhr">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stopp">${icon('M7 7h10v10H7z')}</button></div>`;
+    $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stoppuhr">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stopp">${icon('M7 7h10v10H7z')}</button></div>`;
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }

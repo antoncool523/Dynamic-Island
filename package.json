@@ -24,7 +24,8 @@
       "apps.css",
       "ui.css",
       "island.js",
-      "find.js"
+      "find.js",
+      "fonts/**"
     ],
     "win": {
       "target": "nsis",

@@ -5,7 +5,8 @@ body.themed #island.open { background: var(--t-open) !important; box-shadow: 0 2
 body.themed .bub, body.themed #act, body.themed #tip { background: var(--t-bg) !important; color: var(--t-fg, #fff); border: 1px solid var(--t-line) !important; }
 body.themed .card, body.themed .mcard, body.themed #hmusic, body.themed .grid button, body.themed #clips button, body.themed #note, body.themed #cnote, body.themed .days .card, body.themed .whero, body.themed .hero { background: var(--card) !important; border: 1px solid var(--line) !important; }
 body.themed #bigtime, body.themed #temp { background: linear-gradient(180deg, var(--t-fg, #fff) 35%, var(--t-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-body.themed nav button.on { background: color-mix(in srgb, var(--t-acc) 32%, transparent); color: var(--t-fg, #fff); box-shadow: inset 0 0 0 1px var(--t-acc); }
+body.themed nav button.on { color: var(--t-fg, #fff); }
+body.themed #pill { background: color-mix(in srgb, var(--t-acc) 30%, transparent); box-shadow: inset 0 0 0 1px var(--t-acc); }
 body.themed .ctrl button[data-media=play] { background: var(--t-acc); color: var(--t-on, #000); }
 body.themed input[type=text], body.themed textarea { color: var(--t-fg, #fff); }
 
@@ -31,10 +32,18 @@ body.style-mint #island, body.style-mint .bub, body.style-mint #act, body.style-
 body.style-mint #island.open { background: linear-gradient(160deg, #effff8, #d3f5e8 60%, #d9efff) !important; }
 
 /* iOS 26: dunkles Glas, faerbt sich mit dem Albumcover */
-body.style-ios26 { --t-acc: color-mix(in srgb, var(--amb, #4aa3ff) 55%, #fff); --t-on: #000; --t-line: #ffffff26; --t-glow: color-mix(in srgb, var(--amb, #000) 40%, #000a); --t-bg: #000;
-  --t-open: radial-gradient(520px 300px at 0 0, color-mix(in srgb, var(--amb, #3a62ff) 46%, transparent), transparent 70%), radial-gradient(460px 280px at 100% 100%, color-mix(in srgb, var(--amb, #9a3bff) 34%, transparent), transparent 70%), #0a0a0f; }
-body.style-ios26 .card, body.style-ios26 nav { backdrop-filter: none; box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff12 !important; border-radius: 24px; }
-body.style-ios26 nav { border-radius: 28px; background: #ffffff12; }
-body.style-ios26 nav button.on { box-shadow: none; background: none; color: #fff; }
-body.style-ios26 #pill { background: #ffffff30; box-shadow: inset 0 1px 0 #ffffff40; }
-body.style-ios26 #tiles button { background: color-mix(in srgb, var(--c) 34%, #ffffff10) !important; color: #fff; }
+body.style-ios26 { --t-acc: color-mix(in srgb, var(--amb, #4aa3ff) 55%, #fff); --t-on: #000; --t-line: #ffffff24; --t-glow: #000b; --t-bg: #000;
+  --t-open: radial-gradient(520px 270px at 10% -25%, color-mix(in srgb, var(--amb, #2a3d70) 48%, transparent), transparent 70%), #000; }
+body.style-ios26 .card, body.style-ios26 .mcard { border: 0 !important; box-shadow: inset 0 1px 0 #ffffff14 !important; border-radius: 22px; }
+body.style-ios26 nav { background: #ffffff14; box-shadow: inset 0 1px 0 #ffffff14; }
+body.style-ios26 #pill { background: #ffffff2b; box-shadow: inset 0 1px 0 #ffffff33; }
+/* iPhone-Farben: schwarze Insel im farbigen Metallrahmen */
+body.style-p_orange { --r1: #ff9a52; --r2: #8a3a08; --t-acc: #ff8a3d; }
+body.style-p_blue { --r1: #6f8fd0; --r2: #141f45; --t-acc: #7ea2ff; }
+body.style-p_silver { --r1: #f4f5f7; --r2: #6f747c; --t-acc: #e3e6ea; }
+body.style-p_ultra { --r1: #9aa8ff; --r2: #2b3478; --t-acc: #9aa6ff; }
+body.style-p_sage { --r1: #c6dabf; --r2: #4a5c46; --t-acc: #b7d3ae; }
+body.style-p_rose { --r1: #ffc4d4; --r2: #8a4456; --t-acc: #ffabc2; }
+body[class*=style-p_] { --t-on: #000; --t-line: transparent; --t-glow: color-mix(in srgb, var(--r1) 26%, #0006); --rim: linear-gradient(150deg, var(--r1), var(--r2) 30%, var(--r1) 55%, var(--r2) 80%, var(--r1)) border-box; --t-bg: linear-gradient(#000, #000) padding-box, var(--rim);
+  --t-open: radial-gradient(480px 230px at 50% -35%, color-mix(in srgb, var(--r1) 30%, transparent), transparent 70%) padding-box, linear-gradient(#050505, #050505) padding-box, var(--rim); }
+body[class*=style-p_] #island, body[class*=style-p_] .bub, body[class*=style-p_] #act { border-width: 2px !important; }
