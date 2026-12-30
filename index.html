@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://get.geojs.io https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <style>
@@ -38,7 +38,7 @@
   #clips { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   #clips button { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
   .dot { width: 26px; height: 26px; border-radius: 50%; padding: 0; } .dot.on { outline: 2px solid #fff; outline-offset: 2px; }
-  /* Feinschliff */
+  /* Fine tuning */
   #island { background: linear-gradient(180deg,#15151bfa,#08080afa); box-shadow: 0 8px 22px #0008, inset 0 1px 0 #ffffff1a; }
   #island::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(420px 220px at 12% 0, var(--accent), transparent 70%); }
   #island.open::before { opacity: .16; }
@@ -70,13 +70,13 @@
   #opts button { padding: 5px 10px; font-size: 12px; }
   .no-title #stitle, .no-wave #eq, .no-cover #scover, .no-info #right { display: none; }
   .no-title #small { justify-content: space-between; }
-  /* Welle klein */
+  /* small wave */
   .eq { gap: 2px; height: 18px; } .eq i { width: 3px; height: var(--h, 12px); transform: scaleY(.18); background: linear-gradient(var(--accent), #fff); transition: height .3s; }
   .playing .eq i { animation: bar var(--d,.7s) ease-in-out infinite alternate; }
   .eq i:nth-child(1){--d:.62s;--h:10px} .eq i:nth-child(2){--d:.48s;--h:17px;animation-delay:-.2s!important}
   .eq i:nth-child(3){--d:.8s;--h:13px;animation-delay:-.4s!important} .eq i:nth-child(4){--d:.55s;--h:18px;animation-delay:-.1s!important} .eq i:nth-child(5){--d:.7s;--h:8px;animation-delay:-.3s!important}
   @keyframes bar { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
-  /* Welle im Player */
+  /* Wave in the player */
   @keyframes wv { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
   /* v4 */
   #wrap { position: relative; margin-top: var(--top, 8px); zoom: var(--s, 1); }
@@ -127,7 +127,7 @@
   #tip { position: absolute; top: 48px; left: 50%; width: 360px; margin-left: -180px; padding: 12px 16px; border-radius: 18px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 28px #000a; font-size: 12.5px; line-height: 1.45; color: #fffd; animation: pop .5s cubic-bezier(.3,1.5,.5,1) both; }
   #tip[hidden] { display: none; } .open ~ #tip { display: none; }
   body.snapped #island { box-shadow: 0 0 0 2px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent), 0 8px 22px #0008; }
-  /* Anruf-Bubble */
+  /* Call bubble */
   .no-call #bCall { display: none; }
   .app { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
   .app.dc { background: #5865f2; } .app.gen { background: #ffffff22; }
@@ -135,14 +135,14 @@
   .app.img { background: center / contain no-repeat; } .app.img::before { display: none; }
   #cdur { font-weight: 600; font-variant-numeric: tabular-nums; }
   .micon { width: 18px; height: 18px; fill: none; stroke: #ff9f43; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: blink 1.4s ease-in-out infinite alternate; }
-  /* Musik in der kleinen Insel */
+  /* Music in the small island */
   #mtitle, #seq { display: none; }
   .musicmode #mtitle { display: block; flex: 1; text-align: center; max-width: 240px; min-width: 130px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; }
   .musicmode #seq { display: flex; } .musicmode #time, .musicmode #wx { display: none; }
   .musicmode #mtitle { max-width: none; }
   #hat { display: none; position: absolute; left: -10px; top: -14px; width: 34px; height: 30px; pointer-events: none; z-index: 5; transform: rotate(-18deg); }
   body.hat #hat { display: block; }
-  /* Live-Aktivitäten */
+  /* Live activities */
   #act { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-width: 190px; max-width: 320px; padding: 9px 16px; border-radius: 20px; background: #000000f2; border: 1px solid var(--line); box-shadow: 0 10px 26px #000a, inset 0 1px 0 #ffffff1a; font-weight: 600; white-space: nowrap; pointer-events: none; animation: drop .4s cubic-bezier(.3,1.4,.5,1) both; }
   #act[hidden], .open ~ #act, .no-act #act, .away #act { display: none; }
   #aico { font-size: 16px; } #atxt { flex: none; }
@@ -150,7 +150,7 @@
   #abar i { display: block; height: 100%; width: var(--v, 0%); border-radius: 3px; background: linear-gradient(90deg, var(--accent), #fff); transition: width .2s; }
   #act.warn #abar i { background: #ff5d5d; }
   @keyframes drop { from { opacity: 0; transform: translate(-50%, -14px) scale(.7); } }
-  /* System-Monitor */
+  /* System monitor */
   #system { gap: 10px; }
   .mon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
   .mcard { --c: var(--accent); display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 12px; border-radius: 22px; background: linear-gradient(160deg, #ffffff10, #ffffff06); border: 1px solid var(--line); min-height: 0; }
@@ -161,7 +161,7 @@
   .cores { display: flex; gap: 3px; height: 26px; align-items: flex-end; margin-top: 8px; } .cores i { flex: 1; min-height: 3px; border-radius: 3px; background: var(--c); opacity: .85; transition: height .6s; }
   .mbar { height: 8px; border-radius: 4px; background: #ffffff14; margin-top: 8px; overflow: hidden; } .mbar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #fff0), var(--c)); transition: width .6s; }
   #island.open { background: #0b0b10 !important; }
-  /* ===== v8: neues Design ===== */
+  /* ===== v8: new design ===== */
   :root { --art: var(--accent); }
   #island.open { background:
       radial-gradient(520px 260px at 8% -12%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
@@ -172,10 +172,10 @@
   .card, .mcard { background: linear-gradient(160deg, #ffffff14, #ffffff07); border: 1px solid #ffffff16; border-radius: 20px; }
   button { transition: background .2s, transform .15s, box-shadow .2s; }
   /* Start */
-  /* Musik */
-  /* Wetter */
+  /* Music */
+  /* Weather */
   .chip { padding: 4px 10px; border-radius: 12px; background: #ffffff12; font-size: 12px; }
-  /* Kalender */
+  /* Calendar */
   #cgrid { gap: 5px; } #cgrid i.day { padding: 0; display: grid; place-items: center; min-height: 31px; border-radius: 12px; transition: background .15s, transform .15s; font-weight: 500; } .day:hover { background: #ffffff1a !important; transform: scale(1.06); }
   #cgrid i.day:nth-child(7n+6), #cgrid i.day:nth-child(7n) { color: #ffffffa0; }
   .day.sel { outline: none !important; background: color-mix(in srgb, var(--accent) 24%, #ffffff0c); box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -183,14 +183,14 @@
   .day.today.sel { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent); }
   #cmonth { font-size: 18px !important; letter-spacing: -.01em; }
   #cnote { padding: 11px 14px; border-radius: 16px; background: linear-gradient(160deg, #ffffff12, #ffffff08); transition: box-shadow .2s, border-color .2s; } #cnote:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-  /* Zwischenablage */
+  /* Clipboard */
   #clips button { padding: 11px 14px; border-radius: 16px; background: linear-gradient(160deg, #ffffff12, #ffffff08); border: 1px solid #ffffff12; } #clips button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #ffffff0a); transform: translateX(3px); }
   #clips > span.dim { margin: auto; font-size: 14px; }
-  /* Notizen */
+  /* Notes */
   #note { flex: 1; resize: none; padding: 16px 18px; font: inherit; font-size: 15px; line-height: 1.65; color: #fff; caret-color: var(--accent); background: linear-gradient(160deg, #ffffff10, #ffffff06); border: 1px solid #ffffff16; border-radius: 22px; outline: none; transition: box-shadow .2s, border-color .2s; }
   #note:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  /* ===== Designs ===== */
-  /* Hell */
+  /* ===== Themes ===== */
+  /* Light */
   body.style-hell { color: #16161d; --dim: #16161d99; --line: #00000014; --card: #0000000b; }
   body.style-hell #island { background: #f4f4f8 !important; border-color: #00000018; box-shadow: 0 10px 30px #0003, inset 0 1px 0 #fff; }
   body.style-hell #island.open { background: radial-gradient(520px 260px at 8% -12%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), radial-gradient(460px 260px at 100% 115%, color-mix(in srgb, var(--art) 20%, transparent), transparent 70%), #f7f7fb !important; box-shadow: 0 26px 60px #0004, 0 0 0 .5px #0002; }
@@ -254,7 +254,7 @@
   body.style-retro .day { border-radius: 3px !important; } body.style-retro .day.today { background: #ffb000 !important; color: #140d03; box-shadow: none; } body.style-retro .day.sel { background: transparent; box-shadow: inset 0 0 0 1px #ffb000; }
   body.style-retro .bub, body.style-retro #act, body.style-retro #tip { background: #140d03f5 !important; border: 1px dashed #ffb00080; border-radius: 6px; color: #ffb000; }
   body.style-retro .grid svg { color: #ffb000; } body.style-retro #wave i, body.style-retro .eq i { background: #ffb000; } body.style-retro section.on { animation: none; }
-  /* Bubbles: sauberer */
+  /* Bubbles: cleaner */
   .bub { height: 38px; padding: 0 16px 0 5px; gap: 10px; font-weight: 600; font-size: 13px; box-shadow: 0 8px 22px #0008, inset 0 1px 0 #ffffff22; }
   .app { width: 28px; height: 28px; } #bubbles { top: -1px; gap: 8px; }
   .micon { width: 17px; height: 17px; filter: drop-shadow(0 0 6px #ff9f4388); }
@@ -291,7 +291,7 @@
   body[data-m=inside] #bTimer, body[data-m=inside] #bmusic { display: none; }
   body.style-iphone #island:not(.open)::after { display: none; }
   body #small { display: none !important; }
-  /* Ruhezustand: Uhrzeit und Wetter in der Kapsel (statt leerer schwarzer Kapsel) */
+  /* Idle: time and weather in the capsule (instead of an empty black capsule) */
   body[data-p=none] #island:not(.open) #small { display: flex !important; height: 37px; padding: 0 18px; gap: 12px; justify-content: space-between; align-items: center; }
   body[data-p=none] #ios { display: none !important; } body[data-p=none] #mtitle, body[data-p=none] #seq { display: none !important; }
   body[data-p=none] #wx:empty { display: none; } body[data-p=none] #small:has(#wx:empty) { justify-content: center !important; }
@@ -318,14 +318,14 @@
   body.style-iphone section.on { animation: sec .45s cubic-bezier(.34,1.4,.5,1) both; }
   body.style-iphone .day.today { background: #ff453a !important; box-shadow: none; } body.style-iphone .day.sel { background: #3a3a3c; box-shadow: none; }
   body.style-iphone #cnote:focus, body.style-iphone #note:focus { box-shadow: 0 0 0 2px #ffffff30; }
-  /* Musik wie auf dem iPhone */
-  /* Kapseln daneben: nur die nicht-wichtigste Aktivität */
+  /* Music like on iPhone */
+  /* Capsules beside: only the less important activity */
   body[data-p=timer] #bTimer, body[data-p=music] #bmusic { display: none; }
   body .bub { height: 37px; border-radius: 20px; padding: 0 14px 0 5px; }
   body.style-iphone .bub { background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; }
   body #bmusic #btitle, body #bmusic .eq { display: none; } body #bmusic { padding: 0 5px; }
   body.style-iphone #act, body.style-iphone #tip { background: #000 !important; border: 0; border-radius: 26px; box-shadow: 0 10px 30px #000a; }
-  /* Benachrichtigungs-Banner */
+  /* Notification banner */
   #nb { display: none; }
   body #island.notif:not(.open) { width: 400px; height: 78px; border-radius: 40px; }
   body #island.notif #nb { display: flex; align-items: center; gap: 14px; height: 78px; padding: 0 22px 0 16px; cursor: pointer; animation: in .4s .1s both; }
@@ -335,7 +335,7 @@
   #nbt { display: flex; flex-direction: column; min-width: 0; gap: 2px; } #nbtitle { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #nbbody { font-size: 13px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
   #atxt { overflow: hidden; text-overflow: ellipsis; }
-  /* Kamera-Bubble (gruen) und Nachrichten-Verlauf */
+  /* Camera bubble (green) and message history */
   .no-cam #bCam { display: none; } .cicon { width: 17px; height: 17px; fill: none; stroke: #34c759; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: blink 1.4s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #34c75988); }
   .bub.noicon { padding-left: 14px; } .app[hidden] { display: none; }
   #inbox .row { flex: none; } #inboxlist { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; } #inboxlist > span.dim { margin: auto; font-size: 14px; }
@@ -357,25 +357,25 @@
       <div class="pk-row"><img id="pk-cover" alt=""><div class="pk-t"><b id="pk-title"></b><span id="pk-artist"></span></div><div class="eq" id="pk-eq"><i></i><i></i><i></i><i></i><i></i></div></div>
       <div id="pk-ly"></div>
       <div class="pk-row pk-seek"><span id="pk-pos">0:00</span><input type="range" id="pk-seek" value="0"><span id="pk-dur">0:00</span></div>
-      <div class="pk-row pk-ctl"><button class="pk-more"></button><button data-media="prev"></button><button data-media="play"></button><button data-media="next"></button><button id="pk-mute" title="Ton stumm"></button></div>
+      <div class="pk-row pk-ctl"><button class="pk-more"></button><button data-media="prev"></button><button data-media="play"></button><button data-media="next"></button><button id="pk-mute" title="Sound off"></button></div>
     </div>
-    <div class="pk pk-row" id="pk-timer"><button class="pk-round" id="pk-x" data-min="0" title="Abbrechen"></button><button class="pk-round" id="pk-plus" title="Eine Minute mehr">+1</button><span class="pk-lbl">Timer</span><b id="pk-left"></b><button class="pk-more"></button></div>
-    <div class="pk pk-row" id="pk-shot"><img id="shotimg" alt=""><div class="shott"><b>Screenshot</b><span class="dim">Kopiert</span></div><button id="shotsave">Speichern</button></div>
-      <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-mic" title="Mikrofon stumm"></button><button class="pk-more"></button></div>
+    <div class="pk pk-row" id="pk-timer"><button class="pk-round" id="pk-x" data-min="0" title="Cancel"></button><button class="pk-round" id="pk-plus" title="One more minute">+1</button><span class="pk-lbl">Timer</span><b id="pk-left"></b><button class="pk-more"></button></div>
+    <div class="pk pk-row" id="pk-shot"><img id="shotimg" alt=""><div class="shott"><b>Screenshot</b><span class="dim">Copied</span></div><button id="shotsave">Save</button></div>
+      <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-mic" title="Microphone muted"></button><button class="pk-more"></button></div>
   </div>
   <div id="hud"><span id="hico"></span><span id="hr"><span id="hbar" hidden><i></i></span><b id="htxt"></b></span></div>
   <div id="big">
-    <header id="head"><div class="hl"><button id="appback" title="Zurück" hidden></button><span id="tabname"></span><span id="clock"></span></div><nav id="nav"></nav><div class="hri"><button id="find" title="Suchen (Strg+Alt+Leertaste)"></button><button id="gear" title="Einstellungen"></button></div></header>
-    <section id="search"><input id="findin" type="text" placeholder="App suchen, rechnen oder im Web suchen" spellcheck="false" autocomplete="off"><div id="findres"></div></section>
+    <header id="head"><div class="hl"><button id="appback" title="Back" hidden></button><span id="tabname"></span><span id="clock"></span></div><nav id="nav"></nav><div class="hri"><button id="find" title="Search (Ctrl+Alt+Space)"></button><button id="gear" title="Settings"></button></div></header>
+    <section id="search"><input id="findin" type="text" placeholder="Find apps, calculate or search the web" spellcheck="false" autocomplete="off"><div id="findres"></div></section>
     <section id="home">
       <div class="wrow">
-        <div class="card hero" id="wclock"><div id="hello" class="dim">Hallo</div><div id="bigtime">--:--</div><div id="date" class="dim"></div><div id="hwx"></div></div>
-        <div class="card" id="hmusic"><img id="hcover" alt=""><div><div id="htitle">Keine Wiedergabe</div><div id="hartist" class="dim"></div></div><div class="hprog"><i id="hprog"></i></div><div class="mbtns"></div></div>
+        <div class="card hero" id="wclock"><div id="hello" class="dim">Hello</div><div id="bigtime">--:--</div><div id="date" class="dim"></div><div id="hwx"></div></div>
+        <div class="card" id="hmusic"><img id="hcover" alt=""><div><div id="htitle">Nothing playing</div><div id="hartist" class="dim"></div></div><div class="hprog"><i id="hprog"></i></div><div class="mbtns"></div></div>
         <div class="grid" id="tiles"></div>
-        <div class="card vol"><input type="range" id="volume" max="100" title="Lautstärke"><span id="vtext">–</span><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/></svg></div>
+        <div class="card vol"><input type="range" id="volume" max="100" title="Volume"><span id="vtext">–</span><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/></svg></div>
       </div>
       <div class="wrow low">
-        <div class="card wnext"><div class="wh">Als Nächstes</div><div id="wnext"></div></div>
+        <div class="card wnext"><div class="wh">Up next</div><div id="wnext"></div></div>
         <div class="card wsys" id="wsys"><div class="ring" id="r_cpu"><b>–</b><span class="dim">CPU</span></div><div class="ring" id="r_ram"><b>–</b><span class="dim">RAM</span></div></div>
         <div class="card" id="timers"></div>
       </div>
@@ -383,68 +383,68 @@
     <section id="music"><div id="bg"></div>
       <div id="mbody">
         <div id="mleft"><img id="cover" alt="">
-          <div id="mtop"><div class="mname"><div id="title">Keine Wiedergabe</div><div id="artist" class="dim">Starte Musik oder ein Video</div></div><div id="wave"></div></div>
+          <div id="mtop"><div class="mname"><div id="title">Nothing playing</div><div id="artist" class="dim">Play some music or a video</div></div><div id="wave"></div></div>
         </div>
         <div id="mright"><div id="lylist"></div></div>
-        <div id="lyinfo" class="dim"><button id="lyearly">Text früher</button><span id="lymsg"></span><button id="lylate">Text später</button></div>
+        <div id="lyinfo" class="dim"><button id="lyearly">Lyrics earlier</button><span id="lymsg"></span><button id="lylate">Lyrics later</button></div>
       </div>
       <div id="mfoot">
         <div class="row" id="mseek"><span id="pos" class="dim">0:00</span><input type="range" id="seek" value="0"><span id="dur" class="dim">0:00</span></div>
         <div class="mline"><div class="row ctrl" id="ctrl"></div>
-          <div class="row" id="mvrow"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input type="range" id="mvol" max="100" title="Lautstärke"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div></div>
+          <div class="row" id="mvrow"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg><input type="range" id="mvol" max="100" title="Volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div></div>
       </div>
     </section>
     <section id="weather">
-      <div class="card whero"><div id="city"></div><div class="wnow"><span id="temp">–°</span><span id="wicon"></span></div><div id="cond">Lädt …</div><div id="hilo"></div><div id="wchips"></div><span id="now" hidden></span></div>
+      <div class="card whero"><div id="city"></div><div class="wnow"><span id="temp">–°</span><span id="wicon"></span></div><div id="cond">Loading …</div><div id="hilo"></div><div id="wchips"></div><span id="now" hidden></span></div>
       <div class="card" id="hours"></div>
       <div class="card days" id="days"></div>
     </section>
     <section id="clip">
-      <div class="row"><span class="dim" style="flex:1">Klicken zum Kopieren</span><button id="clear">Leeren</button></div>
-      <div id="clips"><span class="dim">Noch nichts kopiert</span></div>
+      <div class="row"><span class="dim" style="flex:1">Click to copy</span><button id="clear">Clear</button></div>
+      <div id="clips"><span class="dim">Nothing copied yet</span></div>
     </section>
     <section id="calendar">
       <div class="card" id="calmain">
-        <div class="row"><button id="cprev">‹</button><b id="cmonth" style="flex:1;text-align:center"></b><button id="ctoday">Heute</button><button id="cnext">›</button></div>
+        <div class="row"><button id="cprev">‹</button><b id="cmonth" style="flex:1;text-align:center"></b><button id="ctoday">Today</button><button id="cnext">›</button></div>
         <div id="cgrid"></div>
       </div>
-      <div class="card" id="calside"><div id="cday"></div><textarea id="cnote" spellcheck="false" placeholder="Notiz …"></textarea><div class="wh">Demnächst</div><div id="cup"></div></div>
+      <div class="card" id="calside"><div id="cday"></div><textarea id="cnote" spellcheck="false" placeholder="Note …"></textarea><div class="wh">Upcoming</div><div id="cup"></div></div>
     </section>
     <section id="system">
       <div class="mon" id="mon"></div>
-      <div class="card row"><span class="dim">Netz</span><span id="netd" class="netv">↓ –</span><span id="netu" class="netv">↑ –</span><span class="dim" style="margin-left:auto">Laufzeit</span><span id="uptime" style="font-weight:600">–</span></div>
+      <div class="card row"><span class="dim">Network</span><span id="netd" class="netv">↓ –</span><span id="netu" class="netv">↑ –</span><span class="dim" style="margin-left:auto">Uptime</span><span id="uptime" style="font-weight:600">–</span></div>
     </section>
     <section id="tools">
       <div id="appgrid"></div>
       <div class="pane" id="p_act"><div id="acts"></div></div>
-      <div class="pane" id="p_calc"><div class="line"><input type="text" class="tin" id="cin" placeholder="z. B. 12,5 * (3 + 4)" spellcheck="false"><span id="cout" title="Klicken zum Kopieren"></span></div><div id="keys"></div></div>
-      <div class="pane" id="p_todo"><div class="line"><input type="text" class="tin" id="todoin" placeholder="Neue Aufgabe + Enter"></div><div class="list" id="todolist"></div></div>
-      <div class="pane" id="p_rem"><div class="chips" id="health"></div><div class="line"><input type="text" class="tin" id="remtext" placeholder="Woran erinnern?"><input type="text" class="tin" id="remwhen" placeholder="14:30 oder Min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
+      <div class="pane" id="p_calc"><div class="line"><input type="text" class="tin" id="cin" placeholder="e.g. 12.5 * (3 + 4)" spellcheck="false"><span id="cout" title="Click to copy"></span></div><div id="keys"></div></div>
+      <div class="pane" id="p_todo"><div class="line"><input type="text" class="tin" id="todoin" placeholder="New task + Enter"></div><div class="list" id="todolist"></div></div>
+      <div class="pane" id="p_rem"><div class="chips" id="health"></div><div class="line"><input type="text" class="tin" id="remtext" placeholder="Remind you of what?"><input type="text" class="tin" id="remwhen" placeholder="14:30 or min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
       <div class="pane" id="p_focus"><div class="big" id="pomotext"></div><div class="dim" id="pomoinfo" style="text-align:center"></div><button id="pomobtn" style="align-self:center;padding:10px 26px"></button></div>
-      <div class="pane" id="p_rnd"><div class="big" id="rand">🎲</div><div class="line" style="justify-content:center"><button id="coin">🪙 Münze</button><button id="dice">🎲 Würfel</button><button id="pass">🔑 Passwort kopieren</button></div></div>
+      <div class="pane" id="p_rnd"><div class="big" id="rand">🎲</div><div class="line" style="justify-content:center"><button id="coin">🪙 Coin</button><button id="dice">🎲 Dice</button><button id="pass">🔑 Copy password</button></div></div>
       <div class="pane" id="p_mix"><div class="list" id="mixlist"></div></div>
-      <div class="pane" id="p_fav"><div class="line"><input type="text" class="tin" id="favurl" placeholder="Webseite + Enter, z. B. youtube.com" spellcheck="false"><button id="favadd">＋ Programm</button></div><div id="favgrid"></div></div>
+      <div class="pane" id="p_fav"><div class="line"><input type="text" class="tin" id="favurl" placeholder="Website + Enter, e.g. youtube.com" spellcheck="false"><button id="favadd">＋ Program</button></div><div id="favgrid"></div></div>
       <div class="pane" id="p_time"><div class="line"><b id="tsum" style="flex:1;font-size:16px"></b><span class="dim" id="tweek"></span></div><div class="list bars" id="tlist"></div></div>
-      <div class="pane" id="p_game"><div class="chips" id="gamenav"><button data-g="snake">🐍 Snake</button><button data-g="ttt">⭕ Tic-Tac-Toe</button><button data-g="react">⚡ Reaktion</button></div>
-        <div class="center game" id="g_snake"><canvas id="snake" width="416" height="160"></canvas><div class="line"><span class="dim" id="score"></span><button id="snakebtn">Start</button><span class="dim">Pfeiltasten</span></div></div>
+      <div class="pane" id="p_game"><div class="chips" id="gamenav"><button data-g="snake">🐍 Snake</button><button data-g="ttt">⭕ Tic-Tac-Toe</button><button data-g="react">⚡ Reaction</button></div>
+        <div class="center game" id="g_snake"><canvas id="snake" width="416" height="160"></canvas><div class="line"><span class="dim" id="score"></span><button id="snakebtn">Start</button><span class="dim">Arrow keys</span></div></div>
         <div class="center game" id="g_ttt"><div id="ttt"></div><span class="dim" id="tttinfo"></span></div>
-        <div class="center game" id="g_react"><button id="react">Klicken zum Start</button></div></div>
-      <div class="pane" id="p_world"><div id="cities"></div><div class="center"><span class="dim" id="cdname"></span><div id="cdleft"></div></div><div class="line"><input type="text" class="tin" id="cdtitle" placeholder="Name, z. B. Urlaub"><input type="date" class="tin" id="cddate" style="flex:0 0 140px;color-scheme:dark"><button id="cdset">OK</button><button id="cdfx">🎆</button></div></div>
-      <div class="pane" id="p_pick"><div class="line" style="justify-content:center"><button id="pickbtn" style="padding:10px 22px">🎨 Farbe aufnehmen</button></div><div class="list" id="collist"></div></div>
+        <div class="center game" id="g_react"><button id="react">Click to start</button></div></div>
+      <div class="pane" id="p_world"><div id="cities"></div><div class="center"><span class="dim" id="cdname"></span><div id="cdleft"></div></div><div class="line"><input type="text" class="tin" id="cdtitle" placeholder="Name, e.g. Holiday"><input type="date" class="tin" id="cddate" style="flex:0 0 140px;color-scheme:dark"><button id="cdset">OK</button><button id="cdfx">🎆</button></div></div>
+      <div class="pane" id="p_pick"><div class="line" style="justify-content:center"><button id="pickbtn" style="padding:10px 22px">🎨 Pick color</button></div><div class="list" id="collist"></div></div>
     </section>
     <section id="shelf">
-      <div class="line"><span class="dim" style="flex:1">Ziehen zum Ablegen, anklicken zum Öffnen</span><button id="shelfadd">＋ Datei</button><button id="shelfclear">Leeren</button></div>
+      <div class="line"><span class="dim" style="flex:1">Drag to drop, click to open</span><button id="shelfadd">＋ File</button><button id="shelfclear">Clear</button></div>
       <div class="list drop" id="shelflist"></div>
     </section>
     <section id="inbox">
-      <div class="row"><span class="dim" style="flex:1">Verpasste App-Nachrichten</span><button id="inboxclear">Leeren</button></div>
-      <div id="inboxlist"><span class="dim">Keine Nachrichten</span></div>
+      <div class="row"><span class="dim" style="flex:1">Missed app messages</span><button id="inboxclear">Clear</button></div>
+      <div id="inboxlist"><span class="dim">No messages</span></div>
     </section>
-    <section id="notes"><textarea id="note" placeholder="Schnelle Notiz …" spellcheck="false"></textarea></section>
+    <section id="notes"><textarea id="note" placeholder="Quick note …" spellcheck="false"></textarea></section>
   </div>
 </div>
   <div id="act" hidden><span id="aico"></span><span id="atxt"></span><span id="abar"><i></i></span></div>
-  <div id="tip" hidden><b>Willkommen!</b> Zieh die Pille, um sie zu verschieben. <b>Strg+Alt+I</b> öffnet sie überall, das Zahnrad die Einstellungen.</div>
+  <div id="tip" hidden><b>Welcome!</b> Drag the pill to move it. <b>Ctrl+Alt+I</b> opens it anywhere, the gear opens the settings.</div>
   <svg id="garland"></svg>
   <div id="bubbles">
     <div class="bub" id="bCall" hidden><span class="app" id="capp"></span><span id="cdur"></span><svg class="micon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div>
@@ -453,28 +453,29 @@
     <div class="bub" id="bmusic" hidden><img id="bcover" alt=""><span id="btitle"></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
 </div>
+<script src="i18n.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  const bridge = window.api; // nicht "api" nennen: kollidiert mit dem contextBridge-Global
+  const bridge = window.api; // don't call it "api": clashes with the contextBridge global
   const box = $('island'), wrap = $('wrap');
   const store = {
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
   };
-  const arts = new Map(), badArt = new Set(), askedArt = new Set();   // Cover je Lied
+  const arts = new Map(), badArt = new Set(), askedArt = new Set();   // Cover per song
   const keepArt = (k, v) => { arts.set(k, v); if (arts.size > 30) arts.delete(arts.keys().next().value); };
   document.addEventListener('error', e => {
     if (e.target.tagName !== 'IMG') return;
-    if (lastArt && e.target.getAttribute('src') === lastArt) { badArt.add(lastArt); arts.delete(lastKey); askedArt.delete(lastKey); lastArt = ''; }   // nur das kaputte Cover verwerfen
+    if (lastArt && e.target.getAttribute('src') === lastArt) { badArt.add(lastArt); arts.delete(lastKey); askedArt.delete(lastKey); lastArt = ''; }   // only drop the broken cover
     e.target.removeAttribute('src');
   }, true);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
   const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', tools: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', shelf: 'M4 13h5l1 3h4l1-3h5M4 13l3-8h10l3 8v6H4z', inbox: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
-  const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
+  const TILES = [["wifi", "Wi-Fi", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Do not disturb", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Theme", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Display settings", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Sound", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Record", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Calculator", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Files", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Lock", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Alarm", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Camera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
-  const DOCK = ['home', 'music', 'weather', 'tools', 'inbox'];   // alle anderen Ansichten liegen unter "Apps"
-  const TABNAMES = { home: 'Start', music: 'Musik', weather: 'Wetter', calendar: 'Kalender', system: 'System', tools: 'Apps', shelf: 'Ablage', inbox: 'Nachrichten', clip: 'Zwischenablage', notes: 'Notizen', search: 'Suche' };
+  const DOCK = ['home', 'music', 'weather', 'tools', 'inbox'];   // all other views live under "Apps"
+  const TABNAMES = { home: 'Start', music: 'Music', weather: 'Weather', calendar: 'Calendar', system: 'System', tools: 'Apps', shelf: 'Shelf', inbox: 'Messages', clip: 'Clipboard', notes: 'Notes', search: 'Search' };
   $('nav').innerHTML = DOCK.map(k => `<button data-tab="${k}">${icon(TABS[k])}<span>${TABNAMES[k]}</span></button>`).join('') + '<span id="pill"></span>';
   $('gear').innerHTML = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'); $('appback').innerHTML = icon('M15 5l-7 7 7 7');
   $('ctrl').innerHTML = [['prev', 'M11.5 6l-9 6 9 6zM21.5 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M12.5 6l9 6-9 6zM2.5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
@@ -491,7 +492,7 @@
   }
   function header() {
     const tab = document.querySelector('section.on')?.id, sub = tab === 'tools' && $('tools').dataset.app;
-    const title = sub || (DOCK.includes(tab) ? '' : TABNAMES[tab] || '');   // Haupt-Tabs: Uhr wie in der iPhone-Statusleiste
+    const title = sub || (DOCK.includes(tab) ? '' : TABNAMES[tab] || '');   // Main tabs: clock like in the iPhone status bar
     $('tabname').textContent = title; $('clock').hidden = !!title; $('appback').hidden = !title;
   }
   $('appback').onclick = e => { e.stopPropagation(); document.querySelector('nav [data-tab=tools]').click(); };
@@ -519,7 +520,7 @@
   let drag = null, moved = false;
   $('small').onclick = () => { if (!moved) reveal(); };
   $('ios').onclick = () => { if (!moved) reveal(); };
-  // Gesten auf der Kapsel: Mausrad = Lautstärke, Mittelklick = Play/Pause
+  // Capsule gestures: mouse wheel = volume, middle click = play/pause
   $('ios').addEventListener('wheel', e => { if (cfg.gestures === false) return; e.preventDefault(); const v = Math.min(100, Math.max(0, (lastVol ?? 50) + (e.deltaY < 0 ? 5 : -5))); lastVol = v; bridge?.volume(v); act(v ? '🔊' : '🔇', v + '%', v); }, { passive: false });
   $('peek').addEventListener('wheel', e => { if (cfg.gestures === false) return; e.preventDefault(); lastVol = Math.min(100, Math.max(0, (lastVol ?? 50) + (e.deltaY < 0 ? 5 : -5))); bridge?.volume(lastVol); }, { passive: false });
   $('ios').addEventListener('auxclick', e => { if (e.button === 1 && cfg.gestures !== false) { e.preventDefault(); bridge?.media('play'); } });
@@ -542,25 +543,25 @@
   $('wclock').onclick = e => show(e.target.closest('#hwx') ? 'weather' : 'calendar');
   $('wsys').onclick = () => show('system');
   $('bmusic').onclick = () => peekCard('music'); $('bTimer').onclick = () => peekCard('timer');
-  // App-Nachrichten: iPhone-Banner, bei anderen Designs als Einblendung
+  // App notifications: iPhone banner, a popup in other themes
   let nTimer, curApp = '', appIcons = {};
   let nHide;
   const hideNotif = () => { box.classList.remove('notif'); clearTimeout(nHide); nHide = setTimeout(() => { if (!box.classList.contains('notif')) $('nb').hidden = true; }, 400); };
   function fillIcon(data) { const im = $('nbi'); if (data && !$('nbi').dataset.own) { im.src = data; im.hidden = false; $('nbl').hidden = true; } }
   bridge?.on('icon', i => { appIcons[i.appId] = i.data; if (i.appId === curApp) fillIcon(i.data); });
-  // Verlauf: auch verpasste Nachrichten bleiben (nur im Arbeitsspeicher) und zeigen eine Zahl am Glocken-Symbol
+  // History: missed notifications stay too (in memory only) and show a count on the bell icon
   const inboxLog = []; let unread = 0;
   const updateBadge = () => { const b = document.querySelector('[data-tab=inbox]'); if (b) b.dataset.n = unread > 9 ? '9+' : unread || ''; };
   function renderInbox() {
     const el = $('inboxlist'); el.textContent = '';
-    if (!inboxLog.length) { const s = document.createElement('span'); s.className = 'dim'; s.textContent = 'Keine Nachrichten'; el.append(s); return; }
+    if (!inboxLog.length) { const s = document.createElement('span'); s.className = 'dim'; s.textContent = 'No messages'; el.append(s); return; }
     for (const n of inboxLog) {
       const d = document.createElement('div'); d.className = 'ib';
       const ic = document.createElement('span'); ic.className = 'ibi'; const src = n.img || n.icon || appIcons[n.appId];
       if (src) ic.style.backgroundImage = `url("${src}")`; else ic.textContent = (n.app || '?')[0];
       const t = document.createElement('span'); t.className = 'ibt'; const h = document.createElement('b'); h.textContent = n.title;
       const b = document.createElement('span'); b.className = 'dim'; b.textContent = n.body || ''; t.append(h, b);
-      const m = document.createElement('span'); m.className = 'dim ibm'; m.textContent = n.app + ' · ' + new Date(n.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      const m = document.createElement('span'); m.className = 'dim ibm'; m.textContent = n.app + ' · ' + new Date(n.at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
       if (n.path) { d.style.cursor = 'pointer'; d.onclick = () => bridge?.revealFile(n.path); }
       d.append(ic, t, m); el.append(d);
     }
@@ -572,8 +573,8 @@
     inboxLog.unshift({ ...n, at: Date.now() }); inboxLog.length = Math.min(inboxLog.length, 30);
     const viewing = box.classList.contains('open') && $('inbox').classList.contains('on');
     if (!viewing) unread++; updateBadge(); if (viewing) renderInbox();
-    if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // Erinnerungen auch bei offener Insel zeigen
-    if (n.silent || box.matches('.open,.peek')) return;   // Ruhemodus oder Insel schon offen: kein Banner
+    if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // show reminders even while the island is open
+    if (n.silent || box.matches('.open,.peek')) return;   // do not disturb or island already open: no banner
     box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
     const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
     $('nbapp').textContent = n.app; $('nbtitle').textContent = n.title; $('nbbody').textContent = n.body || '';
@@ -599,12 +600,12 @@
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function tick() {
     const now = new Date();
-    const fmt = sec => now.toLocaleTimeString(cfg.hour12 ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit', ...(sec && { second: '2-digit' }), hour12: !!cfg.hour12 });
+    const fmt = sec => now.toLocaleTimeString(cfg.hour12 ? 'en-US' : LOCALE, { hour: '2-digit', minute: '2-digit', ...(sec && { second: '2-digit' }), hour12: !!cfg.hour12 });
     $('time').textContent = fmt(cfg.seconds); $('clock').textContent = fmt(false);
-    $('date').textContent = now.toLocaleDateString('de-DE', { weekday: 'long' }) + '\n' + now.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+    $('date').textContent = now.toLocaleDateString(LOCALE, { weekday: 'long' }) + '\n' + now.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
-    $('timer').textContent = end ? (left ? mmss(left) : 'Fertig!') : sw ? mmss((Date.now() - sw) / 1000) : '';
-    if (end && !left && !fired) { fired = true; act('⏰', 'Timer fertig'); if (cfg.beep) bridge?.beep(); }
+    $('timer').textContent = end ? (left ? mmss(left) : 'Done!') : sw ? mmss((Date.now() - sw) / 1000) : '';
+    if (end && !left && !fired) { fired = true; act('⏰', 'Timer finished'); if (cfg.beep) bridge?.beep(); }
     const call = calls.find(c => c.name === 'discord') || calls[0];
     const callOn = !!call;
     $('bCall').hidden = !callOn;
@@ -615,20 +616,20 @@
     }
     const cam = cams[0]; $('bCam').hidden = !cam;
     if (cam) { const ca = $('cpapp'); ca.hidden = !cam.icon; ca.className = 'app ' + (cam.icon ? 'img' : 'gen'); ca.style.backgroundImage = cam.icon ? `url(${cam.icon})` : ''; $('bCam').classList.toggle('noicon', !cam.icon); $('bCam').title = cam.name; }
-    $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Fertig!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
-    const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Gute Nacht' : hr < 11 ? 'Guten Morgen' : hr < 17 ? 'Guten Tag' : hr < 22 ? 'Guten Abend' : 'Gute Nacht';
+    $('bTimer').hidden = !end && !sw; $('btimer').textContent = end ? (left ? mmss(left) : 'Done!') : '⏱ ' + mmss((Date.now() - sw) / 1000);
+    const hr = now.getHours(); $('hello').textContent = hr < 5 ? 'Good night' : hr < 11 ? 'Good morning' : hr < 17 ? 'Good afternoon' : hr < 22 ? 'Good evening' : 'Good night';
     const wxNow = $('now').dataset.short || '', wxKey = $('now').dataset.icon + wxNow;
     if ($('wx').firstElementChild?.dataset.k !== wxKey) $('wx').innerHTML = wxNow ? WX($('now').dataset.icon, wxKey) + wxNow : '';
-    // iPhone-Kompaktansicht: wichtigste Aktivität links/rechts, die anderen als kleine Kapsel daneben
-    const acts = [(end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';   // der Anruf bleibt immer daneben
+    // iPhone compact view: the most important activity left/right, the others as a small capsule beside it
+    const acts = [(end || sw) && 'timer', musicOn && 'music'].filter(Boolean), p = acts[0] || 'none';   // the call always stays beside it
     document.body.dataset.p = p;
     const inside = cfg.actMode === 'inside';
     document.body.dataset.vis = inside ? acts.join(' ') : p; document.body.dataset.m = inside ? 'inside' : 'beside';
     document.body.style.setProperty('--n', inside ? Math.max(1, acts.length) : 1);
-    if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Fertig!') : mmss((Date.now() - sw) / 1000);
-    const mi = lastArt || appIcon;   // Cover, sonst Symbol der Musik-App, sonst nichts
+    if (p === 'timer') $('itx').textContent = end ? (left ? mmss(left) : 'Done!') : mmss((Date.now() - sw) / 1000);
+    const mi = lastArt || appIcon;   // cover, otherwise the music app's icon, otherwise nothing
     $('iart').hidden = !mi; if (mi && $('iart').getAttribute('src') !== mi) $('iart').src = mi;
-    for (const id of ['ibadge', 'pk-badge']) {   // kleines App-Symbol auf dem Cover
+    for (const id of ['ibadge', 'pk-badge']) {   // small app icon on the cover
       const b = $(id); b.hidden = !(lastArt && appIcon); if (!b.hidden && b.getAttribute('src') !== appIcon) b.src = appIcon;
     }
     $('bigtime').textContent = fmt(cfg.seconds); $('bigtime').classList.toggle('long', fmt(cfg.seconds).length > 5); const place = [wxNow, $('city').textContent, battery].filter(Boolean).join(' · ');
@@ -643,7 +644,7 @@
   $('volume').oninput = e => { $('vtext').textContent = e.target.value + '%'; paint(e.target); };
   $('seek').oninput = $('mvol').oninput = $('pk-seek').oninput = e => paint(e.target);
 
-  // Live-Aktivitäten: kleine Einblendung unter der Insel
+  // Live activities: small popup below the island
   let actTimer, lastVol = null;
   function act(ico, txt, bar, warn) {
     if (cfg.act === false) return;
@@ -657,7 +658,7 @@
     if (lastVol !== null && s.volume !== lastVol && dragging !== 'volume' && !box.matches('.open,.peek')) act(s.volume ? '🔊' : '🔇', s.volume + '%', s.volume);
     lastVol = s.volume;
   });
-  // Farbe des Covers färbt Glanz und Leuchten der Insel
+  // the cover color tints the island's shine and glow
   let artSrc = '';
   function artColor(src) {
     const root = document.documentElement;
@@ -677,7 +678,7 @@
     if (dragging !== 'mvol') { $('mvol').value = s.volume; paint($('mvol')); }
     if (dragging !== 'volume') { $('volume').value = s.volume; $('vtext').textContent = s.volume + '%'; paint($('volume')); }
     media = s.media;
-    if (media && media.app !== iconApp) { iconApp = media.app; appIcon = ''; }   // anderer Player: altes Symbol weg
+    if (media && media.app !== iconApp) { iconApp = media.app; appIcon = ''; }   // different player: remove the old icon
     if (media?.appicon) appIcon = media.appicon;
     if (s.sound === true) lastSoundTs = Date.now();
     soundKnown = s.sound === true || s.sound === false;
@@ -687,15 +688,15 @@
     box.classList.toggle('musicmode', !!media?.title && audible);
     $('mtitle').textContent = media?.title || '';
     $('bmusic').hidden = !audible;
-    $('title').textContent = media?.title || 'Keine Wiedergabe';
+    $('title').textContent = media?.title || 'Nothing playing';
     $('btitle').textContent = media?.title || '';
-    $('htitle').textContent = media?.title || 'Keine Wiedergabe'; $('hartist').textContent = media?.artist || '';
-    $('artist').textContent = media ? media.artist : 'Starte Musik oder ein Video';
+    $('htitle').textContent = media?.title || 'Nothing playing'; $('hartist').textContent = media?.artist || '';
+    $('artist').textContent = media ? media.artist : 'Play some music or a video';
     const key = media ? media.title + '|' + media.artist : '';
     lastKey = key;
     if (media?.art && !badArt.has(media.art)) keepArt(key, media.art);
     lastArt = arts.get(key) || '';
-    if (key && !lastArt && cfg.webCover !== false && !askedArt.has(key)) {   // Windows liefert keins: im Netz suchen
+    if (key && !lastArt && cfg.webCover !== false && !askedArt.has(key)) {   // Windows provides none: search online
       askedArt.add(key);
       const q = { title: media.title, artist: media.artist };
       setTimeout(async () => {
@@ -714,22 +715,22 @@
     paint($('pk-seek')); $('pk-pos').textContent = mmss(media?.pos || 0);
     document.querySelectorAll('[data-media=play] path').forEach(p => p.setAttribute('d', media?.playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5l11 7-11 7z'));
     $('pos').textContent = mmss(media?.pos || 0);
-    $('dur').textContent = $('pk-dur').textContent = media?.dur ? '-' + mmss(Math.max(0, media.dur - media.pos)) : '0:00';   // wie am iPhone: Restzeit
+    $('dur').textContent = $('pk-dur').textContent = media?.dur ? '-' + mmss(Math.max(0, media.dur - media.pos)) : '0:00';   // like on iPhone: remaining time
     $('hprog').style.width = (media?.dur ? Math.min(100, media.pos / media.dur * 100) : 0) + '%';
   });
 
   bridge?.on('clips', list => {
     $('clips').replaceChildren(...list.map(t => {
       const b = document.createElement('button');
-      b.textContent = t; b.onclick = () => { bridge.copy(t); b.classList.add('done'); b.dataset.t = t; b.textContent = '✓ Kopiert'; setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 900); };
+      b.textContent = t; b.onclick = () => { bridge.copy(t); b.classList.add('done'); b.dataset.t = t; b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 900); };
       return b;
     }));
   });
   $('clear').onclick = () => bridge?.clearClips();
 
-  // Wettercodes: https://open-meteo.com/en/docs
-  const sky = (c, day = 1) => c === 0 ? [day ? 'sun' : 'moon', 'Klar'] : c <= 2 ? [day ? 'partly' : 'mpartly', 'Leicht bewölkt'] : c === 3 ? ['cloud', 'Bewölkt'] : c <= 48 ? ['fog', 'Nebel'] : c <= 67 ? ['rain', 'Regen'] : c <= 77 ? ['snow', 'Schnee'] : c <= 82 ? ['rain', 'Schauer'] : c <= 86 ? ['snow', 'Schneeschauer'] : ['storm', 'Gewitter'];
-  // eigene Wettersymbole
+  // Weather codes: https://open-meteo.com/en/docs
+  const sky = (c, day = 1) => c === 0 ? [day ? 'sun' : 'moon', 'Sunny'] : c <= 2 ? [day ? 'partly' : 'mpartly', 'Partly cloudy'] : c === 3 ? ['cloud', 'Cloudy'] : c <= 48 ? ['fog', 'Fog'] : c <= 67 ? ['rain', 'Rain'] : c <= 77 ? ['snow', 'Snow'] : c <= 82 ? ['rain', 'Showers'] : c <= 86 ? ['snow', 'Snow showers'] : ['storm', 'Thunderstorm'];
+  // own weather icons
   const cloud = '<path class="cl" d="M9.5 26h13a6.5 6.5 0 0 0 .9-12.9 8.5 8.5 0 0 0-16.2 1.6A5.7 5.7 0 0 0 9.500 26z"/>';
   const sun = (x, y, r) => `<g stroke="#ffd60a" stroke-width="${r / 3}">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${x} ${y - r * 1.45}v${-r * .45}" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd60a"/>`;
   const moon = '<path fill="#dfe5ff" d="M19.5 4.5a12 12 0 1 0 8 19.500 10 10 0 0 1-8-19.500z"/>';
@@ -749,14 +750,14 @@
     $('temp').textContent = r(c.temperature_2m); $('city').textContent = place; $('cond').textContent = text; $('wicon').innerHTML = WX(ico);
     $('hilo').textContent = `H: ${r(d.temperature_2m_max[0])}  T: ${r(d.temperature_2m_min[0])}`;
     $('now').dataset.short = r(c.temperature_2m); $('now').dataset.icon = ico;
-    $('wchips').innerHTML = [['Gefühlt', r(c.apparent_temperature)], ['Feuchte', c.relative_humidity_2m + ' %'], ['Wind', Math.round(c.wind_speed_10m) + ' km/h'], ['Sonne', d.sunrise[0].slice(11) + '–' + d.sunset[0].slice(11)]].map(([n, v]) => `<span class="chip"><span class="dim">${n}</span>${v}</span>`).join('');
+    $('wchips').innerHTML = [['Feels like', r(c.apparent_temperature)], ['Humidity', c.relative_humidity_2m + ' %'], ['Wind', Math.round(c.wind_speed_10m) + ' km/h'], ['Sun', d.sunrise[0].slice(11) + '–' + d.sunset[0].slice(11)]].map(([n, v]) => `<span class="chip"><span class="dim">${n}</span>${v}</span>`).join('');
     const h0 = Math.max(0, w.hourly.time.findIndex(x => x >= c.time.slice(0, 13)));
-    $('hours').innerHTML = w.hourly.time.slice(h0, h0 + 8).map((x, i) => `<div><span>${i ? x.slice(11, 13) + ' Uhr' : 'Jetzt'}</span>${WX(sky(w.hourly.weather_code[h0 + i], w.hourly.is_day?.[h0 + i] ?? 1)[0])}${r(w.hourly.temperature_2m[h0 + i])}</div>`).join('');
-    // Balken: Spanne jedes Tages im Verhaeltnis zur ganzen Woche, Punkt = jetzt
+    $('hours').innerHTML = w.hourly.time.slice(h0, h0 + 8).map((x, i) => `<div><span>${i ? x.slice(11, 13) + ':00' : 'Now'}</span>${WX(sky(w.hourly.weather_code[h0 + i], w.hourly.is_day?.[h0 + i] ?? 1)[0])}${r(w.hourly.temperature_2m[h0 + i])}</div>`).join('');
+    // Bars: each day's range relative to the whole week, dot = now
     const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max), at = v => Math.min(100, Math.max(0, (v - lo) / Math.max(1, hi - lo) * 100));
     $('days').innerHTML = d.time.map((day, i) => {
       const min = d.temperature_2m_min[i], max = d.temperature_2m_max[i];
-      return `<div class="dr"><span>${i ? new Date(day + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }) : 'Heute'}</span>${WX(sky(d.weather_code[i])[0])}<em>${r(min)}</em><span class="tb"><i style="left:${at(min)}%;right:${100 - at(max)}%;--a:${tcol(min)};--b:${tcol(max)}"></i>${i ? '' : `<u style="left:${at(c.temperature_2m)}%"></u>`}</span><b>${r(max)}</b></div>`;
+      return `<div class="dr"><span>${i ? new Date(day + 'T12:00').toLocaleDateString(LOCALE, { weekday: 'short' }) : 'Today'}</span>${WX(sky(d.weather_code[i])[0])}<em>${r(min)}</em><span class="tb"><i style="left:${at(min)}%;right:${100 - at(max)}%;--a:${tcol(min)};--b:${tcol(max)}"></i>${i ? '' : `<u style="left:${at(c.temperature_2m)}%"></u>`}</span><b>${r(max)}</b></div>`;
     }).join('');
     document.querySelector('.whero').dataset.sky = k >= 95 ? 'storm' : (k >= 71 && k <= 77) || k === 85 || k === 86 ? 'snow' : k >= 51 ? 'rain' : !c.is_day ? 'night' : k >= 3 ? 'cloud' : 'clear';
   }
@@ -766,29 +767,29 @@
     clearTimeout(wxRetry);
     try {
       let p;
-      if (cfg.place.trim()) p = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(cfg.place.trim()))).json()).results?.[0];
-      else { const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json(); p = { latitude: g.latitude, longitude: g.longitude, name: g.city || g.region || 'Standort' }; }
-      if (!p) { $('cond').textContent = 'Ort nicht gefunden'; return; }
+      if (cfg.place.trim()) p = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=' + LOCALE.slice(0, 2) + '&name=' + encodeURIComponent(cfg.place.trim()))).json()).results?.[0];
+      else { const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json(); p = { latitude: g.latitude, longitude: g.longitude, name: g.city || g.region || 'Location' }; }
+      if (!p) { $('cond').textContent = 'Place not found'; return; }
       const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
       drawWeather(w, p.name);
       wxFail = 0; tick();
-    } catch { $('cond').textContent = 'Kein Internet'; wxRetry = setTimeout(weather, Math.min(300, 20 * 2 ** wxFail++) * 1000); }   // ohne Netz bald erneut versuchen (z. B. direkt nach dem Windows-Start)
+    } catch { $('cond').textContent = 'No internet'; wxRetry = setTimeout(weather, Math.min(300, 20 * 2 ** wxFail++) * 1000); }   // without network retry soon (e.g. right after Windows starts)
   }
 
 
 
 
-  // Welle im Player
+  // Wave in the player
   $('wave').innerHTML = Array.from({ length: 18 }, (_, i) => {
     const env = Math.sin((i + 1) / 19 * Math.PI) ** 0.8, r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
     return `<i style="--h:${Math.round(5 + env * (8 + r * 20))}px;--d:${(.45 + r * .6).toFixed(2)}s;--l:-${(r * 1.2).toFixed(2)}s"></i>`;
   }).join('');
 
-  // Einstellungen kommen aus dem Hauptprozess (eigenes Fenster)
+  // Settings come from the main process (own window)
   let cfg = { mode: 'hover', delay: 0, color: '#7c8cff', scale: 100, top: 8, opacity: 95, tiles: [], timers: [1, 5, 10, 25], place: '', beep: true, weather: true, battery: true, bubble: true, wave: true, cover: true };
   let prevKey = '';
   const THEMES = ['sunset', 'ocean', 'forest', 'matrix', 'gold', 'winter', 'cyber', 'dracula', 'lava', 'galaxy', 'carbon', 'synthwave', 'rosegold', 'nord', 'rainbow', 'custom', 'candy', 'sakura', 'graphite', 'midnight', 'berry', 'mint', 'ios26', 'p_orange', 'p_blue', 'p_silver', 'p_ultra', 'p_sage', 'p_rose'];
-  const LIGHT = ['candy', 'sakura', 'mint'];   // bauen auf "Hell" auf
+  const LIGHT = ['candy', 'sakura', 'mint'];   // build on top of "Light"
   const TILECOL = { wifi: '#0a84ff', bluetooth: '#0a84ff', focus: '#5e5ce6', display: '#ff9f0a', sound: '#ff375f', snip: '#30b0c7', record: '#ff453a', calc: '#ff9f0a', files: '#32ade6', tasks: '#30d158' };
   function applyCfg() {
     for (const k of ['weather', 'bubble', 'wave', 'cover', 'call', 'cam', 'act', 'notify']) document.body.classList.toggle('no-' + k, !cfg[k]);
@@ -804,11 +805,11 @@
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
-    $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stoppuhr">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stopp">${icon('M7 7h10v10H7z')}</button></div>`;
+    $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stopwatch">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stop">${icon('M7 7h10v10H7z')}</button></div>`;
     const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }
-  // Kalender mit Notizen pro Tag
+  // Calendar with notes per day
   let cal = new Date(); cal.setDate(1);
   const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
   let sel = todayKey();
@@ -816,9 +817,9 @@
   const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   function drawCal() {
     const y = cal.getFullYear(), m = cal.getMonth(), t = new Date(), ev = events();
-    $('cmonth').textContent = cal.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    $('cmonth').textContent = cal.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
     const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-    let cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<i class="dim wd">${d}</i>`).join('') + '<i></i>'.repeat(first);
+    let cells = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun.'].map(d => `<i class="dim wd">${d}</i>`).join('') + '<i></i>'.repeat(first);
     for (let d = 1; d <= days; d++) {
       const k = key(y, m, d), today = d === t.getDate() && m === t.getMonth() && y === t.getFullYear();
       cells += `<i class="day${today ? ' today' : ''}${ev[k] ? ' has' : ''}${k === sel ? ' sel' : ''}" data-d="${k}">${d}</i>`;
@@ -826,12 +827,12 @@
     $('cgrid').innerHTML = cells;
     const [sy, sm, sd] = sel.split('-').map(Number);
     if (document.activeElement !== $('cnote')) $('cnote').value = ev[sel] || '';
-    $('cday').textContent = new Date(sy, sm - 1, sd).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('cday').textContent = new Date(sy, sm - 1, sd).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
     drawUp();
   }
-  function drawUp() {   // die naechsten Notizen rechts
+  function drawUp() {   // the next notes on the right
     const ev = events(), next = Object.keys(ev).filter(k => k >= todayKey()).sort().slice(0, 3);
-    const none = Object.assign(document.createElement('span'), { className: 'dim', textContent: 'Nichts geplant' });
+    const none = Object.assign(document.createElement('span'), { className: 'dim', textContent: 'Nothing planned' });
     $('cup').replaceChildren(...(next.length ? next.map(k => { const b = document.createElement('button'), [, m, d] = k.split('-').map(Number); b.dataset.d = k; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = d + '.' + m + '.'; b.lastChild.textContent = ev[k]; return b; }) : [none]));
   }
   $('cgrid').onclick = e => { const d = e.target.dataset.d; if (d) { sel = d; drawCal(); } };
@@ -844,7 +845,7 @@
   drawCal();
   // System
   const card = (id, label, extra) => `<div class="mcard ${id}" id="c_${id}"><div class="mh"><span class="dim">${label}</span><span class="dim" id="s_${id}"></span></div><div class="mv" id="n_${id}">–</div><svg class="chart" viewBox="0 0 100 40" preserveAspectRatio="none"><defs><linearGradient id="g_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".4"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path id="a_${id}" fill="url(#g_${id})"/><polyline id="h_${id}"/></svg>${extra}</div>`;
-  $('mon').innerHTML = card('cpu', 'Prozessor', '<div class="cores" id="cores"></div>') + card('ram', 'Arbeitsspeicher', '<div class="mbar"><i id="b_ram"></i></div>');
+  $('mon').innerHTML = card('cpu', 'Processor', '<div class="cores" id="cores"></div>') + card('ram', 'Memory', '<div class="mbar"><i id="b_ram"></i></div>');
   const hist = { cpu: [], ram: [] }, N = 60;
   bridge?.on('sys', s => {
     for (const k of ['cpu', 'ram']) {
@@ -856,13 +857,13 @@
       $('c_' + k).classList.toggle('hot', s[k] >= 90);
     }
     for (const k of ['cpu', 'ram']) { const r = $('r_' + k); r.style.setProperty('--v', s[k]); r.firstElementChild.textContent = Math.round(s[k]) + '%'; }
-    $('s_cpu').textContent = s.cores + ' Kerne';
-    $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', ',') + ' von ' + s.ramTotal.toFixed(0) + ' GB';
+    $('s_cpu').textContent = s.cores + ' cores';
+    $('s_ram').textContent = s.ramUsed.toFixed(1).replace('.', DEC) + ' of ' + s.ramTotal.toFixed(0) + ' GB';
     $('b_ram').style.width = s.ram + '%';
     const cb = $('cores'); if (cb.children.length !== (s.perCore || []).length) cb.innerHTML = (s.perCore || []).map(() => '<i></i>').join('');
     (s.perCore || []).forEach((v, i) => cb.children[i].style.height = Math.max(3, v / 100 * 26) + 'px');
     const d = Math.floor(s.up / 86400), hh = Math.floor(s.up % 86400 / 3600), mm = Math.floor(s.up % 3600 / 60);
-    $('uptime').textContent = (d ? d + ' Tg ' : '') + hh + ' Std ' + mm + ' Min';
+    $('uptime').textContent = (d ? d + ' d ' : '') + hh + ' h ' + mm + ' Min';
   });
   document.querySelector('.mbtns').innerHTML = $('ctrl').innerHTML;
   $('gear').onclick = () => bridge?.openSettings();

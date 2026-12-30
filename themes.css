@@ -1,4 +1,4 @@
-/* Neue Designs: nur Variablen je Design, die Regeln darunter gelten fuer alle (body.themed) */
+/* New themes: only variables per theme, the rules below apply to all (body.themed) */
 body.themed { color: var(--t-fg, #fff); --accent: var(--t-acc); --art: var(--t-acc); --dim: color-mix(in srgb, var(--t-fg, #fff) 64%, transparent); --line: color-mix(in srgb, var(--t-fg, #fff) 16%, transparent); --card: color-mix(in srgb, var(--t-fg, #fff) 9%, transparent); }
 body.themed #island { background: var(--t-bg) !important; border: 1px solid var(--t-line) !important; box-shadow: 0 8px 26px var(--t-glow, #0009) !important; }
 body.themed #island.open { background: var(--t-open) !important; box-shadow: 0 24px 60px var(--t-glow, #000a) !important; }
@@ -19,25 +19,25 @@ body.style-winter { --t-acc: #a5d8ff; --t-line: #cfe8ff66; --t-glow: #4f8fd055; 
 body.style-cyber { --t-acc: #fcee0a; --t-fg: #f5fbff; --t-line: #fcee0a; --t-glow: #ff2a6d66; --t-bg: linear-gradient(100deg, #140016 70%, #3a0030); --t-open: linear-gradient(115deg, transparent 72%, #ff2a6d33 72% 76%, transparent 76%), #100014; }
 body.style-cyber #island, body.style-cyber .bub, body.style-cyber #act, body.style-cyber #island.open { border-radius: 5px !important; border-right: 4px solid #ff2a6d !important; }
 body.style-dracula { --t-acc: #bd93f9; --t-fg: #f8f8f2; --t-line: #6272a4; --t-on: #282a36; --t-bg: #282a36; --t-open: linear-gradient(180deg, #2d2f3d, #21222c); }
-/* Bonbon: baut auf "Hell" auf (beide Klassen aktiv) */
+/* Candy: builds on "Light" (both classes active) */
 body.style-candy { color: #4a1836; --accent: #ff4fa3 !important; --art: #ff4fa3; }
 body.style-candy #island, body.style-candy .bub, body.style-candy #act, body.style-candy #tip { background: linear-gradient(100deg, #ffe3f1, #e8e0ff) !important; color: #4a1836; border-color: #ff4fa366 !important; }
 body.style-candy #island.open { background: linear-gradient(160deg, #ffe0ef, #efe4ff 55%, #dff1ff) !important; }
 body.style-graphite { --t-acc: #ff9f0a; --t-line: #ffffff22; --t-bg: linear-gradient(170deg, #3a3a3f, #1b1b1f); --t-open: linear-gradient(170deg, #3a3a3f, #1b1b1f); }
 body.style-midnight { --t-acc: #6e8bff; --t-line: #6e8bff44; --t-glow: #1b2a8855; --t-bg: linear-gradient(100deg, #0a1030, #05060f); --t-open: radial-gradient(420px 230px at 80% 0, #3b5bff55, transparent 70%), linear-gradient(170deg, #0a1030, #05060f); }
 body.style-berry { --t-acc: #ff6fb5; --t-line: #ff6fb544; --t-glow: #a8105f55; --t-bg: linear-gradient(100deg, #2b0a3d, #5c1049); --t-open: radial-gradient(420px 240px at 90% 100%, #ff3d8166, transparent 70%), linear-gradient(165deg, #2b0a3d, #5c1049); }
-/* Minze: baut wie Bonbon auf "Hell" auf */
+/* Mint: builds on "Light" like Candy */
 body.style-mint { color: #0f3b30; --accent: #10b981 !important; --art: #10b981; }
 body.style-mint #island, body.style-mint .bub, body.style-mint #act, body.style-mint #tip { background: linear-gradient(100deg, #effff8, #d3f5e8) !important; color: #0f3b30; border-color: #10b98155 !important; }
 body.style-mint #island.open { background: linear-gradient(160deg, #effff8, #d3f5e8 60%, #d9efff) !important; }
 
-/* iOS 26: dunkles Glas, faerbt sich mit dem Albumcover */
+/* iOS 26: dark glass, takes the color of the album cover */
 body.style-ios26 { --t-acc: color-mix(in srgb, var(--amb, #4aa3ff) 55%, #fff); --t-on: #000; --t-line: #ffffff24; --t-glow: #000b; --t-bg: #000;
   --t-open: radial-gradient(520px 270px at 10% -25%, color-mix(in srgb, var(--amb, #2a3d70) 48%, transparent), transparent 70%), #000; }
 body.style-ios26 .card, body.style-ios26 .mcard { border: 0 !important; box-shadow: inset 0 1px 0 #ffffff14 !important; border-radius: 22px; }
 body.style-ios26 nav { background: #ffffff14; box-shadow: inset 0 1px 0 #ffffff14; }
 body.style-ios26 #pill { background: #ffffff2b; box-shadow: inset 0 1px 0 #ffffff33; }
-/* iPhone-Farben: schwarze Insel im farbigen Metallrahmen */
+/* iPhone colors: black island in a colored metal frame */
 body.style-p_orange { --r1: #ff9a52; --r2: #8a3a08; --t-acc: #ff8a3d; }
 body.style-p_blue { --r1: #6f8fd0; --r2: #141f45; --t-acc: #7ea2ff; }
 body.style-p_silver { --r1: #f4f5f7; --r2: #6f747c; --t-acc: #e3e6ea; }

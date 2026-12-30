@@ -1,4 +1,4 @@
-﻿# Dauerprozess: liest Befehle von stdin, meldet Medien und Lautstärke als JSON-Zeilen
+﻿# Long-running process: reads commands from stdin, reports media and volume as JSON lines
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -47,11 +47,11 @@ public static class Win {
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
   public struct RECT { public int L, T, R, B; }
-  // "pid|1" wenn das Fenster den ganzen Bildschirm füllt
+  // "pid|1" when the window fills the whole screen
   public static string Fg() {
     IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return "";
     uint pid; GetWindowThreadProcessId(h, out pid); RECT r; GetWindowRect(h, out r);
-    bool caption = (GetWindowLong(h, -16) & 0xC00000) == 0xC00000;   // normale Fenster haben eine Titelleiste, Spiele im Vollbild nicht
+    bool caption = (GetWindowLong(h, -16) & 0xC00000) == 0xC00000;   // normal windows have a title bar, fullscreen games don't
     bool full = !caption && r.L <= 0 && r.T <= 0 && r.R >= GetSystemMetrics(0) && r.B >= GetSystemMetrics(1);
     return pid + "|" + (full ? 1 : 0);
   }
@@ -62,7 +62,7 @@ public static class Win {
     var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
     return (IAudioEndpointVolume)o;
   }
-  // Lautester Ton, der gerade aus dem Standard-Lautsprecher kommt (0..1), -1 bei Fehler
+  // Loudest sound currently coming from the default speaker (0..1), -1 on error
   public static float Peak() {
     try {
       IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
@@ -70,7 +70,7 @@ public static class Win {
       float p; ((IAudioMeterInformation)o).GetPeakValue(out p); return p;
     } catch { return -1; }
   }
-  // Prozess-IDs mit aktivem Audio-Stream am Standardgeraet (flow 0 = Wiedergabe, 1 = Mikrofon); null bei Fehler
+  // Process IDs with an active audio stream on the default device (flow 0 = playback, 1 = microphone); null on error
   public static string Sessions(int flow, int role) {
     var sb = new System.Text.StringBuilder();
     try {
@@ -89,7 +89,7 @@ public static class Win {
   [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT v);
-  // Name des Standard-Ausgabegeraets (z. B. "Kopfhoerer (AirPods)"), leer bei Fehler
+  // Name of the default output device (e.g. "Headphones (AirPods)"), empty on error
   public static string DeviceName() {
     try {
       IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
@@ -99,7 +99,7 @@ public static class Win {
       string s = v.vt == 31 ? Marshal.PtrToStringUni(v.p) : ""; PropVariantClear(ref v); return s;
     } catch { return ""; }
   }
-  // Mikrofon: Standardgeraet fuer Aufnahme (0) und fuer Anrufe (2)
+  // Microphone: default device for recording (0) and for calls (2)
   static IAudioEndpointVolume Mic(int role) {
     IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(1, role, out d);
     var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
@@ -110,7 +110,7 @@ public static class Win {
     bool m = MicMuted() == 1;
     foreach (int role in new[] { 0, 2 }) { try { Mic(role).SetMute(!m, IntPtr.Zero); } catch {} }
   }
-  // Lautstaerke je Programm: alle Ton-Sitzungen des Standard-Ausgabegeraets
+  // Volume per program: all audio sessions of the default output device
   delegate void SessionFn(uint pid, ISimpleAudioVolume v);
   static void EachSession(SessionFn fn) {
     IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
@@ -166,7 +166,7 @@ function Cover($thumb) {
   "data:$mime;base64," + [Convert]::ToBase64String($bytes)
 }
 
-# Symbol der App, die das Mikrofon nutzt (aus der installierten Programmdatei, z.B. Discord.exe)
+# Icon of the app using the microphone (from the installed program file, e.g. Discord.exe)
 $iconCache = @{}
 function IconOf($n, $path) {
   if ($iconCache.ContainsKey($n)) { return $iconCache[$n] }
@@ -203,7 +203,7 @@ function PickSession {
   $cur
 }
 
-# Symbol der Musik-App: Store-App-Logo, sonst Programmdatei, sonst das Programm, das gerade Ton ausgibt
+# Icon of the music app: store app logo, otherwise program file, otherwise the program currently playing sound
 function MediaIcon($aumid, $name) {
   if ($iconCache.ContainsKey($aumid)) { return $iconCache[$aumid] }
   $res = ''
@@ -218,7 +218,7 @@ function MediaIcon($aumid, $name) {
     }
     if (-not $res) { $res = IconOf $name $null }
     if (-not $res) {
-      # Kennung ist nicht immer der Prozessname (z.B. Firefox): unter den Programmen mit Ton suchen
+      # The id is not always the process name (e.g. Firefox): search among the programs with sound
       $procs = @(@(foreach ($role in 0, 1) { foreach ($id in ("$([Win]::Sessions(0, $role))" -split ';')) { if ($id) { Get-Process -Id ([int]$id) -ErrorAction SilentlyContinue } } }) | Where-Object { $_.ProcessName -notmatch $micSkip })
       $low = $aumid.ToLower()
       $hit = $procs | Where-Object { $_.ProcessName.Length -gt 2 -and $low.Contains($_.ProcessName.ToLower()) } | Select-Object -First 1
@@ -244,13 +244,13 @@ $mixOn = $false; $lastMix = ''; $mixNext = [DateTime]::MinValue
 $camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
 while ($true) {
   if ($line.Wait(50)) {
-    if ($null -eq $line.Result) { break }   # App beendet
+    if ($null -eq $line.Result) { break }   # app closed
     $cmd, $arg = $line.Result -split ' '
     $s = PickSession
     switch ($cmd) {
       'vol'  { [Win]::Set([float]$arg / 100) }
       'key'  {
-        # Play/Pause und Weiter gehen an den angezeigten Player, nicht an irgendeinen
+        # Play/pause and next go to the shown player, not just any
         if ($s -and "$arg" -eq '179') { $null = $s.TryTogglePlayPauseAsync() }
         elseif ($s -and "$arg" -eq '176') { $null = $s.TrySkipNextAsync() }
         elseif ($s -and "$arg" -eq '177') { $null = $s.TrySkipPreviousAsync() }
@@ -284,7 +284,7 @@ while ($true) {
     $name = if ($pidStr) { (Get-Process -Id ([int]$pidStr) -ErrorAction SilentlyContinue).ProcessName } else { '' }
     [Console]::WriteLine((@{ fg = @{ name = "$name".ToLower(); full = ($full -eq '1') } } | ConvertTo-Json -Compress -Depth 3))
   }
-  # Lautstaerke, Play/Pause und Spulen sofort melden, nicht erst beim naechsten Sekundentakt
+  # Report volume, play/pause and seeking immediately, not only on the next one-second tick
   $m = PickSession
   $quick = "$([math]::Round([Win]::Get() * 100))|$(if ($m) { $m.SourceAppUserModelId; $m.GetPlaybackInfo().PlaybackStatus; $m.GetTimelineProperties().LastUpdatedTime.Ticks })"
   if ($quick -ne $lastQuick) { $lastQuick = $quick; $next = [DateTime]::Now }
@@ -292,7 +292,7 @@ while ($true) {
   if ($cs -ne $lastClipSeq) { if ($null -ne $lastClipSeq) { [Console]::WriteLine('{"clip":true}') }; $lastClipSeq = $cs }
   $pk = [Win]::Peak()
   if ($pk -lt 0) { $soundOk = $false } else { $soundOk = $true; if ($pk -gt 0.0005) { $lastSound = [DateTime]::Now } }
-  # Apps, die gerade das Mikrofon benutzen (Anrufe): Windows merkt sich Start und Ende der Nutzung
+  # Apps currently using the microphone (calls): Windows remembers start and end of use
   if ([DateTime]::Now -ge $micNext) {
     $micNext = [DateTime]::Now.AddSeconds(2)
     $best = @{}; $bestPath = @{}; $dbg = @()
@@ -307,12 +307,12 @@ while ($true) {
           $since = ([DateTimeOffset][DateTime]::FromFileTimeUtc($st)).ToUnixTimeMilliseconds()
           $dbg += "$n start=$since stop=$sp"
           if ($n -match $micSkip) { continue }
-          # mehrere Versionen derselben App (z.B. app-1.0.x): die neueste Nutzung zaehlt
+          # several versions of the same app (e.g. app-1.0.x): the latest use counts
           if (-not $best.ContainsKey($n) -or $best[$n] -lt $since) { $best[$n] = $since; $bestPath[$n] = ($k.PSChildName -replace '#', '\') }
         }
       }
     } catch { $dbg += "fehler: $($_.Exception.Message)" }
-    # genauer: welche Programme haben gerade wirklich einen offenen Mikrofon-Stream (Windows-Audiositzungen)
+    # more precise: which programs really have an open microphone stream right now (Windows audio sessions)
     $capOk = $false; $live = @{}
     try {
       $pids = @()
@@ -341,7 +341,7 @@ while ($true) {
     $json = ConvertTo-Json -Compress -Depth 3 -InputObject @{ mic = @($apps); dbg = ($dbg -join '; ') }
     if ($json -ne $lastMic) { $lastMic = $json; [Console]::WriteLine($json) }
   }
-  # Kamera in Benutzung: gleiche Windows-Eintraege wie beim Mikrofon (gruener Punkt wie beim iPhone)
+  # Camera in use: same Windows entries as for the microphone (green dot like on iPhone)
   if ([DateTime]::Now -ge $camNext) {
     $camNext = [DateTime]::Now.AddSeconds(3)
     $cams = @()
@@ -362,7 +362,7 @@ while ($true) {
     $cj = ConvertTo-Json -Compress -Depth 3 -InputObject @{ cam = @($cams) }
     if ($cj -ne $lastCam) { $lastCam = $cj; [Console]::WriteLine($cj) }
   }
-  # Netzwerk-Tempo nur messen, solange die Insel offen ist
+  # Only measure network speed while the island is open
   if ($netOn -and [DateTime]::Now -ge $netNext) {
     $netNext = [DateTime]::Now.AddSeconds(2)
     $rx = 0L; $tx = 0L
@@ -379,7 +379,7 @@ while ($true) {
       $netLast = @{ t = $now; rx = $rx; tx = $tx }
     } catch {}
   }
-  # Lautstaerke-Mixer nur, solange er angezeigt wird
+  # Volume mixer only while it is shown
   if ($mixOn -and [DateTime]::Now -ge $mixNext) {
     $mixNext = [DateTime]::Now.AddSeconds(1)
     $groups = [ordered]@{}
@@ -388,7 +388,7 @@ while ($true) {
       $part = $e -split '\|'; $id = [int]$part[0]
       $proc = $null; if ($id) { $proc = Get-Process -Id $id }
       if ($id -and -not $proc) { continue }
-      $name = if ($id) { $proc.ProcessName } else { 'Systemklänge' }
+      $name = if ($id) { $proc.ProcessName } else { 'System sounds' }
       if ($groups.Contains($name)) { $groups[$name].pids += ",$id"; continue }
       $ic = ''; if ($id) { $ic = IconOf $name $proc.Path }
       $groups[$name] = @{ name = $name; pids = "$id"; vol = [int]$part[1]; mute = ($part[2] -eq '1'); icon = "$ic" }
@@ -408,7 +408,7 @@ while ($true) {
     if ($p -and $p.Title) {
       $key = "$($p.Title)|$($p.Artist)"
       if ($key -ne $lastKey) { $art = ''; $lastKey = $key }
-      $due = [DateTime]::Now -ge $artNext   # alle 5 s neu lesen und senden: Vorschaubild kommt oft erst nach dem Titel
+      $due = [DateTime]::Now -ge $artNext   # read and send again every 5 s: the thumbnail often arrives after the title
       if ($due) { $artNext = [DateTime]::Now.AddSeconds(5) }
       if ($due -or -not $art) { $c = Cover $p.Thumbnail; if ($c) { $art = $c; $send = $true } }
       $appName = (("$($s.SourceAppUserModelId)" -split '[!\\/]')[-1] -replace '\.exe$', '').ToLower()

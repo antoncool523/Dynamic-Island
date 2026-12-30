@@ -1,9 +1,9 @@
-// Wie am iPhone: Live-Karten (Musik, Timer, Anruf) und Einblendungen direkt in der Insel. Laeuft zuletzt.
+// Like on iPhone: live cards (music, timer, call) and popups right inside the island. Runs last.
 (() => {
   const spk = 'M4 9h4l5-4v14l-5-4H4z', mic = 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4';
   const bell = 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0';
   document.querySelectorAll('#peek [data-media]').forEach(b => b.innerHTML = $('ctrl').querySelector(`[data-media=${b.dataset.media}]`).innerHTML);
-  document.querySelectorAll('#peek .pk-more').forEach(b => { b.innerHTML = icon('M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'); b.title = 'Alles anzeigen'; });
+  document.querySelectorAll('#peek .pk-more').forEach(b => { b.innerHTML = icon('M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'); b.title = 'Show all'; });
   $('pk-mute').innerHTML = icon(spk + 'M17 9l5 6M22 9l-5 6');
   $('pk-x').innerHTML = icon('M7 7l10 10M17 7L7 17');
   $('pk-mic').innerHTML = icon(mic);
@@ -11,11 +11,11 @@
   const paintPeek = () => {
     if (!box.classList.contains('peek')) return;
     const left = end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : 0;
-    $('pk-left').textContent = end ? (left ? mmss(left) : 'Fertig!') : sw ? mmss((Date.now() - sw) / 1000) : '0:00';
+    $('pk-left').textContent = end ? (left ? mmss(left) : 'Done!') : sw ? mmss((Date.now() - sw) / 1000) : '0:00';
     $('pk-plus').hidden = !end;
     const ca = $('capp'), name = $('bCall').title;
     $('pk-capp').className = ca.className; $('pk-capp').style.backgroundImage = ca.style.backgroundImage;
-    $('pk-cname').textContent = name ? name[0].toUpperCase() + name.slice(1) : 'Anruf'; $('pk-cdur').textContent = $('cdur').textContent;
+    $('pk-cname').textContent = name ? name[0].toUpperCase() + name.slice(1) : 'Call'; $('pk-cdur').textContent = $('cdur').textContent;
     $('pk-mic').classList.toggle('off', document.querySelector('#bCall .micon').classList.contains('off'));
   };
   setInterval(paintPeek, 500);
@@ -25,7 +25,7 @@
     box.classList.remove('notif', 'hud', 'open'); $('tip').hidden = true;
     box.dataset.t = type; box.classList.add('peek'); bridge?.openState(true); bridge?.hover(true); paintPeek();
   };
-  // Maus oder Klick auf die Kapsel: laeuft etwas, kommt erst die Karte, sonst das ganze Fenster
+  // Hover or click on the capsule: if something is active the card comes first, otherwise the whole window
   window.reveal = () => {
     if (box.classList.contains('open') || box.classList.contains('peek')) return;
     const p = document.body.dataset.p;
@@ -42,17 +42,17 @@
   $('pk-plus').onclick = () => { end += 60000; fired = false; tick(); paintPeek(); };
   $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
 
-  // Liedtext: Zeile in Kapsel und Karte, Liste in der Musik-Ansicht. Woerter leuchten nur mit echten Wort-Zeiten.
+  // Lyrics: line in capsule and card, list in the music view. Words only light up with real word timing.
   let lyKey = '', lyLines = [], lyRes = {}, lyDur = 0, lySince = 0, lyAsked = true, lyBusy = false, lyShown = '', stateAt = 0, clock = 0, clockAt = Date.now(), listOf = null, lyCur = -1, lyShift = 0, nextT = 0;
-  const pos = () => media.dur > 0 ? media.pos + (media.playing ? (Date.now() - stateAt) / 1000 : 0) : clock;   // Player ohne Zeitleiste: selbst mitzaehlen
+  const pos = () => media.dur > 0 ? media.pos + (media.playing ? (Date.now() - stateAt) / 1000 : 0) : clock;   // player without a timeline: count ourselves
   const off = () => (cfg.lyOff || 0) / 10 + lyShift;
   const timedOk = () => !(lyRes.approx && cfg.lyExact !== false);
   const words = (el, [, text, w]) => el.replaceChildren(...(w?.length && cfg.wordlight ? w : [[-1e9, text || '♪']]).map(([t, s]) => { const x = document.createElement('span'); x.textContent = s; x.dataset.t = t; return x; }));
   const light = (el, p) => { for (const s of el.children) s.classList.toggle('on', p >= s.dataset.t); };
-  const shift = d => { lyShift = Math.round((lyShift + d) * 100) / 100; store.set('ly:' + lyKey, lyShift); lyDraw(); };   // Korrektur je Lied merken
+  const shift = d => { lyShift = Math.round((lyShift + d) * 100) / 100; store.set('ly:' + lyKey, lyShift); lyDraw(); };   // remember the correction per song
   $('lyearly').onclick = e => { e.stopPropagation(); shift(.25); };
   $('lylate').onclick = e => { e.stopPropagation(); shift(-.25); };
-  // ohne echte Wort-Zeiten: nach Silben auf die Dauer der Zeile verteilt
+  // without real word timing: spread over the line duration by syllables
   const estimate = lines => lines.map(([t, text, w], k) => {
     if (w?.length) return [t, text, w];
     const parts = text.match(/[\u3040-\u30ff\u4e00-\u9fff]\s*|[^\s\u3040-\u30ff\u4e00-\u9fff]+\s*/g) || [];
@@ -72,8 +72,8 @@
         return el;
       }));
     }
-    $('lymsg').textContent = n ? [lyRes.approx ? 'ohne Zeitangaben' : lyRes.other ? 'andere Fassung' : lyRes.word ? 'wortgenau' : cfg.wordlight ? 'Wörter geschätzt' : 'zeilengenau', lyShift && `${lyShift > 0 ? '+' : ''}${String(lyShift).replace('.', ',')} s`].filter(Boolean).join(' · ')
-      : cfg.lyrics === false ? 'Liedtext ist ausgeschaltet' : !media?.title ? '' : !lyAsked || lyBusy ? 'Liedtext wird gesucht …' : 'Kein Liedtext gefunden';
+    $('lymsg').textContent = n ? [lyRes.approx ? 'no timing' : lyRes.other ? 'other version' : lyRes.word ? 'word-exact' : cfg.wordlight ? 'words estimated' : 'line-exact', lyShift && `${lyShift > 0 ? '+' : ''}${String(lyShift).replace('.', ',')} s`].filter(Boolean).join(' · ')
+      : cfg.lyrics === false ? 'Lyrics are turned off' : !media?.title ? '' : !lyAsked || lyBusy ? 'Searching for lyrics …' : 'No lyrics found';
     $('lyinfo').classList.toggle('foot', n > 0);
     $('lyinfo').classList.toggle('fixed', !timedOk());
     $('mright').classList.toggle('static', n > 0 && !timedOk());
@@ -87,7 +87,7 @@
     let cur = '', i = -1, p = 0;
     if (lyKey && lyLines.length && media && timedOk()) {
       p = pos() + off();
-      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + .25) i++;   // .25 s voraus fuer das Einblenden
+      while (i + 1 < lyLines.length && lyLines[i + 1][0] <= p + .25) i++;   // .25 s ahead for the fade-in
       cur = lyLines[i]?.[1] || '♪';
     }
     if (document.body.classList.contains('shape-bar') && media) $('mtitle').textContent = cur || media.title;
@@ -100,13 +100,13 @@
     }
     light($('ly'), p + .05); light($('pk-ly'), p + .05);
     if (changed) lyFit();
-    clearTimeout(nextT);   // naechstes Wort oder naechste Zeile punktgenau
+    clearTimeout(nextT);   // next word or next line exactly on time
     if (cur && media.playing) {
       const dt = Math.min(...[lyLines[i + 1]?.[0] - .25, ...(lyLines[i]?.[2] || []).map(w => w[0] - .05)].map(t => t - p).filter(d => d > .005));
       if (dt < .2) nextT = setTimeout(lyDraw, dt * 1000);
     }
   };
-  // Kapsel so breit wie die Zeile; passt sie nicht auf den Bildschirm, wird sie zweizeilig
+  // capsule as wide as the line; if it doesn't fit on screen it wraps to two lines
   const cx = document.createElement('canvas').getContext('2d');
   const textW = el => { cx.font = getComputedStyle(el).font; return cx.measureText(el.textContent).width; };
   let lastW = 0;
@@ -121,18 +121,18 @@
       b.style.setProperty('--lyw', Math.min(cap, Math.max((bar ? 540 : 400) + (cfg.len || 0), need)) + 'px');
       b.classList.toggle('ly2', need > cap);
     }
-    if ($('pk-ly').offsetHeight) b.style.setProperty('--pkh', 174 + $('pk-ly').offsetHeight + 'px');   // Karte waechst mit der Zeile
+    if ($('pk-ly').offsetHeight) b.style.setProperty('--pkh', 174 + $('pk-ly').offsetHeight + 'px');   // card grows with the line
     const w = Math.round(box.getBoundingClientRect().width);
     if (idle && w !== lastW) bridge?.size(lastW = w);
   };
-  // at = Zeitpunkt, zu dem der Helfer die Position gelesen hat
+  // at = time when the helper read the position
   bridge?.on('state', () => { stateAt = media?.at && Math.abs(Date.now() - media.at) < 5000 ? media.at : Date.now(); lyDraw(); });
   setInterval(async () => {
     const now = Date.now(); if (media?.playing) clock += (now - clockAt) / 1000; clockAt = now;
     const key = cfg.lyrics === false || !media?.title ? '' : media.title + '|' + media.artist;
     if (key !== lyKey) { lyKey = key; lyLines = []; lyRes = {}; lyShift = +store.get('ly:' + key, 0) || 0; clock = 0; lySince = now; lyAsked = !key; }
-    else if (lyAsked && !lyBusy && key && media.dur > 0 && Math.abs(media.dur - lyDur) > 2) { lyAsked = false; lySince = now; }   // Laenge kam spaeter: passende Fassung suchen
-    else if (!lyAsked && now - lySince > 1200) {   // kurz warten, bis die Laenge zum neuen Lied passt
+    else if (lyAsked && !lyBusy && key && media.dur > 0 && Math.abs(media.dur - lyDur) > 2) { lyAsked = false; lySince = now; }   // length arrived later: look for a matching version
+    else if (!lyAsked && now - lySince > 1200) {   // wait a moment until the length matches the new song
       lyAsked = lyBusy = true; lyDur = media.dur || 0;
       const r = await bridge?.lyrics({ title: media.title, artist: media.artist, album: media.album, dur: media.dur });
       lyBusy = false;
@@ -141,7 +141,7 @@
     lyDraw(); lyFit();
   }, 200);
 
-  // Lichterkette: laeuft an den Seiten und unten um die Insel und folgt ihrer Form
+  // String lights: run down the sides and along the bottom of the island and follow its shape
   const chain = $('garland'), LC = ['#ff4d61', '#ffc93c', '#3fe08a', '#4aa8ff'];
   let chainKey = '';
   const drawChain = () => {
@@ -157,7 +157,7 @@
     line.setAttribute('fill', 'none');
     chain.replaceChildren(line);
     const len = line.getTotalLength(), n = Math.max(3, Math.round(len / 25)), step = len / n;
-    // Punkt im Abstand s auf dem Rand, mit Richtung nach aussen und Drehwinkel
+    // point at distance s on the edge, with outward direction and rotation angle
     const at = s => {
       const p = line.getPointAtLength(s), q = line.getPointAtLength(Math.min(len, s + .5)), o = line.getPointAtLength(Math.max(0, s - .5));
       const dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1;
@@ -166,12 +166,12 @@
     const xy = (q, off) => `${(q.x + q.nx * off).toFixed(1)} ${(q.y + q.ny * off).toFixed(1)}`;
     let front = '', back = '', bulbs = '';
     for (let i = 0; i < n; i++) {
-      for (let j = 0; j <= 8; j++) {   // durchhaengendes, verdrilltes Kabel
+      for (let j = 0; j <= 8; j++) {   // sagging, twisted cable
         const q = at(Math.min(len, (i + j / 8) * step)), sag = 1 + 3 * Math.sin(Math.PI * j / 8), twist = 1.2 * Math.sin(Math.PI * j / 2);
         front += (j ? 'L' : 'M') + xy(q, sag + twist); back += (j ? 'L' : 'M') + xy(q, sag - twist);
       }
       const q = at((i + .5) * step);
-      if (q.ny < -.3) continue;   // nach oben gerichtet: waere am Bildschirmrand abgeschnitten
+      if (q.ny < -.3) continue;   // pointing up: would be cut off at the screen edge
       bulbs += `<g transform="translate(${xy(q, 4)}) rotate(${q.turn})"><circle class="glow p${i % 3}" cy="8" r="12" fill="url(#lg${i % 4})"/>`
         + `<path d="M-2 3C-4.600 5.500-5.200 10-2.600 12.800-1.200 14.300 1.200 14.300 2.600 12.800 5.200 10 4.600 5.500 2 3Z" fill="${LC[i % 4]}"/>`
         + `<ellipse cx="-1.200" cy="7.500" rx="1.100" ry="2.600" fill="#fff" opacity=".75"/><rect x="-2.500" y="-.5" width="5" height="4.200" rx="1.200" fill="#46574e"/></g>`;
@@ -184,7 +184,7 @@
   box.addEventListener('transitionend', drawChain);
   drawChain();
 
-  // Einblendungen: die Kapsel selbst wird breiter, statt dass darunter etwas erscheint
+  // Popups: the capsule itself gets wider instead of showing something below it
   const ICONS = {
     '🔊': ['', spk + 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'], '🔇': ['#ff453a', spk + 'M17 9l5 6M22 9l-5 6'],
     '📋': ['#30d158', 'M8 5H6v15h12V5h-2M9 3h6v4H9zM9 14l2 2 4-4'], '⏰': ['#ff9f0a', bell], '🔔': ['#ffd60a', bell],

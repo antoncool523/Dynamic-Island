@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <meta charset="utf-8">
-<title>Dynamic Island – Einstellungen</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:">
+<title>Dynamic Island – Settings</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:">
 <style>
   @font-face { font-family: 'DI'; src: url(fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
   @font-face { font-family: 'DI'; src: url(fonts/inter-ext.woff2) format('woff2'); font-weight: 100 900; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-  /* wie die Einstellungen auf dem iPad: Seitenleiste links, gruppierte Listen rechts */
+  /* like the iPad settings: sidebar on the left, grouped lists on the right */
   :root { --accent: #7c8cff; --page: #000; --side: #1c1c1e; --card: #1c1c1e; --card2: #2c2c2e; --line: #ffffff17; --ink: #fff; --dim: #98989f; }
   body.light { --page: #f2f2f7; --side: #fff; --card: #fff; --card2: #e9e9ee; --line: #00000017; --ink: #000; --dim: #6c6c70; }
   * { box-sizing: border-box; }
@@ -44,7 +44,7 @@
   .item .l { flex: 1 1 170px; min-width: 0; font-weight: 500; } .item .d { color: var(--dim); font-size: 12px; font-weight: 400; margin-top: 2px; line-height: 1.4; }
   .ctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-left: auto; max-width: 100%; }
 
-  /* Bedienelemente wie in iOS 26 */
+  /* Controls like in iOS 26 */
   .sw { width: 52px; height: 28px; flex: none; border-radius: 14px; background: #48484c; position: relative; cursor: pointer; transition: background .2s; }
   .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #0005; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
   .sw.on { background: #30d158; } .sw.on::after { transform: translateX(18px); }
@@ -66,7 +66,7 @@
   .tile i { width: 52px; height: 52px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; transition: background .2s, transform .15s; } .tile i svg { width: 22px; height: 22px; }
   .tile:hover i { transform: scale(1.08); } .tile.on { color: var(--ink); } .tile.on i { background: #0a84ff; color: #fff; }
 
-  /* Stil-Auswahl wie die Hintergrundbilder am iPhone */
+  /* Style picker like the iPhone wallpapers */
   .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; padding: 16px 12px; border-radius: 22px; background: var(--card); }
   .picker button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 12.5px; font-weight: 500; }
   .picker .th { padding: 3px; border-radius: 17px; border: 2px solid transparent; transition: transform .2s; } .picker button:hover .th { transform: translateY(-3px); }
@@ -75,7 +75,7 @@
   .ck { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--dim) 70%, transparent); }
   .picker button.on .ck { border: 0; background: #0a84ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat; }
 
-  /* Mini-Insel (Vorschau eines Stils) */
+  /* Mini island (preview of a style) */
   .m { width: 320px; height: 184px; flex: none; border-radius: var(--r); background: var(--bg); color: var(--fg); border: 1px solid var(--ln); padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; text-align: left; font-weight: 400; }
   .m i, .m s, .m u, .m em { display: block; font-style: normal; text-decoration: none; }
   .mh { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; } .mh b { font-size: 10px; padding-left: 5px; } .mh > i { justify-self: end; width: 15px; height: 15px; border-radius: 50%; background: var(--cd); }
@@ -90,7 +90,7 @@
   .mw .vv { width: 20px; } .vv::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: var(--ac); }
   .mw.low { flex: 1; height: auto; } .low > i { flex: 1; } .low > .rg { display: flex; justify-content: center; align-items: center; gap: 9px; } .rg s { width: 30px; height: 30px; border-radius: 50%; border: 4px solid var(--ac); border-left-color: var(--ln); }
 
-  /* Vorschau oben */
+  /* Preview at the top */
   #stage { position: sticky; top: 0; z-index: 5; background: var(--page); padding-bottom: 8px; }
   #stage:empty { display: none; }
   .scr { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 16px; border-radius: 24px; overflow: hidden; color: #fff; background: radial-gradient(480px 250px at 8% 120%, #0a84ffbb, transparent 65%), radial-gradient(420px 230px at 95% -20%, #ff6b8aaa, transparent 60%), linear-gradient(140deg, #1b1f4a, #3a1c55); }
@@ -115,7 +115,7 @@
 </style>
 <div id="drag"></div>
 <aside>
-  <input id="q" type="search" placeholder="Suchen" spellcheck="false">
+  <input id="q" type="search" placeholder="Search" spellcheck="false">
   <button class="me" data-p="about"><span class="logo"><i></i></span><span><b>Dynamic Island</b><small>Version <span id="ver">–</span></small></span></button>
   <nav id="side"></nav>
 </aside>
@@ -124,47 +124,48 @@
   <div id="stage"></div>
   <div id="page"></div>
 </div></main>
+<script src="i18n.js"></script>
 <script>
   const bridge = window.api;
   const $ = id => document.getElementById(id);
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-  const TILES = [["wifi", "WLAN", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Nicht stören", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Design", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Anzeige", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Ton", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Aufnahme", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Rechner", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Dateien", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task-Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Sperren", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Wecker", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Kamera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
+  const TILES = [["wifi", "Wi-Fi", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Do not disturb", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Theme", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Display settings", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Sound", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Record", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Calculator", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Files", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Lock", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Alarm", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Camera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
-  // Stile: [Name, Gruppe, Hintergrund, Schrift, Akzent ('' = eigene Farbe), Karte, Rand, Rundung, Zusatz]
+  // Styles: [name, group, background, text, accent ('' = own color), card, border, radius, extra]
   const D = {
-    iphone: ['iPhone', 'Klassisch', '#000', '#fff', '', '#1c1c1e', '#ffffff18', 26],
-    hell: ['Hell', 'Klassisch', 'linear-gradient(160deg,#f8f8fc,#ececf6)', '#16161d', '', '#fff', '#00000014', 20],
-    oled: ['Minimal', 'Klassisch', '#000', '#fff', '#fff', '#ffffff0a', '#ffffff30', 14],
-    aurora: ['Aurora', 'Klassisch', 'radial-gradient(200px 100px at 10% 0,#7c8cff66,transparent),radial-gradient(180px 100px at 100% 100%,#ff6b8a44,transparent),#0b0b10', '#fff', '', '#ffffff10', '#ffffff25', 22],
-    liquid: ['Liquid Glass', 'Klassisch', 'linear-gradient(135deg,#ffffff45,#ffffff10 45%,#ffffff20),#262a40', '#fff', '', '#ffffff22', '#ffffff66', 26],
-    auto: ['Automatisch', 'Klassisch'],
-    ios26: ['iOS 26', 'Klassisch', 'radial-gradient(200px 120px at 0 0,#3a62ff88,transparent),radial-gradient(200px 120px at 100% 100%,#9a3bff66,transparent),#0a0a0f', '#fff', '#8fc0ff', '', '', 26],
-    graphite: ['Graphit', 'Farben', 'linear-gradient(170deg,#3a3a3f,#1b1b1f)', '#fff', '#ff9f0a', '', '', 24],
-    midnight: ['Mitternacht', 'Farben', 'radial-gradient(220px 120px at 80% 0,#3b5bff55,transparent),linear-gradient(170deg,#0a1030,#05060f)', '#fff', '#6e8bff', '', '', 24],
-    sunset: ['Sunset', 'Farben', 'linear-gradient(165deg,#2a1440,#7d2a63 52%,#d9604f)', '#fff', '#ffb26b', '', '', 24],
-    berry: ['Beere', 'Farben', 'radial-gradient(220px 130px at 90% 100%,#ff3d8166,transparent),linear-gradient(165deg,#2b0a3d,#5c1049)', '#fff', '#ff6fb5', '', '', 24],
-    ocean: ['Ozean', 'Farben', 'linear-gradient(170deg,#021b2b,#07415a 55%,#046a68)', '#fff', '#4cc9f0', '', '', 24],
-    forest: ['Wald', 'Farben', 'linear-gradient(170deg,#0a1a12,#15352a 60%,#24503a)', '#eefbee', '#7bd389', '', '', 24],
-    lava: ['Lava', 'Farben', 'radial-gradient(220px 120px at 80% 110%,#ff7a1888,transparent),linear-gradient(170deg,#160300,#3d0a00)', '#fff', '#ff7a18', '', '', 24],
-    winter: ['Winter', 'Farben', 'linear-gradient(170deg,#12294a,#2c5d91)', '#fff', '#a5d8ff', '', '', 24],
-    rosegold: ['Roségold', 'Farben', 'linear-gradient(160deg,#2a1a1d,#5a383d 55%,#8a5a5c)', '#fff0ea', '#f4b6a6', '', '#f4b6a666', 24],
-    gold: ['Gold', 'Farben', 'radial-gradient(260px 110px at 50% -20%,#e5b84b44,transparent),#0b0905', '#ffedbd', '#e5b84b', '', '#e5b84b88', 24],
-    dracula: ['Dracula', 'Farben', 'linear-gradient(180deg,#2d2f3d,#21222c)', '#f8f8f2', '#bd93f9', '', '#6272a4', 20],
-    nord: ['Nord', 'Farben', 'linear-gradient(180deg,#3b4252,#2e3440)', '#eceff4', '#88c0d0', '', '#4c566a', 20],
-    neon: ['Neon', 'Besonders', '#04040a', '#fff', '', '#0000', '', 8, '--ln:var(--accent);box-shadow:0 0 14px var(--accent)'],
-    retro: ['Retro', 'Besonders', '#140d03', '#ffb000', '#ffb000', '#ffb00012', '#ffb00066', 8],
-    matrix: ['Matrix', 'Besonders', 'repeating-linear-gradient(90deg,#00e65c14 0 1px,transparent 1px 16px),#020a04', '#62ff9c', '#00e65c', '', '#00e65c66', 10],
-    cyber: ['Cyber', 'Besonders', 'linear-gradient(115deg,transparent 72%,#ff2a6d44 72% 77%,transparent 77%),#100014', '#f5fbff', '#fcee0a', '', '#fcee0a', 6, 'border-right:5px solid #ff2a6d'],
-    synthwave: ['Synthwave', 'Besonders', 'repeating-linear-gradient(0deg,#00e5ff18 0 1px,transparent 1px 18px),linear-gradient(180deg,#12022a,#6d1463)', '#e2f9ff', '#ff2bd6', '', '#00e5ff99', 14],
-    galaxy: ['Galaxie', 'Besonders', 'radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 45% 85%,#fff,transparent),linear-gradient(140deg,#0b0520,#2a1457 60%,#0b1e4d)', '#fff', '#c084fc', '', '#a78bfa66', 24],
-    carbon: ['Carbon', 'Besonders', 'repeating-linear-gradient(45deg,#101010 0 4px,#1a1a1a 4px 8px)', '#fff', '#ff453a', '', '#ffffff2a', 18],
-    rainbow: ['Regenbogen', 'Besonders', '#0c0c10', '#fff', '#ffd60a', '', '', 22, 'border:3px solid transparent;background:linear-gradient(#0c0c10,#0c0c10) padding-box,conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#bf5af2,#ff453a) border-box'],
-    candy: ['Bonbon', 'Hell & bunt', 'linear-gradient(160deg,#ffe0ef,#efe4ff 55%,#dff1ff)', '#4a1836', '#ff4fa3', '#ffffffb0', '#ff4fa344', 24],
-    sakura: ['Sakura', 'Hell & bunt', 'radial-gradient(8px 8px at 90% 30%,#f7a8c0 45%,transparent 50%),radial-gradient(6px 6px at 8% 80%,#f7a8c0 45%,transparent 50%),linear-gradient(160deg,#fff5f7,#ffdfe8)', '#5a1f33', '#e8638c', '#ffffffb0', '#e8638c44', 24],
-    mint: ['Minze', 'Hell & bunt', 'linear-gradient(160deg,#effff8,#d3f5e8 60%,#d9efff)', '#0f3b30', '#10b981', '#ffffffb0', '#10b98144', 24],
-    custom: ['Eigener Stil', 'Eigenes', '', '', '', '', '', 24],
-    ...Object.fromEntries([['p_orange', 'Orange', '#ff9a52', '#8a3a08', '#ff8a3d'], ['p_blue', 'Tiefblau', '#6f8fd0', '#141f45', '#7ea2ff'], ['p_silver', 'Silber', '#f4f5f7', '#6f747c', '#e3e6ea'], ['p_ultra', 'Ultramarin', '#9aa8ff', '#2b3478', '#9aa6ff'], ['p_sage', 'Salbei', '#c6dabf', '#4a5c46', '#b7d3ae'], ['p_rose', 'Rosé', '#ffc4d4', '#8a4456', '#ffabc2']]
-      .map(([k, n, a, b, acc]) => [k, [n, 'iPhone-Farben', '#000', '#fff', acc, '', '#0000', 26, `border:3px solid transparent;background:linear-gradient(#000,#000) padding-box,linear-gradient(150deg,${a},${b} 30%,${a} 55%,${b} 80%,${a}) border-box`]]))
+    iphone: ['iPhone', 'Classic', '#000', '#fff', '', '#1c1c1e', '#ffffff18', 26],
+    hell: ['Light', 'Classic', 'linear-gradient(160deg,#f8f8fc,#ececf6)', '#16161d', '', '#fff', '#00000014', 20],
+    oled: ['Minimal', 'Classic', '#000', '#fff', '#fff', '#ffffff0a', '#ffffff30', 14],
+    aurora: ['Aurora', 'Classic', 'radial-gradient(200px 100px at 10% 0,#7c8cff66,transparent),radial-gradient(180px 100px at 100% 100%,#ff6b8a44,transparent),#0b0b10', '#fff', '', '#ffffff10', '#ffffff25', 22],
+    liquid: ['Liquid Glass', 'Classic', 'linear-gradient(135deg,#ffffff45,#ffffff10 45%,#ffffff20),#262a40', '#fff', '', '#ffffff22', '#ffffff66', 26],
+    auto: ['Automatic', 'Classic'],
+    ios26: ['iOS 26', 'Classic', 'radial-gradient(200px 120px at 0 0,#3a62ff88,transparent),radial-gradient(200px 120px at 100% 100%,#9a3bff66,transparent),#0a0a0f', '#fff', '#8fc0ff', '', '', 26],
+    graphite: ['Graphite', 'Colors', 'linear-gradient(170deg,#3a3a3f,#1b1b1f)', '#fff', '#ff9f0a', '', '', 24],
+    midnight: ['Midnight', 'Colors', 'radial-gradient(220px 120px at 80% 0,#3b5bff55,transparent),linear-gradient(170deg,#0a1030,#05060f)', '#fff', '#6e8bff', '', '', 24],
+    sunset: ['Sunset', 'Colors', 'linear-gradient(165deg,#2a1440,#7d2a63 52%,#d9604f)', '#fff', '#ffb26b', '', '', 24],
+    berry: ['Berry', 'Colors', 'radial-gradient(220px 130px at 90% 100%,#ff3d8166,transparent),linear-gradient(165deg,#2b0a3d,#5c1049)', '#fff', '#ff6fb5', '', '', 24],
+    ocean: ['Ocean', 'Colors', 'linear-gradient(170deg,#021b2b,#07415a 55%,#046a68)', '#fff', '#4cc9f0', '', '', 24],
+    forest: ['Forest', 'Colors', 'linear-gradient(170deg,#0a1a12,#15352a 60%,#24503a)', '#eefbee', '#7bd389', '', '', 24],
+    lava: ['Lava', 'Colors', 'radial-gradient(220px 120px at 80% 110%,#ff7a1888,transparent),linear-gradient(170deg,#160300,#3d0a00)', '#fff', '#ff7a18', '', '', 24],
+    winter: ['Winter', 'Colors', 'linear-gradient(170deg,#12294a,#2c5d91)', '#fff', '#a5d8ff', '', '', 24],
+    rosegold: ['Rose gold', 'Colors', 'linear-gradient(160deg,#2a1a1d,#5a383d 55%,#8a5a5c)', '#fff0ea', '#f4b6a6', '', '#f4b6a666', 24],
+    gold: ['Gold', 'Colors', 'radial-gradient(260px 110px at 50% -20%,#e5b84b44,transparent),#0b0905', '#ffedbd', '#e5b84b', '', '#e5b84b88', 24],
+    dracula: ['Dracula', 'Colors', 'linear-gradient(180deg,#2d2f3d,#21222c)', '#f8f8f2', '#bd93f9', '', '#6272a4', 20],
+    nord: ['Nord', 'Colors', 'linear-gradient(180deg,#3b4252,#2e3440)', '#eceff4', '#88c0d0', '', '#4c566a', 20],
+    neon: ['Neon', 'Special', '#04040a', '#fff', '', '#0000', '', 8, '--ln:var(--accent);box-shadow:0 0 14px var(--accent)'],
+    retro: ['Retro', 'Special', '#140d03', '#ffb000', '#ffb000', '#ffb00012', '#ffb00066', 8],
+    matrix: ['Matrix', 'Special', 'repeating-linear-gradient(90deg,#00e65c14 0 1px,transparent 1px 16px),#020a04', '#62ff9c', '#00e65c', '', '#00e65c66', 10],
+    cyber: ['Cyber', 'Special', 'linear-gradient(115deg,transparent 72%,#ff2a6d44 72% 77%,transparent 77%),#100014', '#f5fbff', '#fcee0a', '', '#fcee0a', 6, 'border-right:5px solid #ff2a6d'],
+    synthwave: ['Synthwave', 'Special', 'repeating-linear-gradient(0deg,#00e5ff18 0 1px,transparent 1px 18px),linear-gradient(180deg,#12022a,#6d1463)', '#e2f9ff', '#ff2bd6', '', '#00e5ff99', 14],
+    galaxy: ['Galaxy', 'Special', 'radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 45% 85%,#fff,transparent),linear-gradient(140deg,#0b0520,#2a1457 60%,#0b1e4d)', '#fff', '#c084fc', '', '#a78bfa66', 24],
+    carbon: ['Carbon', 'Special', 'repeating-linear-gradient(45deg,#101010 0 4px,#1a1a1a 4px 8px)', '#fff', '#ff453a', '', '#ffffff2a', 18],
+    rainbow: ['Rainbow', 'Special', '#0c0c10', '#fff', '#ffd60a', '', '', 22, 'border:3px solid transparent;background:linear-gradient(#0c0c10,#0c0c10) padding-box,conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#bf5af2,#ff453a) border-box'],
+    candy: ['Candy', 'Light & colorful', 'linear-gradient(160deg,#ffe0ef,#efe4ff 55%,#dff1ff)', '#4a1836', '#ff4fa3', '#ffffffb0', '#ff4fa344', 24],
+    sakura: ['Sakura', 'Light & colorful', 'radial-gradient(8px 8px at 90% 30%,#f7a8c0 45%,transparent 50%),radial-gradient(6px 6px at 8% 80%,#f7a8c0 45%,transparent 50%),linear-gradient(160deg,#fff5f7,#ffdfe8)', '#5a1f33', '#e8638c', '#ffffffb0', '#e8638c44', 24],
+    mint: ['Mint', 'Light & colorful', 'linear-gradient(160deg,#effff8,#d3f5e8 60%,#d9efff)', '#0f3b30', '#10b981', '#ffffffb0', '#10b98144', 24],
+    custom: ['Custom style', 'Custom', '', '', '', '', '', 24],
+    ...Object.fromEntries([['p_orange', 'Orange', '#ff9a52', '#8a3a08', '#ff8a3d'], ['p_blue', 'Deep blue', '#6f8fd0', '#141f45', '#7ea2ff'], ['p_silver', 'Silver', '#f4f5f7', '#6f747c', '#e3e6ea'], ['p_ultra', 'Ultramarine', '#9aa8ff', '#2b3478', '#9aa6ff'], ['p_sage', 'Sage', '#c6dabf', '#4a5c46', '#b7d3ae'], ['p_rose', 'Rosé', '#ffc4d4', '#8a4456', '#ffabc2']]
+      .map(([k, n, a, b, acc]) => [k, [n, 'iPhone colors', '#000', '#fff', acc, '', '#0000', 26, `border:3px solid transparent;background:linear-gradient(#000,#000) padding-box,linear-gradient(150deg,${a},${b} 30%,${a} 55%,${b} 80%,${a}) border-box`]]))
   };
   let cfg = {}, page = 'look', upd = { state: '' };
 
@@ -177,72 +178,73 @@
   }
   const mock = k => `<div class="m" data-look="${k}"><div class="mh"><b>12:41</b><div class="md"><s class="on"></s><s></s><s></s><s></s><s></s></div><i></i></div><div class="mw"><i class="wa"><u></u><em>12:41</em></i><i class="wb"><u></u><s></s><s></s></i><i class="wc">${'<s></s>'.repeat(12)}</i><i class="vv"></i></div><div class="mw low"><i></i><i class="rg"><s></s><s></s></i><i></i></div></div>`;
 
-  // ---- Seiten
+  // ---- Pages
   const T = (k, label, desc) => ({ k, type: 'toggle', label, desc });
   const S = (k, label, desc, opts) => ({ k, type: 'seg', label, desc, opts });
   const R = (k, label, desc, min, max, fmt) => ({ k, type: 'range', label, desc, min, max, fmt });
   const G = (h, items, o = {}) => ({ h, items, ...o });
   const PAGES = [
-    { id: 'look', title: 'Stile', sub: 'So sieht deine Insel aus', color: '#ff375f', stage: 'open', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12zM8 9h.01M13 7h.01M7 14h.01', groups: [
-      G('Akzentfarbe', [{ k: 'color', type: 'color', label: 'Farbe', desc: 'Für Regler, Menü und Wellen' }, T('amb', 'Farbe vom Cover', 'Bei Musik nehmen Insel, Karte und Startseite die Farben des Albumbilds an')]),
-      G('Eigener Stil', [{ k: 'custom1', type: 'rgb', label: 'Farbe 1' }, { k: 'custom2', type: 'rgb', label: 'Farbe 2' }, { k: 'customFg', type: 'rgb', label: 'Schrift' }, { k: 'customAcc', type: 'rgb', label: 'Akzent' }], { show: () => cfg.design === 'custom' }),
-      ...['Klassisch', 'iPhone-Farben', 'Farben', 'Besonders', 'Hell & bunt', 'Eigenes'].map(g => G(g, [{ type: 'designs', group: g, label: 'Stil ' + g, desc: Object.values(D).filter(x => x[1] === g).map(x => x[0]).join(', ') }], { bare: true }))
+    { id: 'look', title: 'Styles', sub: 'How your island looks', color: '#ff375f', stage: 'open', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12zM8 9h.01M13 7h.01M7 14h.01', groups: [
+      G('Accent color', [{ k: 'color', type: 'color', label: 'Color', desc: 'For sliders, menu and waves' }, T('amb', 'Color from cover', 'With music, island, card and start page take the album art colors')]),
+      G('Custom style', [{ k: 'custom1', type: 'rgb', label: 'Color 1' }, { k: 'custom2', type: 'rgb', label: 'Color 2' }, { k: 'customFg', type: 'rgb', label: 'Text' }, { k: 'customAcc', type: 'rgb', label: 'Accent' }], { show: () => cfg.design === 'custom' }),
+      ...['Classic', 'iPhone colors', 'Colors', 'Special', 'Light & colorful', 'Custom'].map(g => G(g, [{ type: 'designs', group: g, label: 'Style ' + g, desc: Object.values(D).filter(x => x[1] === g).map(x => x[0]).join(', ') }], { bare: true }))
     ] },
-    { id: 'shape', title: 'Form & Bewegung', sub: 'Größe, Position und Animation', color: '#bf5af2', stage: 'screen', icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM8 18h8', groups: [
-      G('Form', [
-        S('shape', 'Form', 'Notch klebt am Rand, Leiste ist breit, Punkt ist winzig', [['island', 'Insel'], ['notch', 'Notch'], ['bar', 'Leiste'], ['dot', 'Punkt']]),
-        S('edge', 'Bildschirmrand', '', [['top', 'Oben'], ['bottom', 'Unten']]),
-        S('idle', 'Im Ruhezustand', '', [['clock', 'Uhr'], ['date', 'Datum'], ['stats', 'System'], ['next', 'Termin'], ['countdown', 'Countdown'], ['black', 'Schwarz']])]),
-      G('Bewegung', [S('motion', 'Aufklappen', '', [['spring', 'Federnd'], ['soft', 'Weich'], ['fast', 'Schnell']])]),
-      G('Feinschliff', [
-        R('scale', 'Größe', '', 85, 115, v => v + ' %'), R('len', 'Länge der Insel', 'Macht die kleine Insel länger', 0, 300, v => v ? '+' + v + ' px' : 'normal'), R('top', 'Abstand zum Rand', '', 0, 40, v => v + ' px'), R('opacity', 'Deckkraft', '', 94, 100, v => v + ' %'),
-        S('theme', 'Farbe der Kapsel', '', [['black', 'Schwarz'], ['tint', 'Farbverlauf']]),
-        T('lights', 'Lichterkette', 'Bunte Lämpchen laufen um die Insel'), T('hat', 'Weihnachtsmütze', 'Im Dezember sitzt eine Mütze auf der Insel')])
+    { id: 'shape', title: 'Shape & motion', sub: 'Size, position and animation', color: '#bf5af2', stage: 'screen', icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM8 18h8', groups: [
+      G('Shape', [
+        S('shape', 'Shape', 'Notch sticks to the edge, bar is wide, dot is tiny', [['island', 'Island'], ['notch', 'Notch'], ['bar', 'Bar'], ['dot', 'Dot']]),
+        S('edge', 'Screen edge', '', [['top', 'Top'], ['bottom', 'Bottom']]),
+        S('idle', 'When idle', '', [['clock', 'Clock'], ['date', 'Date'], ['stats', 'System'], ['next', 'Event'], ['countdown', 'Countdown'], ['black', 'Black']])]),
+      G('Motion', [S('motion', 'Opening', '', [['spring', 'Springy'], ['soft', 'Smooth'], ['fast', 'Fast']])]),
+      G('Fine tuning', [
+        R('scale', 'Size', '', 85, 115, v => v + ' %'), R('len', 'Island length', 'Makes the small island longer', 0, 300, v => v ? '+' + v + ' px' : 'normal'), R('top', 'Distance to edge', '', 0, 40, v => v + ' px'), R('opacity', 'Opacity', '', 94, 100, v => v + ' %'),
+        S('theme', 'Capsule color', '', [['black', 'Black'], ['tint', 'Gradient']]),
+        T('lights', 'String lights', 'Colorful lights run around the island'), T('hat', 'Santa hat', 'In December the island wears a hat')])
     ] },
-    { id: 'small', title: 'Kleine Insel', sub: 'Was die Kapsel zeigt und wie du sie bedienst', color: '#0a84ff', stage: 'screen', icon: 'M3 12a4 4 0 0 1 4-4h10a4 4 0 0 1 0 8H7a4 4 0 0 1-4-4z', groups: [
-      G('Anzeige', [T('weather', 'Wetter', 'Symbol und Temperatur'), T('seconds', 'Sekunden'), T('bubble', 'Musik-Bubble', 'Kleine Blase neben der Insel'), T('webCover', 'Cover aus dem Netz', 'Wenn Windows keins liefert. Titel und Interpret gehen dafür an Apple (iTunes)'), T('cover', 'Albumbild im Bubble'), T('wave', 'Welle im Bubble'),
-        S('actMode', 'Mehrere Aktivitäten', 'Wenn Musik und Timer gleichzeitig laufen', [['beside', 'Daneben'], ['inside', 'Drinnen']])]),
-      G('Bedienung', [T('peek', 'Live-Karte wie am iPhone', 'Zeigt erst Musik, Timer oder Anruf, ein Klick öffnet alles'), S('mode', 'Insel öffnen', '', [['hover', 'Maus darüber'], ['click', 'Klick']]), R('delay', 'Schließen nach', 'Nachdem die Maus weg ist', 0, 20, v => v ? v + ' s' : 'sofort'),
-        S('startTab', 'Beim Öffnen zeigen', '', [['home', 'Start'], ['music', 'Musik'], ['last', 'Zuletzt']]), T('gestures', 'Gesten auf der Kapsel', 'Mausrad: Lautstärke, Mittelklick: Play/Pause')])
+    { id: 'small', title: 'Small island', sub: 'What the capsule shows and how you use it', color: '#0a84ff', stage: 'screen', icon: 'M3 12a4 4 0 0 1 4-4h10a4 4 0 0 1 0 8H7a4 4 0 0 1-4-4z', groups: [
+      G('Display settings', [T('weather', 'Weather', 'Icon and temperature'), T('seconds', 'Seconds'), T('bubble', 'Music bubble', 'Small bubble next to the island'), T('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), T('cover', 'Cover in the bubble'), T('wave', 'Wave in the bubble'),
+        S('actMode', 'Multiple activities', 'When music and timer run together', [['beside', 'Beside'], ['inside', 'Inside']])]),
+      G('Controls', [T('peek', 'Live card like on iPhone', 'Shows music, timer or call first; one click opens everything'), S('mode', 'Open island', '', [['hover', 'Mouse over'], ['click', 'Click']]), R('delay', 'Close after', 'After the mouse leaves', 0, 20, v => v ? v + ' s' : 'sofort'),
+        S('startTab', 'Show on opening', '', [['home', 'Start'], ['music', 'Music'], ['last', 'Last used']]), T('gestures', 'Capsule gestures', 'Wheel: volume, middle click: play/pause')])
     ] },
-    { id: 'lyrics', title: 'Liedtext', sub: 'Zeilen zur laufenden Musik', color: '#ff2d55', icon: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', groups: [
-      G('Anzeige', [T('lyrics', 'Liedtext anzeigen', 'Titel und Interpret gehen dafür an lrclib.net'), T('wordlight', 'Wörter leuchten mit', 'Mit echten Wort-Zeiten wo es sie gibt, sonst geschätzt'), T('lyExact', 'Nur genauen Text in der Insel', 'Text ohne Zeitangaben steht dann nur im Tab „Musik“')]),
-      G('Zeitpunkt', [R('lyOff', 'Versatz', 'Wenn der Text zu früh oder zu spät kommt', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'Im Tab „Musik“: „Text früher/später“ oder Rechtsklick auf die gerade gesungene Zeile. Die Insel merkt sich das pro Lied.' })
+    { id: 'lyrics', title: 'Lyrics', sub: 'Lines for the current music', color: '#ff2d55', icon: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', groups: [
+      G('Display settings', [T('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), T('wordlight', 'Words light up', 'With real word timing where available, otherwise estimated'), T('lyExact', 'Only exact text in the island', 'Untimed text then appears only in the “Music” tab')]),
+      G('Timing', [R('lyOff', 'Offset', 'If the text comes too early or too late', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'In the “Music” tab: “Lyrics earlier/later” or right-click the current line. The island remembers it per song.' })
     ] },
-    { id: 'start', title: 'Startseite', sub: 'Schnellschalter und Timer', color: '#ff9f0a', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', groups: [
-      G('Schnellschalter', [{ type: 'tiles', label: 'Schnellschalter auswählen', desc: 'WLAN, Bluetooth, Screenshot, Sperren …' }]),
-      G('Timer', [{ k: 'timers', type: 'text', label: 'Voreinstellungen in Minuten', desc: 'Bis zu 6 Werte, mit Komma getrennt' }, T('beep', 'Ton am Ende')])
+    { id: 'start', title: 'Start page', sub: 'Quick toggles and timers', color: '#ff9f0a', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', groups: [
+      G('Quick toggles', [{ type: 'tiles', label: 'Choose quick toggles', desc: 'Wi-Fi, Bluetooth, screenshot, lock …' }]),
+      G('Timer', [{ k: 'timers', type: 'text', label: 'Presets in minutes', desc: 'Up to 6 values, separated by commas' }, T('beep', 'Sound at the end')])
     ] },
-    { id: 'notify', title: 'Nachrichten', sub: 'Banner und Live-Aktivitäten', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
-      G('App-Nachrichten', [T('notify', 'In der Insel anzeigen', 'Discord, WhatsApp, E-Mail und andere'), T('dnd', 'Ruhemodus', 'Keine Banner, Nachrichten landen nur im Verlauf'), { k: 'muteApps', type: 'applist', label: 'Stumme Apps', desc: 'Werden ganz ignoriert, z. B. steam, spotify' }]),
-      G('Anruf und Kamera', [T('call', 'Anruf-Bubble', 'Dauer und Mikrofon während eines Anrufs'), T('cam', 'Kamera-Anzeige', 'Grüne Bubble, solange die Kamera läuft')]),
-      G('Kurze Einblendungen', [T('act', 'Live-Einblendungen', 'Lautstärke und Timer unter der Insel'), T('devToast', 'Audiogerät', 'Wechsel zu Kopfhörern oder Lautsprechern'), T('copyToast', '„Kopiert“', 'Braucht den Zwischenablage-Verlauf'), T('dlNotify', 'Download fertig'), T('unlockFx', 'Entsperr-Animation'), T('shot', 'Screenshot-Vorschau', 'Zeigt ein neu kopiertes Bild zum Speichern')]),
-      G('Pausen', [S('breakMin', 'Pausen-Erinnerung', 'Erinnert dich nach dieser Zeit am PC', [['0', 'Aus'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
+    { id: 'notify', title: 'Messages', sub: 'Banners and live activities', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
+      G('App messages', [T('notify', 'Show in the island', 'Discord, WhatsApp, email and others'), T('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'muteApps', type: 'applist', label: 'Muted apps', desc: 'Ignored completely, e.g. steam, spotify' }]),
+      G('Call and camera', [T('call', 'Call bubble', 'Duration and microphone during a call'), T('cam', 'Camera indicator', 'Green bubble while the camera is on')]),
+      G('Short popups', [T('act', 'Live popups', 'Volume and timer below the island'), T('devToast', 'Audio device', 'Switching to headphones or speakers'), T('copyToast', '“Copied”', 'Needs clipboard history'), T('dlNotify', 'Download finished'), T('unlockFx', 'Unlock animation'), T('shot', 'Screenshot preview', 'Shows a newly copied image to save')]),
+      G('Breaks', [S('breakMin', 'Break reminder', 'Reminds you after this time at the PC', [['0', 'Off'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
     ] },
-    { id: 'general', title: 'Allgemein', sub: 'Start, Tastenkürzel und Position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
-      G('Aussehen', [S('setLook', 'Dieses Fenster', '', [['dark', 'Dunkel'], ['light', 'Hell'], ['auto', 'Wie Windows']])]),
-      G('System', [T('autostart', 'Mit Windows starten'), { k: 'hotkey', type: 'hotkey', label: 'Tastenkürzel', desc: 'Öffnet und schließt die Insel. Die Suche öffnet Strg+Alt+Leertaste' }, { k: 'display', type: 'display', label: 'Bildschirm' }, T('anim', 'Animationen hier im Fenster')]),
-      G('Position', [T('magnet', 'Magnetisch', 'Rastet beim Verschieben in der Mitte ein'), T('lockPos', 'Position sperren'), { type: 'btn', act: 'pos', btn: 'Zurücksetzen', label: 'Zurück in die Mitte' }], { foot: 'Zum Verschieben die Kapsel, die Kopfzeile oder das Menü ziehen.' })
+    { id: 'general', title: 'General', sub: 'Startup, shortcut and position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
+      G('Language', [{ k: 'lang', type: 'lang', label: 'Language', desc: 'Island and settings' }]),
+      G('Appearance', [S('setLook', 'This window', '', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like Windows']])]),
+      G('System', [T('autostart', 'Start with Windows'), { k: 'hotkey', type: 'hotkey', label: 'Shortcut', desc: 'Opens and closes the island. Ctrl+Alt+Space opens search' }, { k: 'display', type: 'display', label: 'Display' }, T('anim', 'Animations in this window')]),
+      G('Position', [T('magnet', 'Magnetic', 'Snaps to the center when dragging'), T('lockPos', 'Lock position'), { type: 'btn', act: 'pos', btn: 'Reset', label: 'Back to the center' }], { foot: 'Drag the capsule, header or menu to move it.' })
     ] },
-    { id: 'hide', title: 'Verstecken', sub: 'Wann die Insel verschwindet', color: '#5e5ce6', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', groups: [
-      G('Automatisch', [T('hideBrowser', 'Im Browser', 'Wird blass und weicht der Maus aus'), T('hideFullscreen', 'Bei Spielen im Vollbild'), { k: 'hideApps', type: 'applist', label: 'Weitere Programme', desc: 'Ohne .exe, z. B. discord, code' }, T('hideAlways', 'Immer', 'Nur per Tastenkürzel sichtbar')]),
-      G('Maus', [T('hideReveal', 'Bei Mausnähe wieder zeigen'), R('hideZone', 'Reichweite', 'Ab welchem Abstand die Insel ausweicht', 0, 200, v => v + ' px')])
+    { id: 'hide', title: 'Hiding', sub: 'When the island disappears', color: '#5e5ce6', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', groups: [
+      G('Automatic', [T('hideBrowser', 'In the browser', 'Fades and avoids the mouse'), T('hideFullscreen', 'In fullscreen games'), { k: 'hideApps', type: 'applist', label: 'Other programs', desc: 'Without .exe, e.g. discord, code' }, T('hideAlways', 'Always', 'Only visible via shortcut')]),
+      G('Mouse', [T('hideReveal', 'Show again when the mouse is near'), R('hideZone', 'Range', 'Distance at which the island moves away', 0, 200, v => v + ' px')])
     ] },
-    { id: 'data', title: 'Wetter & Daten', sub: 'Ort, Einheiten und Zwischenablage', color: '#32ade6', icon: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', groups: [
-      G('Wetter', [{ k: 'place', type: 'text', label: 'Ort', desc: 'Leer = automatisch, sonst z. B. Hamburg' }, T('fahrenheit', 'Fahrenheit'), T('hour12', '12-Stunden-Uhr')]),
-      G('Zwischenablage', [T('clipOn', 'Verlauf aufzeichnen', 'Nur im Arbeitsspeicher. Auch kopierte Passwörter können auftauchen.'), R('clipMax', 'Einträge', '', 3, 30, v => v)])
+    { id: 'data', title: 'Weather & data', sub: 'Location, units and clipboard', color: '#32ade6', icon: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', groups: [
+      G('Weather', [{ k: 'place', type: 'text', label: 'Place', desc: 'Empty = automatic, or e.g. Hamburg' }, T('fahrenheit', 'Fahrenheit'), T('hour12', '12-hour clock')]),
+      G('Clipboard', [T('clipOn', 'Keep history', 'Memory only. Copied passwords may show up too.'), R('clipMax', 'Entries', '', 3, 30, v => v)])
     ] },
-    { id: 'about', title: 'Updates & Info', sub: 'Version, Protokoll, Zurücksetzen', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
-      G('Update', [{ type: 'update', label: 'Updates', desc: 'Nach neuen Versionen suchen' }, T('autoinstall', 'Automatisch installieren', 'Lädt im Hintergrund und startet neu')], { foot: 'Die App sucht beim Start und alle 4 Stunden selbst.' }),
-      G('Hilfe', [{ type: 'btn', act: 'log', btn: 'Öffnen', label: 'Protokoll-Ordner', desc: 'Enthält crash.log' }, { type: 'btn', act: 'reset', btn: 'Zurücksetzen', danger: true, label: 'Alle Einstellungen zurücksetzen' }])
+    { id: 'about', title: 'Updates & info', sub: 'Version, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
+      G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, T('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
+      G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }
   ];
   const ITEMS = PAGES.flatMap(p => p.groups.flatMap(g => g.items));
 
   function item(i) {
     if (i.type === 'designs') return `<div class="picker">${Object.entries(D).filter(([, d]) => d[1] === i.group).map(([k, d]) => `<button data-v="${k}"><span class="th">${mock(k)}</span><span>${d[0]}</span><i class="ck"></i></button>`).join('')}</div>`;
-    if (i.type === 'tiles') return `<div class="item"><div class="l"><div>Auf der Startseite</div><div class="d">Bis zu 12 antippen · <span id="tcount"></span></div></div></div><div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}"><i>${icon(d)}</i>${label}</div>`).join('')}</div>`;
-    if (i.type === 'update') return `<div class="item"><div class="l"><div class="big" id="uv"></div><div class="d" id="us"></div></div><button class="b p" id="ub">Nach Updates suchen</button></div>`;
+    if (i.type === 'tiles') return `<div class="item"><div class="l"><div>On the start page</div><div class="d">Tap up to 12 · <span id="tcount"></span></div></div></div><div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}"><i>${icon(d)}</i>${label}</div>`).join('')}</div>`;
+    if (i.type === 'update') return `<div class="item"><div class="l"><div class="big" id="uv"></div><div class="d" id="us"></div></div><button class="b p" id="ub">Check for updates</button></div>`;
     const ctl = {
       toggle: () => `<div class="sw" data-k="${i.k}" role="switch"></div>`,
       seg: () => `<div class="seg" data-k="${i.k}">${i.opts.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`,
@@ -250,23 +252,24 @@
       color: () => `${['#7c8cff', '#0a84ff', '#2fc58a', '#ff9f43', '#ff6b8a', '#b47cff'].map(c => `<button class="dot" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="color">`,
       rgb: () => `<input type="color" data-rgb="${i.k}">`,
       text: () => `<input type="text" data-k="${i.k}" spellcheck="false">`,
-      applist: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="keine">`,
-      hotkey: () => `<button class="b" id="hk"></button><button class="b" id="hkx">Entfernen</button>`,
+      applist: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="none">`,
+      hotkey: () => `<button class="b" id="hk"></button><button class="b" id="hkx">Remove</button>`,
       display: () => `<select id="disp"></select>`,
+      lang: () => `<select data-k="lang"><option value="auto">Automatic</option>${Object.entries(LANGS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`,
       btn: () => `<button class="b${i.danger ? ' r' : ''}" data-act="${i.act}">${i.btn}</button>`
     }[i.type]();
     return `<div class="item"><div class="l"><div>${i.label}</div>${i.desc ? `<div class="d">${i.desc}</div>` : ''}</div><div class="ctl">${ctl}</div></div>`;
   }
   const group = (g, n) => `<section data-g="${n}">${g.h ? `<h2>${g.h}</h2>` : ''}${g.bare ? g.items.map(item).join('') : `<div class="card">${g.items.map(item).join('')}</div>`}${g.foot ? `<div class="foot">${g.foot}</div>` : ''}</section>`;
 
-  // ---- Anzeigen
-  let shown = [];   // Gruppen der aktuellen Seite (fuer "show")
+  // ---- Rendering
+  let shown = [];   // groups of the current page (for "show")
   function render() {
     const q = $('q').value.trim().toLowerCase();
     let title, sub;
     if (q) {
-      shown = PAGES.flatMap(p => { const items = p.groups.flatMap(g => g.items.filter(i => `${i.label} ${i.desc || ''} ${g.h} ${p.title}`.toLowerCase().includes(q))); return items.length ? [G(p.title, items, { bare: items.every(i => i.type === 'designs') })] : []; });
-      title = 'Suche'; sub = shown.length ? '' : 'Nichts gefunden';
+      shown = PAGES.flatMap(p => { const items = p.groups.flatMap(g => g.items.filter(i => [i.label, i.desc, g.h, p.title].map(x => x ? `${x} ${T(x)}` : '').join(' ').toLowerCase().includes(q))); return items.length ? [G(p.title, items, { bare: items.every(i => i.type === 'designs') })] : []; });
+      title = 'Search'; sub = shown.length ? '' : 'Nothing found';
     } else { const p = PAGES.find(x => x.id === page); shown = p.groups; title = p.title; sub = p.sub; }
     $('title').textContent = title; $('sub').textContent = sub;
     const head = q ? { color: '#8e8e93', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' } : PAGES.find(x => x.id === page);
@@ -284,7 +287,7 @@
   const paint = el => el.style.setProperty('--fill', (el.max > el.min ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + '%');
   const list = v => [...new Set(v.toLowerCase().split(/[,; ]+/).map(s => s.replace(/\.exe$/, '').trim()).filter(Boolean))].slice(0, 20);
 
-  // Gruppen wie in den iOS-Einstellungen; "Updates & Info" liegt hinter der Karte ganz oben
+  // Groups like in the iOS settings; "Updates & info" sits behind the card at the top
   $('side').innerHTML = [['look', 'shape', 'small'], ['lyrics', 'start', 'notify'], ['general', 'hide', 'data', 'about']].map(ids => `<div class="grp">${ids.map(id => PAGES.find(p => p.id === id)).map(p => `<div class="nav" data-p="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i>${p.title}</div>`).join('')}</div>`).join('');
   document.querySelector('.me').onclick = () => go('about');
   $('side').onclick = e => { const n = e.target.closest('.nav'); if (n) go(n.dataset.p); };
@@ -299,9 +302,9 @@
     if (tile) { const id = tile.dataset.t, has = cfg.tiles.includes(id); if (has || cfg.tiles.length < 12) set({ tiles: has ? cfg.tiles.filter(x => x !== id) : [...cfg.tiles, id] }); }
     if (b?.dataset.act === 'pos') set({ offsetX: 0, offsetY: 0 });
     if (b?.dataset.act === 'log') bridge.openLog();
-    if (b?.dataset.act === 'reset' && confirm('Wirklich alle Einstellungen zurücksetzen?')) bridge.resetCfg();
+    if (b?.dataset.act === 'reset' && confirm(T('Really reset all settings?'))) bridge.resetCfg();
     if (t.id === 'ub') upd.state === 'ready' ? bridge.installUpdate() : bridge.checkUpdate();
-    if (t.id === 'hk') { t.textContent = 'Taste drücken …'; t.onkeydown = ev => {
+    if (t.id === 'hk') { t.textContent = 'Press keys …'; t.onkeydown = ev => {
       ev.preventDefault();
       if (ev.key === 'Escape') { t.onkeydown = null; sync(); return; }
       const m = [ev.ctrlKey && 'Control', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Super'].filter(Boolean);
@@ -317,6 +320,7 @@
   $('page').onchange = e => {
     const t = e.target, k = t.dataset.k;
     if (t.id === 'disp') return set({ display: +t.value });
+    if (k === 'lang') return set({ lang: t.value });
     if (t.type !== 'text') return;
     if (k === 'timers') { const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6); set({ timers: v.length ? v : [1, 5, 10, 25] }); }
     else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : t.value.trim() });
@@ -328,6 +332,7 @@
     document.body.classList.toggle('noanim', !cfg.anim);
     document.body.classList.toggle('light', cfg.setLook === 'light' || cfg.setLook === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
     shown.forEach((g, n) => { const s = document.querySelector(`[data-g="${n}"]`); if (s) s.hidden = !!g.show && !g.show(); });
+    document.querySelectorAll('select[data-k]').forEach(s => { s.value = cfg[s.dataset.k]; });
     document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
     document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', cfg[s.dataset.k] === b.dataset.v)));
     document.querySelectorAll('.picker button').forEach(b => b.classList.toggle('on', cfg.design === b.dataset.v));
@@ -336,24 +341,24 @@
     document.querySelectorAll('input[type=color]').forEach(c => { if (document.activeElement !== c) c.value = cfg[c.dataset.rgb || 'color']; });
     document.querySelectorAll('input[type=text]').forEach(t => { const v = cfg[t.dataset.k]; if (document.activeElement !== t) t.value = Array.isArray(v) ? v.join(', ') : v; });
     document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', cfg.tiles.includes(t.dataset.t)));
-    if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' von 12 gewählt';
-    if ($('hk') && !$('hk').onkeydown) $('hk').textContent = cfg.hotkey ? cfg.hotkey.replace('Control', 'Strg') : 'Nicht belegt';
+    if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' of 12 selected';
+    if ($('hk') && !$('hk').onkeydown) $('hk').textContent = cfg.hotkey ? cfg.hotkey.replace('Control', 'Ctrl') : 'Not set';
     if ($('disp')) $('disp').value = cfg.display;
-    const U = { checking: 'Suche …', latest: 'Du hast die neueste Version ✓', error: 'Suche fehlgeschlagen', dev: 'Nur in der installierten App möglich' };
+    const U = { checking: 'Searching …', latest: 'You have the latest version ✓', error: 'Check failed', dev: 'Only possible in the installed app' };
     if ($('us')) {
-      $('us').textContent = upd.state === 'downloading' ? `Lade ${Math.round(upd.percent || 0)} % …` : upd.state === 'ready' ? `Version ${upd.version} ist bereit` : U[upd.state] || 'Noch nicht gesucht';
-      $('ub').textContent = upd.state === 'ready' ? 'Jetzt installieren' : 'Nach Updates suchen';
+      $('us').textContent = upd.state === 'downloading' ? `Downloading ${Math.round(upd.percent || 0)} % …` : upd.state === 'ready' ? `Version ${upd.version} is ready` : U[upd.state] || 'Not checked yet';
+      $('ub').textContent = upd.state === 'ready' ? 'Install now' : 'Check for updates';
     }
     preview();
     document.querySelectorAll('[data-look]').forEach(m => m.style.cssText = look(m.dataset.look));
   }
 
-  // ---- Vorschau oben: Stile zeigen die offene Insel, sonst den Bildschirmrand
+  // ---- Preview at the top: styles show the open island, otherwise the screen edge
   function capsule() {
-    const now = new Date(), t = now.toLocaleTimeString(cfg.hour12 ? 'en-US' : 'de-DE', { hour: '2-digit', minute: '2-digit', ...(cfg.seconds && { second: '2-digit' }), hour12: !!cfg.hour12 });
-    const day = now.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }), wx = cfg.weather ? '<svg class="wxc" viewBox="0 0 32 32"><circle cx="12" cy="12" r="6.500" fill="#ffd60a"/><path fill="#f4f6fb" d="M12 27h12a5.500 5.500 0 0 0 .7-10.9 7.400 7.400 0 0 0-14.1 1.4A4.900 4.900 0 0 0 12 27z"/></svg>' + (cfg.fahrenheit ? '45°' : '7°') : '';
-    const idle = { clock: [t, wx], date: [day, t], stats: ['CPU 12 %', 'RAM 40 %'], next: ['📅 Zahnarzt', '14:00'], countdown: ['🎉 Neujahr', '4 T'], black: [] }[cfg.idle] || [t];
-    const parts = cfg.shape === 'dot' ? [] : cfg.shape === 'bar' ? [day, 'Beispiel Song', t, wx] : idle;
+    const now = new Date(), t = now.toLocaleTimeString(cfg.hour12 ? 'en-US' : LOCALE, { hour: '2-digit', minute: '2-digit', ...(cfg.seconds && { second: '2-digit' }), hour12: !!cfg.hour12 });
+    const day = now.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }), wx = cfg.weather ? '<svg class="wxc" viewBox="0 0 32 32"><circle cx="12" cy="12" r="6.500" fill="#ffd60a"/><path fill="#f4f6fb" d="M12 27h12a5.500 5.500 0 0 0 .7-10.9 7.400 7.400 0 0 0-14.1 1.4A4.900 4.900 0 0 0 12 27z"/></svg>' + (cfg.fahrenheit ? '45°' : '7°') : '';
+    const idle = { clock: [t, wx], date: [day, t], stats: ['CPU 12 %', 'RAM 40 %'], next: ['📅 Dentist', '14:00'], countdown: ['🎉 New Year', '4 T'], black: [] }[cfg.idle] || [t];
+    const parts = cfg.shape === 'dot' ? [] : cfg.shape === 'bar' ? [day, 'Example song', t, wx] : idle;
     const cls = `cap main ${cfg.shape === 'bar' ? 'bar' : cfg.shape === 'dot' ? 'dot_' : ''} ${cfg.theme === 'tint' ? 'tint' : ''} ${cfg.lights ? 'lights' : ''}`;
     const bubble = cfg.bubble && cfg.shape !== 'bar' ? `<div class="cap bb" data-look="${cfg.design}">${cfg.cover ? '<u></u>' : ''}<span>Song</span>${cfg.wave ? `<span class="wv">${[8, 14, 10, 16, 6].map(h => `<i style="height:${h}px"></i>`).join('')}</span>` : ''}</div>` : '';
     return `<div class="caps"><div class="${cls}" data-look="${cfg.design}">${parts.map(x => `<span>${x}</span>`).join('')}</div>${bubble}</div>`;
@@ -363,7 +368,7 @@
     const p = PAGES.find(x => x.id === page), type = $('q').value.trim() ? '' : p.stage;
     let html = '';
     if (type === 'open') html = `<div class="scr">${mock(cfg.design)}${capsule()}</div>`;
-    if (type === 'screen') html = `<div class="scr screen ${cfg.edge === 'bottom' ? 'bottom' : ''} ${cfg.shape === 'notch' ? 'notch' : ''}" style="--top:${cfg.top}px;--scale:${cfg.scale / 100}">${capsule()}<span class="hint">Live-Vorschau</span></div>`;
+    if (type === 'screen') html = `<div class="scr screen ${cfg.edge === 'bottom' ? 'bottom' : ''} ${cfg.shape === 'notch' ? 'notch' : ''}" style="--top:${cfg.top}px;--scale:${cfg.scale / 100}">${capsule()}<span class="hint">Live preview</span></div>`;
     if (html !== lastStage) { lastStage = $('stage').innerHTML = html; lastStage = html; $('stage').querySelectorAll('[data-look]').forEach(m => m.style.cssText = look(m.dataset.look)); }
   }
   setInterval(() => cfg.tiles && preview(), 1000);

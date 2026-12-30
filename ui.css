@@ -1,9 +1,9 @@
-/* Schrift wie auf dem iPhone (Inter, OFL – fonts/OFL.txt) */
+/* Font like on iPhone (Inter, OFL - fonts/OFL.txt) */
 @font-face { font-family: 'DI'; src: url(fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
 @font-face { font-family: 'DI'; src: url(fonts/inter-ext.woff2) format('woff2'); font-weight: 100 900; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 body, body.style-iphone { font-family: DI, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
 
-/* ===== iOS 26: Leiste oben, Widgets, Karten ===== */
+/* ===== iOS 26: bar on top, widgets, cards ===== */
 #island.open { width: 712px; height: 360px; }
 #big { width: 710px; height: 358px; padding: 12px 16px 14px; gap: 10px; }
 .card, .mcard { border-radius: 22px; }
@@ -31,7 +31,7 @@ body.style-liquid #date::first-line { color: #ffd2cf; }
 #pill { position: absolute; left: 0; top: 3px; height: 34px; border-radius: 17px; background: color-mix(in srgb, currentColor 16%, transparent); transition: transform .4s cubic-bezier(.3,1.3,.45,1), width .4s cubic-bezier(.3,1.3,.45,1); }
 nav button[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; top: -2px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: #ff453a; color: #fff; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
 
-/* Startseite */
+/* Start page */
 .wrow { display: flex; gap: 10px; height: 152px; flex: none; }
 .wrow.low { height: auto; flex: 1; min-height: 0; }
 .wrow .card { padding: 12px 14px; min-width: 0; }
@@ -114,7 +114,7 @@ body.style-iphone #timers .tg.x button { background: #ffffff17; }
 .tg small { font-size: 9.5px; font-weight: 600; margin-left: 1px; opacity: .7; }
 .tg svg { width: 16px; height: 16px; }
 
-/* Apps wie auf dem iPhone-Startbildschirm */
+/* Apps like on the iPhone home screen */
 #appgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 4px; align-content: center; flex: 1; }
 #appgrid button { background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font-size: 11.5px; font-weight: 500; min-width: 0; }
 #appgrid span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -125,7 +125,7 @@ body.style-iphone #timers .tg.x button { background: #ffffff17; }
 #appgrid .cal b { color: #16161d; font-size: 27px; font-weight: 300; line-height: 1.05; }
 #tools.in #appgrid { display: none; }
 
-/* Musik */
+/* Music */
 #music { position: relative; }
 #music.on { flex-direction: column; gap: 6px; padding: 0 6px; flex: 1; min-height: 0; }
 #bg { position: absolute; inset: -60px -16px -60px; pointer-events: none; background: radial-gradient(60% 60% at 20% 45%, color-mix(in srgb, var(--art) 38%, transparent), transparent 80%); }
@@ -164,13 +164,13 @@ body:not(.playing) #cover { transform: scale(.9); }
 #mvrow svg { width: 16px; height: 16px; flex: none; color: var(--dim); fill: currentColor; stroke: currentColor; }
 #mvrow input { min-width: 0; }
 
-/* Wettersymbole */
+/* Weather icons */
 svg.wxi { width: 1em; height: 1em; stroke: none; vertical-align: -.2em; flex: none; }
 .wxi .cl { fill: #f4f6fb; }
 body.style-hell .wxi .cl { fill: #9fb0c8; }
 #wx .wxi { font-size: 19px; margin-right: 5px; }
 
-/* Wetter wie am iPhone */
+/* Weather like on iPhone */
 #weather.on { display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: 82px minmax(0, 1fr); gap: 10px; }
 #weather .whero { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; padding: 14px 16px; color: #fff; border: 0 !important; background: linear-gradient(160deg, #3a6ea5, #6f94b8) !important; }
 #weather .whero[data-sky=clear] { background: linear-gradient(160deg, #1e73d8, #5ab4f0) !important; }
@@ -201,7 +201,7 @@ body.style-hell .wxi .cl { fill: #9fb0c8; }
 .tb { position: relative; height: 5px; border-radius: 3px; background: color-mix(in srgb, currentColor 16%, transparent); }
 .tb i { position: absolute; top: 0; bottom: 0; min-width: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--a), var(--b)); }
 .tb u { position: absolute; top: -1px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0007; }
-/* bei den dunklen iPhone-Stilen faerbt der Himmel die ganze Insel, die Karten werden zu Glas */
+/* in the dark iPhone styles the sky colors the whole island, the cards turn into glass */
 body:is(.style-iphone, .style-ios26) #island.open:has(#weather.on .whero[data-sky]) { --sk1: #2d5f93; --sk2: #5d86ad; }
 body:is(.style-iphone, .style-ios26) #island.open:has(#weather.on .whero[data-sky=clear]) { --sk1: #1a62b4; --sk2: #4a9bdc; }
 body:is(.style-iphone, .style-ios26) #island.open:has(#weather.on .whero[data-sky=night]) { --sk1: #070d2a; --sk2: #263263; }
@@ -212,7 +212,7 @@ body:is(.style-iphone, .style-ios26) #island.open:has(#weather.on .whero[data-sk
 body:is(.style-iphone, .style-ios26) #island.open:has(#weather.on .whero[data-sky]) { background: linear-gradient(175deg, var(--sk1), var(--sk2)) !important; }
 body:is(.style-iphone, .style-ios26) #island.open #weather.on .card[id], body:is(.style-iphone, .style-ios26) #island.open #weather.on .whero[data-sky] { background: #ffffff1c !important; }
 
-/* Kalender mit Seitenleiste */
+/* Calendar with sidebar */
 #calendar.on { flex-direction: row; gap: 10px; }
 #calmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
 #calmain .row { gap: 6px; }
@@ -230,7 +230,7 @@ body.style-ios26 .day.sel:not(.today) { background: #ffffff24; box-shadow: none;
 #cup button { display: flex; gap: 8px; padding: 2px 0; background: none; box-shadow: none; text-align: left; flex: none; }
 #cup b { color: var(--accent); flex: none; } #cup span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* System und Nachrichten */
+/* System and messages */
 body:is(.style-iphone, .style-ios26) .mcard { --c: #0a84ff; }
 body:is(.style-iphone, .style-ios26) .mcard.ram { --c: #30d158; }
 body:is(.style-iphone, .style-ios26) .mcard.hot { --c: #ff453a; }
@@ -238,7 +238,7 @@ body:is(.style-iphone, .style-ios26) .mcard.hot { --c: #ff453a; }
 .ibi { width: 38px; height: 38px; border-radius: 10px; }
 .ibm { align-self: flex-start; font-size: 11px; }
 
-/* ===== Live-Karten und Einblendungen wie am iPhone ===== */
+/* ===== Live cards and popups like on iPhone ===== */
 #peek, #hud { display: none; }
 body #island.peek.peek.peek { width: 390px !important; height: 164px !important; border-radius: 42px !important; }
 body #island.peek.peek.peek:is([data-t=timer], [data-t=call]) { height: 92px !important; border-radius: 46px !important; }
@@ -288,18 +288,18 @@ body.edge-bottom.shape-notch #island.peek.peek.peek { border-radius: 40px 40px 0
 #htxt { overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 #hbar { display: block; flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
 #hbar[hidden] { display: none; } #hbar i { display: block; height: 100%; background: currentColor; transition: width .06s linear; }
-/* Einblendung ohne Verzoegerung */
+/* Popup without delay */
 body #island.hud.hud.hud:not(.open) { transition: width .15s ease-out, height .15s ease-out !important; }
 body #island.hud > #hud { animation: morph .12s ease-out; }
 
-/* Weiche Verwandlung und Abloesen der Kapseln daneben */
+/* Soft morph and detaching of the capsules beside */
 #small, #ios, #peek, #hud, body #island.notif #nb { animation: morph .42s .03s cubic-bezier(.2,.9,.3,1) backwards; }
 @keyframes morph { from { opacity: 0; filter: blur(7px); transform: scale(.9); } }
 body .bub:not([hidden]) { animation: split .55s cubic-bezier(.34,1.5,.5,1) backwards; }
 @keyframes split { from { opacity: 0; transform: translateX(-34px) scale(.5); } }
 #nbapp { font-size: 11px; font-weight: 600; color: var(--dim); } #nbt { gap: 0 !important; line-height: 1.3; } #nbbody { -webkit-line-clamp: 1 !important; }
 
-/* Liedtext */
+/* Lyrics */
 #ly, #pk-ly { display: none; }
 #ly, #pk-ly { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.ly[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.peek) { width: var(--lyw, 400px); }
@@ -308,7 +308,7 @@ body.ly.shape-bar[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.pe
 body.ly[data-p=music] #ly { display: block; flex: 1; padding: 0 10px; text-align: center; font-size: 13px; }
 body.ly #pk-ly { display: block; text-align: center; font-size: 14px; font-weight: 700; line-height: 18px; }
 body.ly #island.peek.peek.peek[data-t=music] { height: var(--pkh, 192px) !important; }
-/* lange Zeilen umbrechen statt abschneiden */
+/* wrap long lines instead of cutting them */
 body.ly #pk-ly { white-space: normal; flex-shrink: 0; }
 body.ly.ly2[data-p=music] #ly { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
 body.ly.ly2[data-p=music] #island:not(.open):not(.notif):not(.hud):not(.peek) { height: 50px !important; }
@@ -316,7 +316,7 @@ body.ly.ly2[data-p=music] #ios { height: 50px; }
 body.ly.ly2.shape-bar[data-p=music] #island:not(.open) #small { height: 50px; }
 body.ly.ly2.shape-bar[data-p=music] #small #mtitle { white-space: normal; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
 
-/* App-Symbol des Players auf dem Cover */
+/* Player's app icon on the cover */
 #il, #pk-music { position: relative; }
 #ibadge { display: none; position: absolute; left: 15px; top: 12px; width: 15px; height: 15px; object-fit: contain; filter: drop-shadow(0 0 1.5px #000); }
 body[data-vis~=music] #ibadge:not([hidden]) { display: block; }
@@ -328,7 +328,7 @@ body[data-vis~=music] #ibadge:not([hidden]) { display: block; }
 #island.open section.on > :nth-child(2) { animation-delay: .04s; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
-/* Suche */
+/* Search */
 #search.on { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
 #findin { flex: none; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 15px; outline: none; }
 #findin:focus { border-color: var(--accent); }
@@ -341,7 +341,7 @@ body[data-vis~=music] #ibadge:not([hidden]) { display: block; }
 #findres i small, #findres i b { display: none; }
 #findres span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Screenshot-Karte */
+/* Screenshot card */
 body #island.peek.peek.peek[data-t=shot] { height: 100px !important; border-radius: 34px !important; }
 #island[data-t=shot] > #peek { padding: 18px 20px; }
 #island[data-t=shot] #pk-shot { display: flex; }
@@ -349,7 +349,7 @@ body #island.peek.peek.peek[data-t=shot] { height: 100px !important; border-radi
 .shott { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
 #shotsave { flex: none; padding: 9px 16px; border-radius: 20px; border: 0; background: #0a84ff; color: #fff; font-weight: 700; }
 
-/* Farbe vom Cover */
+/* Color from cover */
 body.amb[data-p=music] #island:not(.open):not(.peek) { box-shadow: 0 6px 18px #0006, 0 0 20px -3px var(--amb) !important; }
 body.amb #hmusic { background: linear-gradient(160deg, color-mix(in srgb, var(--amb) 62%, #000), color-mix(in srgb, var(--amb) 24%, #000)) !important; color: #fff; }
 body.amb #hmusic .dim { color: #ffffffb0; }
@@ -357,11 +357,11 @@ body.amb #island.peek[data-t=music] { background: radial-gradient(130% 110% at 0
 body[class*=style-p_].amb #island.peek[data-t=music] { background: radial-gradient(130% 110% at 0 0, color-mix(in srgb, var(--amb) 60%, #000), #060606 78%) padding-box, var(--rim) !important; }
 body.amb #island.peek[data-t=music] .dim { color: #ffffffa0; }
 
-/* Woerter leuchten mit der Musik auf */
+/* Words light up with the music */
 :is(#ly, #pk-ly) span { opacity: .42; transition: opacity .22s; }
 :is(#ly, #pk-ly) span.on { opacity: 1; }
 
-/* Weihnachten: Muetze auf der Ecke, Lichterkette unter der Insel */
+/* Christmas: hat on the corner, string lights below the island */
 #hat { left: -15px; top: -9px; width: 40px; height: 33px; transform: rotate(-14deg); filter: drop-shadow(0 2px 3px #0009); }
 #wrap:has(> #island.open) > #hat { left: -14px; width: 36px; height: 30px; }
 #garland { display: none; position: absolute; overflow: visible; pointer-events: none; z-index: 4; }
@@ -374,7 +374,7 @@ body:not(.shape-bar) #island.lights ~ #bubbles { margin-left: 14px; }
 body.shape-bar #island.lights ~ #bubbles { top: 58px; } body.shape-bar #island.lights ~ #act { top: 100px; }
 #island.lights ~ #act:not([hidden]) { margin-top: 10px; }
 
-/* Liedtext: Feinabgleich und Wort-Zeiten */
+/* Lyrics: fine adjustment and word timing */
 #lyinfo button { display: none; pointer-events: auto; font-size: 10px; padding: 1px 9px; border-radius: 9px; background: #ffffff1a; }
 #lyinfo.foot { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
 #lyinfo.foot:not(.fixed) button { display: block; }

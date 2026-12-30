@@ -1,21 +1,27 @@
-# Dynamic Island für Windows
+# Dynamic Island for Windows
 
-Pille oben in der Mitte mit Tabs: Start (Schnellzugriffe, Lautstärke, Timer), Musik, Wetter, Zwischenablage, Einstellungen.
-Beenden über das Symbol neben der Windows-Uhr.
+A pill at the top center of the screen that expands into Start (quick actions, volume, timers), Music with lyrics, Weather, Apps and Messages.
+Quit it through the icon next to the Windows clock.
 
-## Starten (Node.js nötig)
+## Languages
+
+English, Deutsch, Español, Français, Italiano, Português, Türkçe, Polski, Русский, Nederlands.
+The app follows the Windows language; change it under Settings → General → Language.
+To add one, see the top of `i18n.js`.
+
+## Run (needs Node.js)
 
     npm install
     npm start
 
-## Installieren
+## Install
 
-`Dynamic-Island-Setup-<Version>.exe` einmal unter Releases von `Dynamic-Island-autoupdate` herunterladen.
+Download `Dynamic-Island-Setup-<version>.exe` once from the releases of `Dynamic-Island-autoupdate`.
 
 ## Updates
 
-Einmalig: GitHub-Token (fine-grained, nur `Dynamic-Island-autoupdate`, Contents: Read and write)
-unter Settings → Secrets and variables → Actions als `RELEASE_TOKEN` speichern.
+One-time setup: create a GitHub token (fine-grained, only `Dynamic-Island-autoupdate`, Contents: Read and write)
+and save it as `RELEASE_TOKEN` under Settings → Secrets and variables → Actions.
 
-Danach: Code ändern und pushen. GitHub baut die Setup.exe, legt sie in `Dynamic-Island-autoupdate` ab,
-und die App installiert sie selbst.
+After that, just push. GitHub builds the installer, publishes it to `Dynamic-Island-autoupdate`,
+and the app updates itself.
