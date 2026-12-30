@@ -47,6 +47,8 @@ app.on('child-process-gone', (_, d) => logCrash('child-gone', d.type, d.reason))
 let cfg = { ...DEFAULTS };
 let buildTray = () => {};
 const I18N = require('./i18n.js');
+const unlock = require('./lock.js');
+let gated = true;
 const lang = () => I18N.resolve(cfg.lang, app.getLocale());
 const T = s => I18N.translator(lang())(s);
 let win, settingsWin, tray, helper, clips = [], helperTries = 0, quitting = false;
@@ -275,6 +277,7 @@ async function grabShot() {
 }
 
 function openSettings() {
+  if (gated) return;
   if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 1060, height: 760, minWidth: 860, minHeight: 560, title: T('Dynamic Island – Settings'),
@@ -287,8 +290,13 @@ function openSettings() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.on('second-instance', () => openSettings());   // a second launch opens the settings
-if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
+if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   loadCfg();
+  ipcMain.on('lang', e => { e.returnValue = lang(); });
+  // Updates also run while the app is still locked
+  if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {});
+  await unlock();
+  gated = false;
   win = new BrowserWindow({
     width: W, height: H, frame: false, transparent: true, resizable: false,
     skipTaskbar: true, alwaysOnTop: true, hasShadow: false, focusable: false,
@@ -485,7 +493,6 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(() => {
   powerMonitor.on('lock-screen', () => locked = true);
   powerMonitor.on('unlock-screen', () => { locked = false; if (cfg.unlockFx) send('fx', 'unlock'); });
   ipcMain.on('openSettings', openSettings);
-  ipcMain.on('lang', e => { e.returnValue = lang(); });
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
   ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Keep the migration flags, otherwise the look jumps back after a restart

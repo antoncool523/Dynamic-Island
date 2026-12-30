@@ -438,7 +438,10 @@ Breathe for 5 minutes|5 Minuten durchatmen|Respira 5 minutos|Soufflez 5 minutes|
 25 minutes of focus|25 Minuten Konzentration|25 minutos de concentración|25 minutes de concentration|25 minuti di concentrazione|25 minutos de foco|25 dakika odaklanma|25 minut skupienia|25 минут фокуса|25 minuten focus
 word-exact|wortgenau|exacto por palabra|mot à mot|parola per parola|exato por palavra|kelime hassas|co do słowa|по словам|per woord
 line-exact|zeilengenau|exacto por verso|ligne par ligne|riga per riga|exato por linha|satır hassas|co do wersu|по строкам|per regel
-copied|kopiert|copiado|copié|copiato|copiado|kopyalandı|skopiowano|скопировано|gekopieerd`.trim().split('\n').map(r => r.split('|'));
+copied|kopiert|copiado|copié|copiato|copiado|kopyalandı|skopiowano|скопировано|gekopieerd
+Password|Passwort|Contraseña|Mot de passe|Password|Palavra-passe|Parola|Hasło|Пароль|Wachtwoord
+Unlock|Entsperren|Desbloquear|Déverrouiller|Sblocca|Desbloquear|Kilidi aç|Odblokuj|Разблокировать|Ontgrendelen
+Wrong password|Falsches Passwort|Contraseña incorrecta|Mot de passe incorrect|Password errata|Palavra-passe errada|Yanlış parola|Błędne hasło|Неверный пароль|Verkeerd wachtwoord`.trim().split('\n').map(r => r.split('|'));
 
   // Keys that are only part of a longer text ("Today: 5 min")
   const PARTS = ['You have been sitting for', 'minutes at the PC. Stand up for a moment!', 'Version', 'Display', 'Today:', 'Last 7 days:', 'Countdown to', 'days', 'Copied:', 'Color in',

@@ -26,6 +26,9 @@
       "island.js",
       "find.js",
       "i18n.js",
+      "lock.js",
+      "lock.html",
+      "lock.json",
       "fonts/**"
     ],
     "win": {
@@ -48,6 +51,7 @@
   },
   "devDependencies": {
     "electron": "^45.7.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "javascript-obfuscator": "^5.12.3"
   }
 }

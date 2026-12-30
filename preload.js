@@ -3,6 +3,7 @@ const send = ch => v => ipcRenderer.send(ch, v);
 const call = ch => v => ipcRenderer.invoke(ch, v);
 contextBridge.exposeInMainWorld('api', {
   lang: ipcRenderer.sendSync('lang'),
+  unlock: p => ipcRenderer.invoke('unlock', p),
   hover: send('hover'), typing: send('typing'), media: send('media'), volume: send('volume'),
   seek: send('seek'), action: send('action'), copy: send('copy'), clearClips: send('clearClips'),
   beep: send('beep'), openLog: send('openLog'), dragStart: send('dragStart'), dragMove: send('dragMove'), dragEnd: send('dragEnd'), openState: send('openState'), size: send('size'), openSettings: send('openSettings'), checkUpdate: send('checkUpdate'), installUpdate: send('installUpdate'),

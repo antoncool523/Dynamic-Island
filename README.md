@@ -18,6 +18,12 @@ To add one, see the top of `i18n.js`.
 
 Download `Dynamic-Island-Setup-<version>.exe` once from the releases of `Dynamic-Island-autoupdate`.
 
+## Protection
+
+The build obfuscates the code. To lock the app with a password, save it as the Actions secret `APP_PASSWORD`
+(Settings → Secrets and variables → Actions) and run the Release workflow. The app asks for it once per PC.
+This keeps casual users out; it cannot stop someone who is determined to patch the program.
+
 ## Updates
 
 One-time setup: create a GitHub token (fine-grained, only `Dynamic-Island-autoupdate`, Contents: Read and write)

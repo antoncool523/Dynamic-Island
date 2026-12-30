@@ -22,6 +22,10 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile("$PWD\helper.ps1", [ref]$null, [ref]$e) | Out-Null
           if ($e) { $e; exit 1 }
       - run: npm ci
+      - name: Obfuscate code and set password lock
+        run: node scripts/protect.js
+        env:
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
       - name: Set version
         run: npm version 1.2.${{ github.run_number }} --no-git-tag-version
       - run: npx electron-builder --win --publish never
