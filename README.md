@@ -11,4 +11,4 @@ To add one, see the top of `i18n.js`.
 
 ## Install
 
-Download `Dynamic-Island-Setup-<version>.exe` once from the releases of `Dynamic-Island-autoupdate`.
+Download `Dynamic-Island-Setup-<version>.exe` 
