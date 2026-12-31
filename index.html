@@ -565,7 +565,7 @@
     if (!inboxLog.length) { const s = document.createElement('span'); s.className = 'dim'; s.textContent = 'No messages'; el.append(s); return; }
     for (const n of inboxLog) {
       const d = document.createElement('div'); d.className = 'ib';
-      const ic = document.createElement('span'); ic.className = 'ibi'; const src = n.img || n.icon || appIcons[n.appId];
+      const ic = document.createElement('span'); ic.className = 'ibi'; const src = n.img || n.icon || appIcons[n.appId] || fallbackIcon(n);
       if (src) ic.style.backgroundImage = `url("${src}")`; else ic.textContent = (n.app || '?')[0];
       const t = document.createElement('span'); t.className = 'ibt'; const h = document.createElement('b'); h.textContent = n.title;
       const b = document.createElement('span'); b.className = 'dim'; b.textContent = n.body || ''; t.append(h, b);
@@ -575,6 +575,9 @@
     }
   }
   $('inboxclear').onclick = () => { inboxLog.length = 0; renderInbox(); };
+  // Messages without an app icon (own reminders, downloads) get a drawn symbol
+  const symbol = d => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
+  const fallbackIcon = n => n.path ? symbol('M12 4v11M7 11l5 5 5-5M5 20h14') : n.own ? symbol('M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4') : '';
   let nPath = '';
   const onNotif = n => {
     if (cfg.notify === false && !n.own && !n.path) return;
@@ -584,7 +587,7 @@
     if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // show reminders even while the island is open
     if (n.silent || box.matches('.open,.peek')) return;   // do not disturb or island already open: no banner
     box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
-    const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
+    const src = n.img || n.icon || appIcons[n.appId] || fallbackIcon(n); im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
     $('nbapp').textContent = n.app; $('nbtitle').textContent = n.title; $('nbbody').textContent = n.own ? T(n.body || '') : n.body || '';
     clearTimeout(nHide); $('nb').hidden = false; void $('nb').offsetWidth; box.classList.add('notif');
     clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : 5500);

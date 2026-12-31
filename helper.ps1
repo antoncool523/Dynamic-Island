@@ -243,6 +243,29 @@ function MediaIcon($aumid, $name) {
   if ($res) { $iconCache[$aumid] = $res }; return $res
 }
 
+# Icon of an app that sent a message: store logo, registered icon, running program, start menu entry
+function ToastIcon($id, $cands) {
+  try {
+    if ($id -match '!') { $r = MediaIcon $id $cands[0]; if ($r) { return $r } }
+    foreach ($root in 'HKCU:', 'HKLM:') {
+      $uri = (Get-ItemProperty -LiteralPath "$root\Software\Classes\AppUserModelId\$id").IconUri
+      if ($uri) { $uri = [Environment]::ExpandEnvironmentVariables($uri) }
+      if ($uri -and (Test-Path -LiteralPath $uri) -and $uri -match '\.(png|jpg|ico)$' -and (Get-Item -LiteralPath $uri).Length -lt 300KB) {
+        return "data:image/$(if ($uri -match 'ico$') { 'x-icon' } else { 'png' });base64," + [Convert]::ToBase64String([IO.File]::ReadAllBytes($uri))
+      }
+    }
+    $exe = $id -replace '^\{6D809377-[^}]*\}', $env:ProgramW6432 -replace '^\{7C5A40EF-[^}]*\}', ${env:ProgramFiles(x86)} -replace '^\{1AC14E77-[^}]*\}', "$env:windir\System32"
+    if ($exe -match '\.exe$' -and (Test-Path -LiteralPath $exe)) { $r = IconOf ([IO.Path]::GetFileNameWithoutExtension($exe).ToLower()) $exe; if ($r) { return $r } }
+    foreach ($n in $cands) { $r = IconOf $n $null; if ($r) { return $r } }
+    $links = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu" -Recurse -Filter *.lnk
+    foreach ($n in $cands) {
+      $l = $links | Where-Object { ($_.BaseName -replace '\s', '') -eq $n } | Select-Object -First 1
+      if ($l) { $r = IconOf $n ((New-Object -ComObject WScript.Shell).CreateShortcut($l.FullName).TargetPath); if ($r) { return $r } }
+    }
+  } catch {}
+  return ''
+}
+
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput())
 $line = $reader.ReadLineAsync()
 $next = [DateTime]::MinValue
@@ -273,8 +296,8 @@ while ($true) {
         else { [Win]::keybd_event([byte]$arg, 0, 0, [UIntPtr]::Zero); [Win]::keybd_event([byte]$arg, 0, 2, [UIntPtr]::Zero) }
       }
       'icon' {
-        $data = ''
-        foreach ($n in ("$($arg[1])" -split ',')) { if ($n) { $d = IconOf $n $null; if ($d) { $data = $d; break } } }
+        $id = if ($arg[2]) { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($arg[2])) } else { "$($arg[0])" }
+        $data = "$(ToastIcon $id @("$($arg[1])" -split ','))"
         [Console]::WriteLine((@{ icon = @{ key = "$($arg[0])"; data = $data } } | ConvertTo-Json -Compress -Depth 3))
       }
       'combo' {

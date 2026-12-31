@@ -131,7 +131,7 @@ function parseToast(blob, appId) {
   const im = xml.match(/<image\b[^>]*placement="appLogoOverride"[^>]*src="([^"]+)"/i) || xml.match(/<image\b[^>]*src="([^"]+)"[^>]*placement="appLogoOverride"/i);
   const segs = String(appId || '').toLowerCase().split(/[!._\\/ ]+/).filter(s => s.length >= 3 && !GENERIC.has(s));
   const name = segs.length ? segs[segs.length - 1] : '';
-  return { appId: String(appId || '').replace(/[^A-Za-z0-9._!-]/g, ''), app: name ? name[0].toUpperCase() + name.slice(1) : T('Message'), cands: [...new Set(segs.reverse().map(s => s.replace(/[^a-z0-9._-]/g, '')))].slice(0, 4), title: texts[0].slice(0, 80), body: texts.slice(1).join(' ').slice(0, 160), img: im ? readImage(xmlText(im[1])) : '' };
+  return { appId: String(appId || '').replace(/[^A-Za-z0-9._!-]/g, ''), app: name ? name[0].toUpperCase() + name.slice(1) : T('Message'), raw: Buffer.from(String(appId || '')).toString('base64'), cands: [...new Set(segs.reverse().map(s => s.replace(/[^a-z0-9._-]/g, '')))].slice(0, 4), title: texts[0].slice(0, 80), body: texts.slice(1).join(' ').slice(0, 160), img: im ? readImage(xmlText(im[1])) : '' };
 }
 function pollNotifications() {
   if (!cfg.notify || !fs.existsSync(WPN)) return;
@@ -150,7 +150,7 @@ function pollNotifications() {
       if (cfg.muteApps.some(m => m && low.includes(m))) continue;   // muted app
       n.silent = !!cfg.dnd;   // do not disturb: history only, no banner
       n.icon = iconByApp[n.appId] || '';
-      if (!(n.appId in iconByApp) && n.cands.length) command(`icon ${n.appId || 'x'} ${n.cands.join(',')}`);
+      if (!n.icon && n.appId) command(`icon ${n.appId} ${n.cands.join(',') || 'x'} ${n.raw}`);
       send('notif', n);
     }
   } catch (e) { if (String(e.message) !== wpnErr) { wpnErr = String(e.message); logCrash('benachrichtigungen:', wpnErr); } }
@@ -532,19 +532,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
     if (!cfg.count) seen.delete(liveId);
     return [...seen.values()].filter(at => Math.abs(Date.now() - at) < 600000).length;
   };
-  // Download numbers come from the public releases
-  let stats = null, statsAt = 0;
-  ipcMain.handle('stats', async () => ({ ...await downloads(), online: await online() }));
-  const downloads = async () => {
-    if (stats && Date.now() - statsAt < 120000) return stats;
-    try {
-      const r = await net.fetch('https://api.github.com/repos/antoncool523/Dynamic-Island-autoupdate/releases?per_page=100', { signal: AbortSignal.timeout(8000) });
-      if (!r.ok) return stats;
-      const n = (await r.json()).map(v => v.assets.find(a => a.name.endsWith('.exe'))?.download_count || 0);   // newest first
-      stats = { users: Math.max(0, ...n.slice(0, 10)), total: n.reduce((a, b) => a + b, 0) }; statsAt = Date.now();
-    } catch {}
-    return stats;
-  };
+  ipcMain.handle('stats', async () => ({ online: await online() }));
 
   // History stays in memory only
   setInterval(async () => {

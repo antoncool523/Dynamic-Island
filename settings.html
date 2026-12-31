@@ -236,7 +236,7 @@
     ] },
     { id: 'about', title: 'Updates & info', sub: 'Version, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
       G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, T('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
-      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, T('count', 'Count this PC', 'Sends a random number to a free public server, nothing else'), { type: 'stat', id: 'st-users', label: 'PCs using the app', desc: 'Estimate from recent update downloads' }, { type: 'stat', id: 'st-total', label: 'Downloads in total', desc: 'All versions, updates included' }]),
+      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, T('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')]),
       G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }
   ];
@@ -281,14 +281,14 @@
     $('hkx') && ($('hkx').onclick = () => set({ hotkey: '' }));
     $('disp') && bridge.displays().then(l => { $('disp').innerHTML = l.map((t, i) => `<option value="${i}">${t}</option>`).join(''); $('disp').value = cfg.display; });
     bridge.version().then(v => { $('ver').textContent = v; if ($('uv')) $('uv').textContent = 'v' + v; });
-    if ($('st-users')) loadStats();
+    if ($('st-online')) loadStats();
     sync();
   }
   const loadStats = () => bridge.stats().then(s => {
-    if (!$('st-users')) return;
-    $('st-users').textContent = s.users ?? '–'; $('st-total').textContent = s.total ?? '–'; $('st-online').textContent = s.online ?? '–';
+    if (!$('st-online')) return;
+    $('st-online').textContent = s.online ?? '–';
   });
-  setInterval(() => { if ($('st-users')) loadStats(); }, 30000);
+  setInterval(() => { if ($('st-online')) loadStats(); }, 30000);
   function go(id) { page = id; $('q').value = ''; document.querySelector('main').scrollTop = 0; render(); }
 
   const set = patch => bridge.setCfg(patch);
