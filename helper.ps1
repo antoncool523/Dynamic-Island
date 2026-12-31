@@ -242,6 +242,7 @@ $next = [DateTime]::MinValue
 $lastFg = ''; $fgNext = [DateTime]::MinValue
 $micNext = [DateTime]::MinValue; $lastMic = ''
 $lastSound = [DateTime]::MinValue; $soundOk = $true
+$lastNote = ''; $noteNext = [DateTime]::MinValue
 $micSince = @{}
 $micBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'
 $micSkip = 'powershell|explorer|electron|dynamic-island|svchost|audiodg|searchhost|runtimebroker'
@@ -409,7 +410,9 @@ while ($true) {
   $out = @{ volume = [math]::Round([Win]::Get() * 100); media = $null; sound = $(if ($soundOk) { ([DateTime]::Now - $lastSound).TotalSeconds -lt 3 } else { $null }) }
   $mm = [Win]::MicMuted(); if ($mm -ge 0) { $out.micMuted = ($mm -eq 1) }
   $out.device = [Win]::DeviceName()
+  if (-not $mgr) { $mgr = Await ($Manager::RequestAsync()) $Manager }   # Windows can be slow right after boot
   $s = PickSession
+  $p = $null
   if ($s) {
     $p = Await ($s.TryGetMediaPropertiesAsync()) $Props
     if ($p -and $p.Title) {
@@ -431,5 +434,9 @@ while ($true) {
     }
   }
   $send = $false; $sendIcon = $false
+  # For crash.log: what Windows reports about players (no titles)
+  $note = if (-not $mgr) { 'no media manager' } else {
+    try { "players: " + (@($mgr.GetSessions() | ForEach-Object { "$($_.SourceAppUserModelId)=$($_.GetPlaybackInfo().PlaybackStatus)" }) -join ', ') + "; title: $([bool]$out.media); sound: $($out.sound)" } catch { "players: $($_.Exception.Message)" } }
+  if ($note -ne $lastNote -and [DateTime]::Now -ge $noteNext) { $lastNote = $note; $noteNext = [DateTime]::Now.AddSeconds(10); [Console]::WriteLine((@{ note = $note } | ConvertTo-Json -Compress)) }
   [Console]::WriteLine(($out | ConvertTo-Json -Compress -Depth 3))
 }

@@ -213,7 +213,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.clip) { setTimeout(grabShot, 300); } else if (o.mic) { if (o.dbg) logCrash('mic:', o.dbg); send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { send('cam', o.cam.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else if (o.clip) { setTimeout(grabShot, 300); } else if (o.note) { logCrash('media:', o.note); } else if (o.mic) { send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
