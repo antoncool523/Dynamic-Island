@@ -24,7 +24,7 @@ const RUN = {
   shutdown: ['shutdown.exe', ['/s', '/t', '60']], abort: ['shutdown.exe', ['/a']]
 };
 const DEFAULTS = {
-  mode: 'hover', delay: 0, autostart: false, loc: true, hotkey: 'Control+Alt+I', micKey: true, display: 0, anim: true,
+  mode: 'hover', delay: 0, autostart: false, loc: true, count: true, hotkey: 'Control+Alt+I', micKey: true, display: 0, anim: true,
   color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
   weather: true, bubble: true, wave: true, cover: true, seconds: false,
   hour12: false, fahrenheit: false, place: '',
@@ -504,9 +504,27 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Keep the migration flags, otherwise the look jumps back after a restart
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `${T('Display')} ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
-  // Usage numbers from the public release downloads: no server, nothing is sent from the PCs
+  // Live counter (server/worker.js). Empty address = switched off.
+  const STATS_URL = '';
+  const live = async send => {
+    if (!STATS_URL) return null;
+    try {
+      let body;
+      if (send) {
+        const f = path.join(app.getPath('userData'), 'statsid');
+        if (!fs.existsSync(f)) fs.writeFileSync(f, require('crypto').randomUUID());
+        body = fs.readFileSync(f, 'utf8').trim();
+      }
+      const r = await net.fetch(STATS_URL, { method: send ? 'POST' : 'GET', body, signal: AbortSignal.timeout(8000) });
+      return r.ok ? (await r.json()).online : null;
+    } catch { return null; }
+  };
+  const ping = () => { if (cfg.count) live(true); };
+  ping(); setInterval(ping, 120000);
+  // Download numbers come from the public releases
   let stats = null, statsAt = 0;
-  ipcMain.handle('stats', async () => {
+  ipcMain.handle('stats', async () => ({ ...await downloads(), online: await live(cfg.count), server: !!STATS_URL }));
+  const downloads = async () => {
     if (stats && Date.now() - statsAt < 120000) return stats;
     try {
       const r = await net.fetch('https://api.github.com/repos/antoncool523/Dynamic-Island-autoupdate/releases?per_page=100', { signal: AbortSignal.timeout(8000) });
@@ -515,7 +533,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
       stats = { users: Math.max(0, ...n.slice(0, 10)), total: n.reduce((a, b) => a + b, 0) }; statsAt = Date.now();
     } catch {}
     return stats;
-  });
+  };
 
   // History stays in memory only
   setInterval(async () => {
