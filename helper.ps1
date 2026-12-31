@@ -77,18 +77,25 @@ public static class Win {
       return max;
     } catch { return -1; }
   }
-  // Process IDs with an active audio stream on the default device (flow 0 = playback, 1 = microphone); null on error
-  public static string Sessions(int flow, int role) {
+  // Process IDs with an active audio stream on any device (flow 0 = playback, 1 = microphone); null on error.
+  // Apps like Discord or the browser may use another microphone than the Windows default.
+  public static string Sessions(int flow) {
     var sb = new System.Text.StringBuilder();
     try {
-      IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(flow, role, out d);
-      var id = typeof(IAudioSessionManager2).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
-      IAudioSessionEnumerator en; ((IAudioSessionManager2)o).GetSessionEnumerator(out en);
-      int n; en.GetCount(out n);
-      for (int i = 0; i < n; i++) {
-        object c; en.GetSession(i, out c);
-        var c2 = (IAudioSessionControl2)c; int st; uint pid; c2.GetState(out st); c2.GetProcessId(out pid);
-        if (st == 1 && pid != 0) sb.Append(pid).Append(';');
+      IMMDeviceCollection all; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).EnumAudioEndpoints(flow, 1, out all);
+      int count; all.GetCount(out count);
+      for (int k = 0; k < count; k++) {
+        try {
+          IMMDevice d; all.Item(k, out d);
+          var id = typeof(IAudioSessionManager2).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+          IAudioSessionEnumerator en; ((IAudioSessionManager2)o).GetSessionEnumerator(out en);
+          int n; en.GetCount(out n);
+          for (int i = 0; i < n; i++) {
+            object c; en.GetSession(i, out c);
+            var c2 = (IAudioSessionControl2)c; int st; uint pid; c2.GetState(out st); c2.GetProcessId(out pid);
+            if (st == 1 && pid != 0) sb.Append(pid).Append(';');
+          }
+        } catch {}
       }
     } catch { return null; }
     return sb.ToString();
@@ -226,7 +233,7 @@ function MediaIcon($aumid, $name) {
     if (-not $res) { $res = IconOf $name $null }
     if (-not $res) {
       # The id is not always the process name (e.g. Firefox): search among the programs with sound
-      $procs = @(@(foreach ($role in 0, 1) { foreach ($id in ("$([Win]::Sessions(0, $role))" -split ';')) { if ($id) { Get-Process -Id ([int]$id) -ErrorAction SilentlyContinue } } }) | Where-Object { $_.ProcessName -notmatch $micSkip })
+      $procs = @(@(foreach ($id in ("$([Win]::Sessions(0))" -split ';')) { if ($id) { Get-Process -Id ([int]$id) -ErrorAction SilentlyContinue } }) | Where-Object { $_.ProcessName -notmatch $micSkip })
       $low = $aumid.ToLower()
       $hit = $procs | Where-Object { $_.ProcessName.Length -gt 2 -and $low.Contains($_.ProcessName.ToLower()) } | Select-Object -First 1
       if (-not $hit -and @($procs | Select-Object -ExpandProperty ProcessName -Unique).Count -eq 1) { $hit = $procs[0] }
@@ -324,7 +331,7 @@ while ($true) {
     $capOk = $false; $live = @{}
     try {
       $pids = @()
-      foreach ($role in 0, 2) { $r = [Win]::Sessions(1, $role); if ($null -ne $r) { $capOk = $true; $pids += @($r -split ';' | Where-Object { $_ }) } }
+      $r = [Win]::Sessions(1); if ($null -ne $r) { $capOk = $true; $pids += @($r -split ';' | Where-Object { $_ }) }
       foreach ($id in ($pids | Select-Object -Unique)) {
         $pr = Get-Process -Id ([int]$id)
         if (-not $pr) { continue }
@@ -436,7 +443,7 @@ while ($true) {
   $send = $false; $sendIcon = $false
   # For crash.log: what Windows reports about players (no titles)
   $note = if (-not $mgr) { 'no media manager' } else {
-    try { "players: " + (@($mgr.GetSessions() | ForEach-Object { "$($_.SourceAppUserModelId)=$($_.GetPlaybackInfo().PlaybackStatus)" }) -join ', ') + "; title: $([bool]$out.media); sound: $($out.sound)" } catch { "players: $($_.Exception.Message)" } }
+    try { "players: " + (@($mgr.GetSessions() | ForEach-Object { "$($_.SourceAppUserModelId)=$($_.GetPlaybackInfo().PlaybackStatus)" }) -join ', ') + "; title: $([bool]$out.media); sound: $($out.sound); mic: $($micSince.Keys -join ' ')" } catch { "players: $($_.Exception.Message)" } }
   if ($note -ne $lastNote -and [DateTime]::Now -ge $noteNext) { $lastNote = $note; $noteNext = [DateTime]::Now.AddSeconds(10); [Console]::WriteLine((@{ note = $note } | ConvertTo-Json -Compress)) }
   [Console]::WriteLine(($out | ConvertTo-Json -Compress -Depth 3))
 }
