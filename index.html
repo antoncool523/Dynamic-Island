@@ -691,7 +691,7 @@
     if (media?.appicon) appIcon = media.appicon;
     if (s.sound === true) lastSoundTs = Date.now();
     soundKnown = s.sound === true || s.sound === false;
-    const audible = !!media?.playing && (!soundKnown || s.sound === true);
+    const audible = !!media?.playing && (!soundKnown || s.sound === true || /spotify/i.test(media.app));   // Spotify reports pause reliably, also when it plays elsewhere
     musicOn = audible; tick();
     document.body.classList.toggle('playing', !!media?.playing);
     box.classList.toggle('musicmode', !!media?.title && audible);

@@ -22,8 +22,10 @@ interface IAudioEndpointVolume {
 interface IPropertyStore { int GetCount(out int n); int GetAt(int i, out PKEY k); int GetValue(ref PKEY k, out PROPVARIANT v); }
 [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); int OpenPropertyStore(int access, out IPropertyStore store); }
+[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceCollection { int GetCount(out int n); int Item(int i, out IMMDevice dev); }
 [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IMMDeviceEnumerator { int f(); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
+interface IMMDeviceEnumerator { int EnumAudioEndpoints(int flow, int state, out IMMDeviceCollection devs); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice dev); }
 [Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAudioMeterInformation { int GetPeakValue(out float peak); }
 [Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -62,12 +64,17 @@ public static class Win {
     var id = typeof(IAudioEndpointVolume).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
     return (IAudioEndpointVolume)o;
   }
-  // Loudest sound currently coming from the default speaker (0..1), -1 on error
+  // Loudest sound on any active output (0..1), -1 on error. Players can use another device than the default one.
   public static float Peak() {
     try {
-      IMMDevice d; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out d);
-      var id = typeof(IAudioMeterInformation).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
-      float p; ((IAudioMeterInformation)o).GetPeakValue(out p); return p;
+      IMMDeviceCollection all; ((IMMDeviceEnumerator)new MMDeviceEnumerator()).EnumAudioEndpoints(0, 1, out all);
+      int n; all.GetCount(out n); float max = 0;
+      for (int i = 0; i < n; i++) {
+        IMMDevice d; all.Item(i, out d);
+        var id = typeof(IAudioMeterInformation).GUID; object o; d.Activate(ref id, 23, IntPtr.Zero, out o);
+        float p; ((IAudioMeterInformation)o).GetPeakValue(out p); if (p > max) max = p;
+      }
+      return max;
     } catch { return -1; }
   }
   // Process IDs with an active audio stream on the default device (flow 0 = playback, 1 = microphone); null on error
