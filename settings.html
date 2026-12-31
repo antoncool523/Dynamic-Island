@@ -223,7 +223,7 @@
     { id: 'general', title: 'General', sub: 'Startup, shortcut and position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
       G('Language', [{ k: 'lang', type: 'lang', label: 'Language', desc: 'Island and settings' }]),
       G('Appearance', [S('setLook', 'This window', '', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like Windows']])]),
-      G('System', [T('autostart', 'Start with Windows'), { k: 'hotkey', type: 'hotkey', label: 'Shortcut', desc: 'Opens and closes the island. Ctrl+Alt+Space opens search' }, { k: 'display', type: 'display', label: 'Display' }, T('anim', 'Animations in this window')]),
+      G('System', [T('autostart', 'Start with Windows'), { k: 'hotkey', type: 'hotkey', label: 'Shortcut', desc: 'Opens and closes the island. Ctrl+Alt+Space opens search' }, T('micKey', 'Microphone shortcut', 'Ctrl+Alt+K turns the microphone off and on'), { k: 'display', type: 'display', label: 'Display' }, T('anim', 'Animations in this window')]),
       G('Position', [T('magnet', 'Magnetic', 'Snaps to the center when dragging'), T('lockPos', 'Lock position'), { type: 'btn', act: 'pos', btn: 'Reset', label: 'Back to the center' }], { foot: 'Drag the capsule, header or menu to move it.' })
     ] },
     { id: 'hide', title: 'Hiding', sub: 'When the island disappears', color: '#5e5ce6', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', groups: [

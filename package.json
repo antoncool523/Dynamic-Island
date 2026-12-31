@@ -29,7 +29,8 @@
       "lock.js",
       "lock.html",
       "lock.json",
-      "fonts/**"
+      "fonts/**",
+      "vendor/**"
     ],
     "win": {
       "target": "nsis",

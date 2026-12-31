@@ -7,6 +7,7 @@
   $('pk-mute').innerHTML = icon(spk + 'M17 9l5 6M22 9l-5 6');
   $('pk-x').innerHTML = icon('M7 7l10 10M17 7L7 17');
   $('pk-mic').innerHTML = icon(mic);
+  $('pk-hide').innerHTML = icon('M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16');
 
   const paintPeek = () => {
     if (!box.classList.contains('peek')) return;
@@ -39,6 +40,7 @@
   };
   $('pk-mute').onclick = () => bridge?.action('mute');
   $('pk-mic').onclick = () => bridge?.action('micmute');
+  $('pk-hide').onclick = () => { hiddenCall = window.callKey; tick(); close(); bridge?.hover(false); };
   $('pk-plus').onclick = () => { end += 60000; fired = false; tick(); paintPeek(); };
   $('pk-x').addEventListener('click', () => setTimeout(() => { close(); bridge?.hover(false); }));
 

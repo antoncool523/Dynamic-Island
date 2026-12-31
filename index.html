@@ -282,7 +282,7 @@
   /* ===== iPhone Dynamic Island ===== */
   #ios { display: none; }
   body.style-iphone { font-family: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --card: #1c1c1e; --line: #ffffff10; --dim: #8e8e93; }
-  body #island:not(.open) { height: 37px; border-radius: 20px; margin-top: calc(var(--top, 8px) + 0px);
+  body #island:not(.open) { height: 37px; border-radius: 20px;
     transition: width .6s cubic-bezier(.34,1.5,.5,1), height .6s cubic-bezier(.34,1.5,.5,1), border-radius .4s; }
   body #island.open { transition: width .6s cubic-bezier(.34,1.45,.5,1), height .6s cubic-bezier(.34,1.45,.5,1), border-radius .4s; }
   body.style-iphone #island:not(.open) { background: #000 !important; border: 0; box-shadow: 0 6px 18px #0006; }
@@ -361,7 +361,7 @@
     </div>
     <div class="pk pk-row" id="pk-timer"><button class="pk-round" id="pk-x" data-min="0" title="Cancel"></button><button class="pk-round" id="pk-plus" title="One more minute">+1</button><span class="pk-lbl">Timer</span><b id="pk-left"></b><button class="pk-more"></button></div>
     <div class="pk pk-row" id="pk-shot"><img id="shotimg" alt=""><div class="shott"><b>Screenshot</b><span class="dim">Copied</span></div><button id="shotsave">Save</button></div>
-      <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-mic" title="Microphone muted"></button><button class="pk-more"></button></div>
+      <div class="pk pk-row" id="pk-call"><span class="app" id="pk-capp"></span><div class="pk-t"><b id="pk-cname"></b><span id="pk-cdur"></span></div><button class="pk-round" id="pk-hide" title="Hide until the call ends"></button><button class="pk-round" id="pk-mic" title="Microphone muted"></button><button class="pk-more"></button></div>
   </div>
   <div id="hud"><span id="hico"></span><span id="hr"><span id="hbar" hidden><i></i></span><b id="htxt"></b></span></div>
   <div id="big">
@@ -422,6 +422,12 @@
       <div class="pane" id="p_rem"><div class="chips" id="health"></div><div class="line"><input type="text" class="tin" id="remtext" placeholder="Remind you of what?"><input type="text" class="tin" id="remwhen" placeholder="14:30 or min." style="flex:0 0 118px"><button id="remadd">＋</button></div><div class="list" id="remlist"></div></div>
       <div class="pane" id="p_focus"><div class="big" id="pomotext"></div><div class="dim" id="pomoinfo" style="text-align:center"></div><button id="pomobtn" style="align-self:center;padding:10px 26px"></button></div>
       <div class="pane" id="p_rnd"><div class="big" id="rand">🎲</div><div class="line" style="justify-content:center"><button id="coin">🪙 Coin</button><button id="dice">🎲 Dice</button><button id="pass">🔑 Copy password</button></div></div>
+      <div class="pane" id="p_sleep"><div class="big" id="slleft"></div><div class="dim" id="slinfo" style="text-align:center"></div><div class="chips" id="slmin"><button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">60 min</button><button data-v="90">90 min</button></div><div class="chips" id="sldo"><button data-v="pause">Pause music</button><button data-v="lock">Lock PC</button><button data-v="off">Shut down</button></div><button id="slstop">Cancel</button></div>
+      <div class="pane" id="p_conv"><div class="chips" id="cvcat"></div><div class="line"><input type="text" class="tin" id="cvin" value="1" spellcheck="false"><button id="cvswap" title="Swap">⇄</button><b id="cvout" title="Click to copy"></b></div><div class="chips" id="cvfrom"></div><div class="chips" id="cvto"></div></div>
+      <div class="pane" id="p_qr"><div class="line"><input type="text" class="tin" id="qrin" placeholder="Text or link" spellcheck="false"><button id="qrclip">From clipboard</button></div><div class="center"><canvas id="qrc" hidden></canvas><span class="dim" id="qrmsg"></span></div></div>
+      <div class="pane" id="p_snips"><div class="line"><input type="text" class="tin" id="snin" placeholder="New snippet + Enter"><button id="snclip">From clipboard</button></div><div class="list" id="snlist"></div></div>
+      <div class="pane" id="p_hist"><div class="list" id="histlist"></div><button id="histclear">Clear history</button></div>
+      <div class="pane" id="p_breath"><div class="center"><div id="brbox"><i id="brc"></i><b id="brt"></b></div><button id="brbtn"></button></div></div>
       <div class="pane" id="p_mix"><div class="list" id="mixlist"></div></div>
       <div class="pane" id="p_fav"><div class="line"><input type="text" class="tin" id="favurl" placeholder="Website + Enter, e.g. youtube.com" spellcheck="false"><button id="favadd">＋ Program</button></div><div id="favgrid"></div></div>
       <div class="pane" id="p_time"><div class="line"><b id="tsum" style="flex:1;font-size:16px"></b><span class="dim" id="tweek"></span></div><div class="list bars" id="tlist"></div></div>
@@ -447,13 +453,14 @@
   <div id="tip" hidden><b>Welcome!</b> Drag the pill to move it. <b>Ctrl+Alt+I</b> opens it anywhere, the gear opens the settings.</div>
   <svg id="garland"></svg>
   <div id="bubbles">
-    <div class="bub" id="bCall" hidden><span class="app" id="capp"></span><span id="cdur"></span><svg class="micon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div>
+    <div class="bub" id="bCall" hidden><span class="app" id="capp"></span><span id="cdur"></span><svg class="micon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/><path class="slash" d="M4 4l16 16"/></svg></div>
     <div class="bub" id="bCam" hidden><span class="app" id="cpapp"></span><svg class="cicon" viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM16 11l5-3v8l-5-3"/></svg></div>
     <div class="bub" id="bTimer" hidden><span class="dotp"></span><span id="btimer"></span></div>
     <div class="bub" id="bmusic" hidden><img id="bcover" alt=""><span id="btitle"></span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
 </div>
 <script src="i18n.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const bridge = window.api; // don't call it "api": clashes with the contextBridge global
@@ -577,7 +584,7 @@
     if (n.silent || box.matches('.open,.peek')) return;   // do not disturb or island already open: no banner
     box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
     const src = n.img || n.icon || appIcons[n.appId] || ''; im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
-    $('nbapp').textContent = n.app; $('nbtitle').textContent = n.title; $('nbbody').textContent = n.body || '';
+    $('nbapp').textContent = n.app; $('nbtitle').textContent = n.title; $('nbbody').textContent = n.own ? T(n.body || '') : n.body || '';
     clearTimeout(nHide); $('nb').hidden = false; void $('nb').offsetWidth; box.classList.add('notif');
     clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : 5500);
   };
@@ -585,7 +592,7 @@
   $('nb').onclick = () => { if (nPath) bridge?.revealFile(nPath); clearTimeout(nTimer); hideNotif(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
-  let iconApp, appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], cams = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
+  let hiddenCall = '', iconApp, appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], cams = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
   let end = 0, battery = '', media = null, dragging = null;
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -606,7 +613,9 @@
     const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
     $('timer').textContent = end ? (left ? mmss(left) : 'Done!') : sw ? mmss((Date.now() - sw) / 1000) : '';
     if (end && !left && !fired) { fired = true; act('⏰', 'Timer finished'); if (cfg.beep) bridge?.beep(); }
-    const call = calls.find(c => c.name === 'discord') || calls[0];
+    const shown = calls.filter(c => c.name + c.since !== hiddenCall);   // a hidden call stays away until the app lets the mic go
+    const call = shown.find(c => c.name === 'discord') || shown[0];
+    window.callKey = call ? call.name + call.since : '';
     const callOn = !!call;
     $('bCall').hidden = !callOn;
     if (callOn) {

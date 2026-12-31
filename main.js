@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, desktopCapturer, net, nativeTheme } = require('electron');
+const { app, BrowserWindow, Tray, Menu, screen, ipcMain, nativeImage, clipboard, shell, globalShortcut, dialog, powerMonitor, powerSaveBlocker, desktopCapturer, net, nativeTheme } = require('electron');
 const { spawn, execFile } = require('child_process');
 const os = require('os');
 const path = require('path');
@@ -20,10 +20,11 @@ const OPEN = {
 };
 const RUN = {
   lock: ['rundll32.exe', ['user32.dll,LockWorkStation']],
-  tasks: ['taskmgr.exe', []], files: ['explorer.exe', []], notepad: ['notepad.exe', []]
+  tasks: ['taskmgr.exe', []], files: ['explorer.exe', []], notepad: ['notepad.exe', []],
+  shutdown: ['shutdown.exe', ['/s', '/t', '60']], abort: ['shutdown.exe', ['/a']]
 };
 const DEFAULTS = {
-  mode: 'hover', delay: 0, autostart: false, hotkey: 'Control+Alt+I', display: 0, anim: true,
+  mode: 'hover', delay: 0, autostart: false, hotkey: 'Control+Alt+I', micKey: true, display: 0, anim: true,
   color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
   weather: true, bubble: true, wave: true, cover: true, seconds: false,
   hour12: false, fahrenheit: false, place: '',
@@ -37,7 +38,7 @@ const DEFAULTS = {
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Fullscreen only counts for games and videos, not for browser, desktop or system windows
 const NOT_GAMES = [...BROWSERS, 'explorer', 'applicationframehost', 'searchhost', 'shellexperiencehost', 'startmenuexperiencehost', 'textinputhost', 'lockapp', 'dynamic island', 'electron'];
-let fg = { name: '', full: false }, hidden = false, islandOpen = false;
+let fg = { name: '', full: false }, hidden = false, islandOpen = false, awake = null;
 // Transparent windows with GPU acceleration can slow down some PCs
 app.disableHardwareAcceleration();
 const logCrash = (...a) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'crash.log'), new Date().toISOString() + ' ' + a.map(String).join(' ') + '\n'); } catch {} };
@@ -81,7 +82,7 @@ function setCfg(patch, save = true) {
 }
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
-  if (prev.hotkey !== cfg.hotkey) registerHotkey();
+  if (prev.hotkey !== cfg.hotkey || prev.micKey !== cfg.micKey) registerHotkey();
   if (prev.dnd !== cfg.dnd || prev.lang !== cfg.lang) buildTray();
   if (prev.lang !== cfg.lang) for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.reload();
   if (prev.setLook !== cfg.setLook && settingsWin && !settingsWin.isDestroyed()) try { settingsWin.setTitleBarOverlay(overlay()); } catch {}
@@ -90,6 +91,7 @@ function applyCfg(prev) {
 function registerHotkey() {
   globalShortcut.unregisterAll();
   try { globalShortcut.register('Control+Alt+Space', () => send('find')); } catch {}
+  if (cfg.micKey) try { globalShortcut.register('Control+Alt+K', () => command('micmute')); } catch {}
   if (!cfg.hotkey) return;
   try { globalShortcut.register(cfg.hotkey, () => send('toggle')); } catch {}
 }
@@ -318,6 +320,10 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.on('seek', (_, s) => command('seek ' + Math.max(0, Number(s) || 0)));
   ipcMain.on('action', (_, a) => {
     if (Object.hasOwn(HELP, a)) command(HELP[a]);
+    else if (a === 'awake') {   // keep the display on until switched off again
+      if (awake === null) awake = powerSaveBlocker.start('prevent-display-sleep'); else { powerSaveBlocker.stop(awake); awake = null; }
+      send('awake', awake !== null);
+    }
     else if (a === 'downloads') shell.openPath(app.getPath('downloads'));
     else if (Object.hasOwn(OPEN, a)) shell.openExternal(OPEN[a]);
     else if (Object.hasOwn(RUN, a)) execFile(...RUN[a], () => {});
@@ -487,7 +493,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: T('Update installed ✨'), body: T(`Version ${version} – more accurate lyrics, with word timing where available`), own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: T('Update installed ✨'), body: T(`Version ${version} – new tools: sleep timer, converter, QR code and more`), own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);

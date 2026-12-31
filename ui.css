@@ -115,9 +115,9 @@ body.style-iphone #timers .tg.x button { background: #ffffff17; }
 .tg svg { width: 16px; height: 16px; }
 
 /* Apps like on the iPhone home screen */
-#appgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 4px; align-content: center; flex: 1; }
-#appgrid button { background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; font-size: 11.5px; font-weight: 500; min-width: 0; }
-#appgrid span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#appgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px 0; align-content: center; flex: 1; }
+#appgrid button { background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 0; font-size: 11.5px; font-weight: 500; min-width: 0; }
+#appgrid span { max-width: 100%; font-size: 11px; line-height: 13px; letter-spacing: -.2px; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #appgrid i { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; align-content: center; color: #fff; font-style: normal; box-shadow: 0 6px 14px #0005, inset 0 1px 0 #fff4; transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
 #appgrid button:hover i { transform: scale(1.1); }
 #appgrid i svg { width: 29px; height: 29px; stroke: #fff; }
@@ -275,7 +275,8 @@ body.edge-bottom.shape-notch #island.peek.peek.peek { border-radius: 40px 40px 0
 #peek .pk-round { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 15px; font-weight: 700; box-shadow: none; }
 #peek .pk-round[hidden] { display: none; }
 #peek #pk-x { background: #8e8e9355; } #peek #pk-plus { background: #ff9f0a3d; color: #ff9f0a; }
-#peek #pk-mic { background: #8e8e9355; } #peek #pk-mic.off { background: #ff453a; color: #fff; }
+#peek #pk-mic, #peek #pk-hide { background: #8e8e9355; } #peek #pk-mic.off { background: #ff453a; color: #fff; }
+#peek #pk-hide { width: 40px; height: 40px; }
 .pk-lbl { margin-left: auto; align-self: flex-end; padding-bottom: 12px; font-size: 13px; font-weight: 600; color: #ff9f0a; }
 #pk-left { font-size: 38px; font-weight: 300; color: #ff9f0a; font-variant-numeric: tabular-nums; }
 #pk-capp { width: 48px; height: 48px; }
@@ -385,3 +386,30 @@ body.shape-bar #island.lights ~ #bubbles { top: 58px; } body.shape-bar #island.l
 :is(#ly, #pk-ly) span { transition: opacity .12s; }
 #mright:has(#lylist p) { -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 70%, transparent 90%); }
 #mright.static:has(#lylist p) { -webkit-mask-image: linear-gradient(#000 80%, transparent 92%); }
+
+/* Call capsule: small app icon, green duration, mic as a round button */
+body { --call: #30d158; }
+body:is(.style-hell, .style-candy, .style-mint, .style-sakura) { --call: #147a35; }
+body #bCall { padding: 0 5px 0 9px; gap: 9px; }
+body #bCall .app { width: 22px; height: 22px; border-radius: 7px; }
+#cdur { color: var(--call); font-weight: 600; font-variant-numeric: tabular-nums; }
+body #bCall .micon { box-sizing: border-box; width: 27px; height: 27px; padding: 5px; border-radius: 50%; background: #ff9f0a2e; stroke: #ff9f0a; filter: none; animation: none; }
+body #bCall .micon.off { background: #ff453a; stroke: #fff; }
+.micon .slash { display: none; } .micon.off .slash { display: inline; }
+
+/* Tools: stay awake, sleep timer, converter, QR code, breathing */
+#acts { grid-template-columns: repeat(5, 1fr); }
+#acts [data-quick=awake].lit { background: #ff9f0a; }
+#p_sleep { justify-content: center; }
+#slstop { align-self: center; padding: 8px 24px; }
+#slstop[hidden], #histclear[hidden], #qrc[hidden] { display: none; }
+#cvout { min-width: 190px; font-size: 21px; font-weight: 600; text-align: right; cursor: pointer; font-variant-numeric: tabular-nums; }
+#cvin { font-size: 21px; }
+#p_conv { gap: 12px; justify-content: center; }
+#qrc { width: 180px; height: 180px; border-radius: 12px; image-rendering: pixelated; }
+#histclear { align-self: center; padding: 6px 18px; font-size: 12px; }
+#histlist .it { cursor: pointer; }
+#brbox { position: relative; width: 170px; height: 170px; display: grid; place-items: center; }
+#brc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 18%, transparent)); transition: transform 4s ease-in-out; }
+#brt { position: relative; font-size: 17px; }
+#brbtn { padding: 8px 24px; }

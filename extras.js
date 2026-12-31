@@ -25,7 +25,13 @@
     ['time', 'Screen time', '#c877ff,#6e2a9c', 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9'],
     ['system', 'System', '#48484a,#1c1c1e', 'M3 12h4l3-7 4 14 3-7h4', true],
     ['game', 'Games', '#5ad8ff,#0a84ff', 'M7 8h10a5 5 0 0 1 5 5c0 3-1 5-3 5l-3-3H8l-3 3c-2 0-3-2-3-5a5 5 0 0 1 5-5zM8 11v4M6 13h4M16 12h.01M18 14h.01'],
-    ['rnd', 'Random', '#a5a5ab,#5c5c62', 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01']];
+    ['rnd', 'Random', '#a5a5ab,#5c5c62', 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01'],
+    ['sleep', 'Sleep timer', '#5e5ce6,#28265c', 'M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11zM15 4h5l-5 5h5'],
+    ['conv', 'Converter', '#34c7b5,#0e7c73', 'M4 8h15l-4-4M20 16H5l4 4'],
+    ['qr', 'QR code', '#48484a,#111113', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2'],
+    ['snips', 'Snippets', '#ff6482,#b8215a', 'M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2z'],
+    ['hist', 'Music history', '#fa4b5f,#9c0f26', 'M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 3'],
+    ['breath', 'Breathing', '#7ad7f0,#1c7fb5', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z']];
   $('appgrid').innerHTML = APPS.map(([k, l, c, d, view]) => `<button data-${view ? 'tab' : 'app'}="${k}"><i ${d ? '' : 'class="cal" '}style="background:linear-gradient(160deg,${c})">${d ? icon(d) : '<small></small><b></b>'}</i><span>${l}</span></button>`).join('');
   const today = () => { const n = new Date(), i = $('appgrid').querySelector('.cal'); i.firstChild.textContent = n.toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '').toUpperCase(); i.lastChild.textContent = n.getDate(); };
   const sub = name => {
@@ -52,7 +58,7 @@
   const ACTS = [['micmute', 'Mic off', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16'],
     ['mute', 'Sound off', 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6'], ['desktop', 'Desktop', 'M4 5h16v11H4zM9 20h6M12 16v4'],
     ['taskview', 'Task view', 'M3 5h7v6H3zM14 5h7v6h-7zM8 14h8v5H8z'], ['emoji', 'Emoji', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14c2 3 6 3 8 0M9 9h.01M15 9h.01'],
-    ['screenoff', 'Screen off', 'M12 3v9M7 6a8 8 0 1 0 10 0'], ['downloads', 'Downloads', 'M12 3v12M7 10l5 5 5-5M5 20h14'], ['snip', 'Screenshot', 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6']];
+    ['screenoff', 'Screen off', 'M12 3v9M7 6a8 8 0 1 0 10 0'], ['awake', 'Stay awake', 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3'], ['downloads', 'Downloads', 'M12 3v12M7 10l5 5 5-5M5 20h14'], ['snip', 'Screenshot', 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6']];
   $('acts').innerHTML = ACTS.map(([a, l, d]) => `<button data-quick="${a}">${icon(d)}<span>${l}</span></button>`).join('');
   $('acts').onclick = e => { const b = e.target.closest('button'); if (b) bridge?.action(b.dataset.quick); };
 
@@ -192,6 +198,143 @@
   const speed = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', DEC) + ' MB/s' : Math.round(b / 1024) + ' KB/s';
   bridge?.on('net', n => { $('netd').textContent = '↓ ' + speed(n.down); $('netu').textContent = '↑ ' + speed(n.up); });
 
+  // ---- Stay awake (main process keeps the display on)
+  let awake = false;
+  bridge?.on('awake', on => {
+    document.querySelector('[data-quick=awake]').classList.toggle('lit', on);
+    if (on !== awake) act('☕', on ? 'Screen stays on' : 'Screen can turn off again');
+    awake = on;
+  });
+
+  // ---- Sleep timer: pause, lock or shut down after a while (not kept over restarts)
+  let nap = null, napDo = 'pause';   // { at, closing }
+  const drawNap = () => {
+    $('slleft').textContent = nap ? mmss(Math.max(0, Math.ceil((nap.at - Date.now()) / 1000))) : '--:--';
+    $('slinfo').textContent = !nap ? 'Pick a time' : nap.closing ? 'Shutting down …' : '';
+    $('slstop').hidden = !nap; mark('#sldo button', b => b.dataset.v === napDo);
+  };
+  $('slmin').onclick = e => { const m = +e.target.dataset.v; if (!m) return; if (nap?.closing) bridge?.action('abort'); nap = { at: Date.now() + m * 60000 }; drawNap(); act('🌙', 'Sleep timer started'); };
+  $('sldo').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { napDo = v; drawNap(); } };
+  $('slstop').onclick = () => { if (nap?.closing) bridge?.action('abort'); nap = null; drawNap(); };
+  const napTick = () => {
+    if (!nap) return;
+    if (Date.now() >= nap.at) {
+      if (nap.closing) nap = null;
+      else {
+        if (napDo !== 'lock' && media?.playing) bridge?.media('play');
+        if (napDo === 'lock') bridge?.action('lock');
+        if (napDo === 'off') { bridge?.action('shutdown'); nap = { at: Date.now() + 60000, closing: true }; banner('Shutting down in 1 minute', 'Cancel it in Apps › Sleep timer', 'Sleep timer'); }
+        else { nap = null; banner('Sleep timer finished', 'Good night', 'Sleep timer'); }
+      }
+    }
+    drawNap();
+  };
+  drawNap();
+
+  // ---- Converter: factors to one base unit; temperature is handled apart
+  const UNITS = {
+    Length: { mm: .001, cm: .01, m: 1, km: 1000, in: .0254, ft: .3048, mi: 1609.344 },
+    Weight: { g: 1, kg: 1000, t: 1e6, oz: 28.349523125, lb: 453.59237 },
+    Temperature: { '°C': 0, '°F': 0, K: 0 },
+    Data: { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 },
+    Speed: { 'km/h': 1 / 3.6, 'm/s': 1, mph: .44704, kn: .514444 },
+    Capacity: { ml: .001, l: 1, 'fl oz': .0295735, gal: 3.785411784 }
+  };
+  const DEFS = { Length: ['cm', 'in'], Weight: ['kg', 'lb'], Temperature: ['°C', '°F'], Data: ['GB', 'MB'], Speed: ['km/h', 'mph'], Capacity: ['l', 'gal'] };
+  let cat = 'Length', [from, to] = DEFS[cat];
+  const convert = (v, a, b, c) => {
+    if (c !== 'Temperature') return v * UNITS[c][a] / UNITS[c][b];
+    const k = a === '°C' ? v + 273.15 : a === '°F' ? (v - 32) * 5 / 9 + 273.15 : v;
+    return b === '°C' ? k - 273.15 : b === '°F' ? (k - 273.15) * 9 / 5 + 32 : k;
+  };
+  window.convert = convert;
+  const chips = (id, list, on) => $(id).replaceChildren(...list.map(k => { const b = make('button', k === on ? 'on' : '', k); b.dataset.v = k; return b; }));
+  const drawConv = () => {
+    chips('cvcat', Object.keys(UNITS), cat); chips('cvfrom', Object.keys(UNITS[cat]), from); chips('cvto', Object.keys(UNITS[cat]), to);
+    let out = '…';
+    try { out = $('cvin').value.trim() ? String(+convert(calc($('cvin').value), from, to, cat).toPrecision(7)).replace('.', DEC) : '…'; } catch {}
+    $('cvout').textContent = out === '…' ? out : out + ' ' + to;
+  };
+  $('cvcat').onclick = e => { const k = e.target.dataset.v; if (k) { cat = k; [from, to] = DEFS[k]; drawConv(); } };
+  $('cvfrom').onclick = e => { if (e.target.dataset.v) { from = e.target.dataset.v; drawConv(); } };
+  $('cvto').onclick = e => { if (e.target.dataset.v) { to = e.target.dataset.v; drawConv(); } };
+  $('cvswap').onclick = () => { [from, to] = [to, from]; drawConv(); };
+  $('cvin').oninput = drawConv;
+  $('cvout').onclick = () => { const t = $('cvout').textContent; if (t !== '…') { bridge?.copy(t); act('📋', 'Copied'); } };
+  drawConv();
+
+  // ---- QR code
+  let clipTop = '';
+  bridge?.on('clips', l => clipTop = l[0] || '');
+  const drawQr = () => {
+    const text = $('qrin').value, cv = $('qrc'), x = cv.getContext('2d');
+    cv.hidden = true; $('qrmsg').textContent = 'The code appears here';
+    if (!text) return;
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      const q = qrcode(0, 'M'); q.addData(text); q.make();
+      const n = q.getModuleCount(), px = Math.max(1, Math.floor(360 / (n + 4)));
+      cv.width = cv.height = px * (n + 4); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + 2) * px, (r + 2) * px, px, px);
+      cv.hidden = false; $('qrmsg').textContent = '';
+    } catch { $('qrmsg').textContent = 'Text is too long'; }
+  };
+  $('qrin').oninput = drawQr;
+  $('qrclip').onclick = () => { if (!clipTop) return act('📋', 'Clipboard is empty', null, true); $('qrin').value = clipTop; drawQr(); };
+  drawQr();
+
+  // ---- Snippets
+  let snips = jget('snips', []);
+  function drawSnips() {
+    jset('snips', snips);
+    if (!snips.length) return empty($('snlist'), 'Save texts you type often');
+    $('snlist').replaceChildren(...snips.map((t, i) => {
+      const d = make('div', 'it'), txt = make('span', 't', t), x = make('button', 'x', '✕');
+      txt.onclick = () => { bridge?.copy(t); act('📋', 'Copied'); };
+      x.onclick = () => { snips.splice(i, 1); drawSnips(); };
+      d.append(make('span', '', '📋'), txt, x); return d;
+    }));
+  }
+  const addSnip = t => { if (t.trim()) { snips = [t, ...snips.filter(s => s !== t)].slice(0, 30); drawSnips(); } };
+  $('snin').onkeydown = e => { if (e.key === 'Enter') { addSnip(e.target.value); e.target.value = ''; } };
+  $('snclip').onclick = () => clipTop ? addSnip(clipTop) : act('📋', 'Clipboard is empty', null, true);
+  drawSnips();
+
+  // ---- Music history: the last songs that played
+  let songs = jget('songs', []);
+  function drawSongs() {
+    jset('songs', songs); $('histclear').hidden = !songs.length;
+    if (!songs.length) return empty($('histlist'), 'Songs you play show up here');
+    $('histlist').replaceChildren(...songs.map(v => {
+      const d = make('div', 'it'), name = [v.a, v.t].filter(Boolean).join(' – ');
+      d.append(make('span', 'dim', hm(v.at)), make('span', 't', name));
+      d.onclick = () => { bridge?.copy(name); act('📋', 'Copied'); }; return d;
+    }));
+  }
+  bridge?.on('state', s => {
+    const m = s.media;
+    if (!m?.playing || !m.title || (songs[0]?.t === m.title && songs[0]?.a === m.artist)) return;
+    songs = [{ t: m.title, a: m.artist || '', at: Date.now() }, ...songs].slice(0, 40); drawSongs();
+  });
+  $('histclear').onclick = () => { songs = []; drawSongs(); };
+  drawSongs();
+
+  // ---- Breathing: in, hold, out, hold (4 s each), four rounds
+  const PHASES = [['Breathe in', 1], ['Hold', 1], ['Breathe out', .5], ['Hold', .5]];
+  let breathT = null;
+  const stopBreath = done => {
+    clearTimeout(breathT); breathT = null; $('brc').style.transform = 'scale(.5)';
+    $('brt').textContent = done ? 'Well done' : '4 · 4 · 4 · 4'; $('brbtn').textContent = 'Start';
+  };
+  const breathe = i => {
+    if (i >= PHASES.length * 4) return stopBreath(true);
+    const [name, scale] = PHASES[i % PHASES.length];
+    $('brt').textContent = name; $('brc').style.transform = `scale(${scale})`;
+    breathT = setTimeout(breathe, 4000, i + 1);
+  };
+  $('brbtn').onclick = () => { if (breathT) return stopBreath(); $('brbtn').textContent = 'Quit'; breathe(0); };
+  stopBreath();
+
   // ---- every half second: fire what is due
   let lastHour = new Date().getHours();
   setInterval(() => {
@@ -202,6 +345,7 @@
       else if (now >= end) { const p = pomo; banner(p.work ? 'Break!' : 'Back to work', p.work ? 'Breathe for 5 minutes' : '25 minutes of focus', 'Focus'); if (cfg.beep) bridge?.beep(); phase(!p.work, p.work ? p.round : p.round + 1); }
       drawPomo();
     }
+    napTick();
     const h = new Date().getHours(); if (h !== lastHour) { lastHour = h; if (cfg.design === 'auto') applyCfg(); }
   }, 500);
   drawPomo();

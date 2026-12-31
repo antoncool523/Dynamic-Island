@@ -11,7 +11,7 @@ Time for a break ☕|Zeit für eine Pause ☕|Hora de una pausa ☕|C’est l’
 You have been sitting for|Du sitzt seit|Llevas sentado|Vous êtes assis depuis|Sei seduto da|Está sentado há|Oturma süren:|Siedzisz już|Вы сидите уже|Je zit al
 minutes at the PC. Stand up for a moment!|Minuten am PC. Kurz aufstehen!|minutos ante el PC. ¡Levántate un momento!|minutes devant le PC. Levez-vous un instant !|minuti al PC. Alzati un attimo!|minutos ao PC. Levante-se um pouco!|dakika (PC başında). Biraz ayağa kalk!|minut przy komputerze. Wstań na chwilę!|минут за ПК. Встаньте ненадолго!|minuten achter de pc. Sta even op!
 Update installed ✨|Update installiert ✨|Actualización instalada ✨|Mise à jour installée ✨|Aggiornamento installato ✨|Atualização instalada ✨|Güncelleme yüklendi ✨|Zainstalowano aktualizację ✨|Обновление установлено ✨|Update geïnstalleerd ✨
-– more accurate lyrics, with word timing where available|– genauerer Liedtext, mit Wort-Zeiten wo es sie gibt|– letras más precisas, con tiempo por palabra cuando existe|– paroles plus précises, synchronisées mot à mot si possible|– testi più precisi, parola per parola quando disponibile|– letras mais precisas, com tempo por palavra quando houver|– daha doğru şarkı sözleri, varsa kelime zamanlamalı|– dokładniejsze teksty, ze znacznikami słów, gdy są|– более точный текст, по словам, где это возможно|– nauwkeurigere songteksten, per woord waar mogelijk
+– new tools: sleep timer, converter, QR code and more|– neue Werkzeuge: Schlaf-Timer, Umrechner, QR-Code und mehr|– nuevas herramientas: temporizador, conversor, código QR y más|– nouveaux outils : minuterie, convertisseur, code QR et plus|– nuovi strumenti: timer, convertitore, codice QR e altro|– novas ferramentas: temporizador, conversor, código QR e mais|– yeni araçlar: zamanlayıcı, dönüştürücü, QR kodu ve dahası|– nowe narzędzia: timer, przelicznik, kod QR i więcej|– новые инструменты: таймер сна, конвертер, QR-код и другое|– nieuwe tools: slaaptimer, omrekenen, QR-code en meer
 Display|Bildschirm|Pantalla|Écran|Schermo|Ecrã|Ekran|Ekran|Экран|Scherm
 Show or hide the island|Insel zeigen oder schließen|Mostrar u ocultar la isla|Afficher ou masquer l’île|Mostra o nascondi l’isola|Mostrar ou ocultar a ilha|Adayı göster/gizle|Pokaż lub ukryj wyspę|Показать или скрыть остров|Eiland tonen of verbergen
 Mute message banners|Nachrichten-Banner stumm|Silenciar avisos|Couper les bannières|Silenzia i banner|Silenciar avisos|Bildirim afişlerini sustur|Wycisz banery|Отключить баннеры|Meldingsbanners dempen
@@ -441,12 +441,53 @@ line-exact|zeilengenau|exacto por verso|ligne par ligne|riga per riga|exato por 
 copied|kopiert|copiado|copié|copiato|copiado|kopyalandı|skopiowano|скопировано|gekopieerd
 Password|Passwort|Contraseña|Mot de passe|Password|Palavra-passe|Parola|Hasło|Пароль|Wachtwoord
 Unlock|Entsperren|Desbloquear|Déverrouiller|Sblocca|Desbloquear|Kilidi aç|Odblokuj|Разблокировать|Ontgrendelen
-Wrong password|Falsches Passwort|Contraseña incorrecta|Mot de passe incorrect|Password errata|Palavra-passe errada|Yanlış parola|Błędne hasło|Неверный пароль|Verkeerd wachtwoord`.trim().split('\n').map(r => r.split('|'));
+Wrong password|Falsches Passwort|Contraseña incorrecta|Mot de passe incorrect|Password errata|Palavra-passe errada|Yanlış parola|Błędne hasło|Неверный пароль|Verkeerd wachtwoord
+Sleep timer|Schlaf-Timer|Temporizador de sueño|Minuterie de sommeil|Timer di spegnimento|Temporizador para dormir|Uyku zamanlayıcısı|Timer uśpienia|Таймер сна|Slaaptimer
+Converter|Umrechner|Conversor|Convertisseur|Convertitore|Conversor|Dönüştürücü|Przelicznik|Конвертер|Omrekenen
+QR code|QR-Code|Código QR|Code QR|Codice QR|Código QR|QR kodu|Kod QR|QR-код|QR-code
+Snippets|Textbausteine|Fragmentos|Extraits|Frammenti|Fragmentos|Metin parçaları|Fragmenty|Заготовки|Snippets
+Music history|Musikverlauf|Historial de música|Historique musical|Cronologia musicale|Histórico de música|Müzik geçmişi|Historia muzyki|История музыки|Afgespeeld
+Breathing|Atmen|Respiración|Respiration|Respirazione|Respiração|Nefes|Oddech|Дыхание|Ademhaling
+Stay awake|Wach bleiben|Mantener activo|Rester éveillé|Resta attivo|Manter ativo|Uyanık tut|Nie usypiaj|Не засыпать|Wakker blijven
+Screen stays on|Bildschirm bleibt an|La pantalla sigue encendida|L’écran reste allumé|Lo schermo resta acceso|O ecrã fica ligado|Ekran açık kalacak|Ekran pozostaje włączony|Экран не погаснет|Scherm blijft aan
+Screen can turn off again|Bildschirm darf wieder ausgehen|La pantalla puede apagarse de nuevo|L’écran peut de nouveau s’éteindre|Lo schermo può spegnersi di nuovo|O ecrã pode voltar a desligar|Ekran yeniden kapanabilir|Ekran może znów się wyłączać|Экран снова может гаснуть|Scherm mag weer uitgaan
+Pick a time|Zeit wählen|Elige un tiempo|Choisissez une durée|Scegli un tempo|Escolha um tempo|Süre seç|Wybierz czas|Выберите время|Kies een tijd
+Shutting down …|PC fährt herunter …|Apagando …|Arrêt en cours …|Spegnimento …|A encerrar …|Kapatılıyor …|Zamykanie …|Выключение …|Afsluiten …
+Sleep timer started|Schlaf-Timer läuft|Temporizador de sueño iniciado|Minuterie de sommeil lancée|Timer di spegnimento avviato|Temporizador iniciado|Uyku zamanlayıcısı başladı|Timer uśpienia uruchomiony|Таймер сна запущен|Slaaptimer gestart
+Shutting down in 1 minute|PC fährt in 1 Minute herunter|Se apagará en 1 minuto|Arrêt dans 1 minute|Spegnimento tra 1 minuto|Encerra em 1 minuto|1 dakika içinde kapanacak|Zamknięcie za 1 minutę|Выключение через 1 минуту|Afsluiten over 1 minuut
+Cancel it in Apps › Sleep timer|Abbrechen unter Apps › Schlaf-Timer|Cancélalo en Apps › Temporizador de sueño|Annulez dans Apps › Minuterie de sommeil|Annulla in App › Timer di spegnimento|Cancele em Apps › Temporizador para dormir|Uygulamalar › Uyku zamanlayıcısı'ndan iptal et|Anuluj w Aplikacje › Timer uśpienia|Отмена: Приложения › Таймер сна|Annuleer via Apps › Slaaptimer
+Sleep timer finished|Schlaf-Timer abgelaufen|Temporizador de sueño terminado|Minuterie de sommeil terminée|Timer di spegnimento terminato|Temporizador terminado|Uyku zamanlayıcısı bitti|Timer uśpienia zakończony|Таймер сна завершён|Slaaptimer afgelopen
+Pause music|Musik pausieren|Pausar música|Mettre en pause|Pausa musica|Pausar música|Müziği duraklat|Wstrzymaj muzykę|Пауза музыки|Muziek pauzeren
+Lock PC|PC sperren|Bloquear PC|Verrouiller le PC|Blocca PC|Bloquear PC|Bilgisayarı kilitle|Zablokuj PC|Заблокировать ПК|Pc vergrendelen
+Shut down|Herunterfahren|Apagar|Éteindre|Spegni|Encerrar|Kapat|Wyłącz|Выключить|Afsluiten
+Swap|Tauschen|Intercambiar|Inverser|Scambia|Trocar|Değiştir|Zamień|Поменять|Wisselen
+Length|Länge|Longitud|Longueur|Lunghezza|Comprimento|Uzunluk|Długość|Длина|Lengte
+Weight|Gewicht|Peso|Poids|Peso|Peso|Ağırlık|Waga|Вес|Gewicht
+Temperature|Temperatur|Temperatura|Température|Temperatura|Temperatura|Sıcaklık|Temperatura|Температура|Temperatuur
+Data|Daten|Datos|Données|Dati|Dados|Veri|Dane|Данные|Data
+Speed|Tempo|Velocidad|Vitesse|Velocità|Velocidade|Hız|Prędkość|Скорость|Snelheid
+Capacity|Volumen|Capacidad|Capacité|Capacità|Capacidade|Hacim|Pojemność|Объём|Inhoud
+Text or link|Text oder Link|Texto o enlace|Texte ou lien|Testo o link|Texto ou ligação|Metin veya bağlantı|Tekst lub link|Текст или ссылка|Tekst of link
+From clipboard|Aus Zwischenablage|Del portapapeles|Du presse-papiers|Dagli appunti|Da área de transferência|Panodan|Ze schowka|Из буфера|Van klembord
+The code appears here|Hier erscheint der Code|El código aparece aquí|Le code apparaît ici|Il codice appare qui|O código aparece aqui|Kod burada görünür|Tutaj pojawi się kod|Здесь появится код|De code verschijnt hier
+Text is too long|Text ist zu lang|El texto es demasiado largo|Le texte est trop long|Il testo è troppo lungo|O texto é demasiado longo|Metin çok uzun|Tekst jest za długi|Текст слишком длинный|Tekst is te lang
+Clipboard is empty|Zwischenablage ist leer|El portapapeles está vacío|Le presse-papiers est vide|Gli appunti sono vuoti|A área de transferência está vazia|Pano boş|Schowek jest pusty|Буфер обмена пуст|Klembord is leeg
+New snippet + Enter|Neuer Textbaustein + Enter|Nuevo fragmento + Intro|Nouvel extrait + Entrée|Nuovo frammento + Invio|Novo fragmento + Enter|Yeni parça + Enter|Nowy fragment + Enter|Новая заготовка + Enter|Nieuw fragment + Enter
+Save texts you type often|Speichere Texte, die du oft tippst|Guarda textos que escribes a menudo|Enregistrez vos textes fréquents|Salva i testi che scrivi spesso|Guarde textos que escreve muitas vezes|Sık yazdığın metinleri kaydet|Zapisz często wpisywane teksty|Сохраняйте частые тексты|Bewaar teksten die je vaak typt
+Clear history|Verlauf löschen|Borrar historial|Effacer l’historique|Cancella cronologia|Limpar histórico|Geçmişi temizle|Wyczyść historię|Очистить историю|Geschiedenis wissen
+Songs you play show up here|Gespielte Lieder erscheinen hier|Las canciones que escuches aparecen aquí|Les titres écoutés apparaissent ici|I brani ascoltati appaiono qui|As músicas ouvidas aparecem aqui|Çaldığın şarkılar burada görünür|Tu pojawią się odtwarzane utwory|Здесь появятся сыгранные песни|Afgespeelde nummers verschijnen hier
+Breathe in|Einatmen|Inspira|Inspirez|Inspira|Inspire|Nefes al|Wdech|Вдох|Adem in
+Hold|Halten|Aguanta|Retenez|Trattieni|Segure|Tut|Wstrzymaj|Задержка|Vasthouden
+Breathe out|Ausatmen|Espira|Expirez|Espira|Expire|Nefes ver|Wydech|Выдох|Adem uit
+Well done|Gut gemacht|Bien hecho|Bien joué|Ben fatto|Muito bem|Aferin|Dobra robota|Отлично|Goed gedaan
+Hide until the call ends|Ausblenden bis zum Anrufende|Ocultar hasta que termine la llamada|Masquer jusqu’à la fin de l’appel|Nascondi fino a fine chiamata|Ocultar até a chamada terminar|Arama bitene kadar gizle|Ukryj do końca rozmowy|Скрыть до конца звонка|Verbergen tot het gesprek eindigt
+Microphone shortcut|Mikrofon-Tastenkürzel|Atajo del micrófono|Raccourci du micro|Scorciatoia microfono|Atalho do microfone|Mikrofon kısayolu|Skrót mikrofonu|Клавиши микрофона|Sneltoets microfoon
+Ctrl+Alt+K turns the microphone off and on|Strg+Alt+K schaltet das Mikrofon aus und ein|Ctrl+Alt+K apaga y enciende el micrófono|Ctrl+Alt+K coupe et réactive le micro|Ctrl+Alt+K spegne e riaccende il microfono|Ctrl+Alt+K desliga e liga o microfone|Ctrl+Alt+K mikrofonu kapatıp açar|Ctrl+Alt+K wyłącza i włącza mikrofon|Ctrl+Alt+K выключает и включает микрофон|Ctrl+Alt+K zet de microfoon uit en aan`.trim().split('\n').map(r => r.split('|'));
 
   // Keys that are only part of a longer text ("Today: 5 min")
   const PARTS = ['You have been sitting for', 'minutes at the PC. Stand up for a moment!', 'Version', 'Display', 'Today:', 'Last 7 days:', 'Countdown to', 'days', 'Copied:', 'Color in',
     'Points', '· Best', 'Game over:', 'ms · again', '· Round', 'Reminder ·', '“ – search the web', 'of 12 selected', 'copied', 'Downloading', 'is ready', 'h', 'd', 'of', 'cores', 'Feels like', 'Humidity', 'Wind',
-    '– more accurate lyrics, with word timing where available', 'Tap up to 12 ·', 'Style'];
+    '– new tools: sleep timer, converter, QR code and more', 'Tap up to 12 ·', 'Style'];
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // 'auto' follows the system language
@@ -476,7 +517,7 @@ Wrong password|Falsches Passwort|Contraseña incorrecta|Mot de passe incorrect|P
   window.LANGS = LANGS;
   document.documentElement.lang = code;
   if (code === 'en') return;
-  const USER = document.getElementById('side') ? 'script,style,textarea' : 'script,style,textarea,#title,#artist,#htitle,#hartist,#mtitle,#mbody,#nbbody,#pk-title,#pk-artist,#btitle,#cnote,#clips,#todolist,#remlist,#shelflist,#lyrics,.ly';
+  const USER = document.getElementById('side') ? 'script,style,textarea' : 'script,style,textarea,#title,#artist,#htitle,#hartist,#mtitle,#mbody,#nbbody,#pk-title,#pk-artist,#btitle,#cnote,#clips,#todolist,#remlist,#shelflist,#snlist,#histlist,#lyrics,.ly';
   const done = new WeakMap();
   const text = n => {
     if (done.get(n) === n.nodeValue || n.parentElement?.closest(USER)) return;
