@@ -504,26 +504,37 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Keep the migration flags, otherwise the look jumps back after a restart
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `${T('Display')} ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
-  // Live counter (server/worker.js). Empty address = switched off.
-  const STATS_URL = '';
-  const live = async send => {
-    if (!STATS_URL) return null;
-    try {
-      let body;
-      if (send) {
-        const f = path.join(app.getPath('userData'), 'statsid');
-        if (!fs.existsSync(f)) fs.writeFileSync(f, require('crypto').randomUUID());
-        body = fs.readFileSync(f, 'utf8').trim();
-      }
-      const r = await net.fetch(STATS_URL, { method: send ? 'POST' : 'GET', body, signal: AbortSignal.timeout(8000) });
-      return r.ok ? (await r.json()).online : null;
-    } catch { return null; }
+  // Live counter without an own server: every running app keeps a random id on a free public MQTT broker.
+  // The broker removes it when the connection drops (last will); entries older than 10 minutes are ignored.
+  const LIVE = 'antoncool523-dynamic-island/online/';
+  const seen = new Map();
+  let broker = null, liveId = '', watching = false;
+  try {
+    const f = path.join(app.getPath('userData'), 'statsid');
+    if (!fs.existsSync(f)) fs.writeFileSync(f, require('crypto').randomUUID());
+    liveId = fs.readFileSync(f, 'utf8').trim();
+    broker = require('mqtt').connect(process.env.ISLAND_BROKER || 'mqtts://broker.hivemq.com:8883', { reconnectPeriod: 60000, will: { topic: LIVE + liveId, payload: '', retain: true } });
+    broker.on('connect', () => { announce(); if (watching) broker.subscribe(LIVE + '+'); });
+    broker.on('error', () => {});   // offline: the number stays empty
+    broker.on('close', () => seen.clear());
+    broker.on('message', (topic, data) => {
+      const id = topic.slice(LIVE.length), at = +data;
+      if (!at) seen.delete(id); else if (seen.size < 10000) seen.set(id, at);
+    });
+  } catch (e) { logCrash('live', e); }
+  const announce = () => { if (broker?.connected) broker.publish(LIVE + liveId, cfg.count ? String(Date.now()) : '', { retain: true }); };
+  setInterval(announce, 120000);
+  app.on('before-quit', () => { if (broker?.connected) { broker.publish(LIVE + liveId, '', { retain: true }); broker.end(); } });
+  const online = async () => {
+    if (!broker?.connected) return null;
+    announce();
+    if (!watching) { watching = true; broker.subscribe(LIVE + '+'); await new Promise(r => setTimeout(r, 1500)); }
+    if (!cfg.count) seen.delete(liveId);
+    return [...seen.values()].filter(at => Math.abs(Date.now() - at) < 600000).length;
   };
-  const ping = () => { if (cfg.count) live(true); };
-  ping(); setInterval(ping, 120000);
   // Download numbers come from the public releases
   let stats = null, statsAt = 0;
-  ipcMain.handle('stats', async () => ({ ...await downloads(), online: await live(cfg.count), server: !!STATS_URL }));
+  ipcMain.handle('stats', async () => ({ ...await downloads(), online: await online() }));
   const downloads = async () => {
     if (stats && Date.now() - statsAt < 120000) return stats;
     try {

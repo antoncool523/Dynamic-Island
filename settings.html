@@ -112,7 +112,6 @@
   @media (max-height: 640px) { aside { gap: 8px; padding-top: 28px; } nav { gap: 8px; } .nav { height: 31px; } }
 
   body.noanim *, body.noanim *::after { transition: none !important; animation: none !important; }
-  .item[hidden] { display: none; }
 </style>
 <div id="drag"></div>
 <aside>
@@ -237,7 +236,7 @@
     ] },
     { id: 'about', title: 'Updates & info', sub: 'Version, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
       G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, T('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
-      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, T('count', 'Count this PC', 'Sends a random number every 2 minutes, nothing else'), { type: 'stat', id: 'st-users', label: 'PCs using the app', desc: 'Estimate from recent update downloads' }, { type: 'stat', id: 'st-total', label: 'Downloads in total', desc: 'All versions, updates included' }]),
+      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, T('count', 'Count this PC', 'Sends a random number to a free public server, nothing else'), { type: 'stat', id: 'st-users', label: 'PCs using the app', desc: 'Estimate from recent update downloads' }, { type: 'stat', id: 'st-total', label: 'Downloads in total', desc: 'All versions, updates included' }]),
       G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }
   ];
@@ -288,7 +287,6 @@
   const loadStats = () => bridge.stats().then(s => {
     if (!$('st-users')) return;
     $('st-users').textContent = s.users ?? '–'; $('st-total').textContent = s.total ?? '–'; $('st-online').textContent = s.online ?? '–';
-    $('st-online').closest('.item').hidden = document.querySelector('[data-k=count]').closest('.item').hidden = !s.server;   // no server set up yet
   });
   setInterval(() => { if ($('st-users')) loadStats(); }, 30000);
   function go(id) { page = id; $('q').value = ''; document.querySelector('main').scrollTop = 0; render(); }
