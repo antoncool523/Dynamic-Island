@@ -504,6 +504,18 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Keep the migration flags, otherwise the look jumps back after a restart
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `${T('Display')} ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
+  // Usage numbers from the public release downloads: no server, nothing is sent from the PCs
+  let stats = null, statsAt = 0;
+  ipcMain.handle('stats', async () => {
+    if (stats && Date.now() - statsAt < 120000) return stats;
+    try {
+      const r = await net.fetch('https://api.github.com/repos/antoncool523/Dynamic-Island-autoupdate/releases?per_page=100', { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return stats;
+      const n = (await r.json()).map(v => v.assets.find(a => a.name.endsWith('.exe'))?.download_count || 0);   // newest first
+      stats = { users: Math.max(0, ...n.slice(0, 10)), total: n.reduce((a, b) => a + b, 0) }; statsAt = Date.now();
+    } catch {}
+    return stats;
+  });
 
   // History stays in memory only
   setInterval(async () => {

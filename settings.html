@@ -236,6 +236,7 @@
     ] },
     { id: 'about', title: 'Updates & info', sub: 'Version, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
       G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, T('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
+      G('Statistics', [{ type: 'stat', id: 'st-users', label: 'PCs using the app', desc: 'Estimate from recent update downloads' }, { type: 'stat', id: 'st-total', label: 'Downloads in total', desc: 'All versions, updates included' }]),
       G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }
   ];
@@ -244,6 +245,7 @@
   function item(i) {
     if (i.type === 'designs') return `<div class="picker">${Object.entries(D).filter(([, d]) => d[1] === i.group).map(([k, d]) => `<button data-v="${k}"><span class="th">${mock(k)}</span><span>${d[0]}</span><i class="ck"></i></button>`).join('')}</div>`;
     if (i.type === 'tiles') return `<div class="item"><div class="l"><div>On the start page</div><div class="d">Tap up to 12 · <span id="tcount"></span></div></div></div><div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}"><i>${icon(d)}</i>${label}</div>`).join('')}</div>`;
+    if (i.type === 'stat') return `<div class="item"><div class="l"><div>${i.label}</div><div class="d">${i.desc}</div></div><b id="${i.id}">…</b></div>`;
     if (i.type === 'update') return `<div class="item"><div class="l"><div class="big" id="uv"></div><div class="d" id="us"></div></div><button class="b p" id="ub">Check for updates</button></div>`;
     const ctl = {
       toggle: () => `<div class="sw" data-k="${i.k}" role="switch"></div>`,
@@ -279,8 +281,11 @@
     $('hkx') && ($('hkx').onclick = () => set({ hotkey: '' }));
     $('disp') && bridge.displays().then(l => { $('disp').innerHTML = l.map((t, i) => `<option value="${i}">${t}</option>`).join(''); $('disp').value = cfg.display; });
     bridge.version().then(v => { $('ver').textContent = v; if ($('uv')) $('uv').textContent = 'v' + v; });
+    if ($('st-users')) loadStats();
     sync();
   }
+  const loadStats = () => bridge.stats().then(s => { if ($('st-users')) { $('st-users').textContent = s ? s.users : '–'; $('st-total').textContent = s ? s.total : '–'; } });
+  setInterval(() => { if ($('st-users')) loadStats(); }, 120000);   // GitHub allows 60 requests an hour
   function go(id) { page = id; $('q').value = ''; document.querySelector('main').scrollTop = 0; render(); }
 
   const set = patch => bridge.setCfg(patch);
