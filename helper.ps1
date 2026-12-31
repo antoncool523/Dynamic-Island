@@ -257,6 +257,7 @@ $camNext = [DateTime]::MinValue; $lastCam = ''
 $netOn = $false; $netLast = $null; $netNext = [DateTime]::MinValue
 $mixOn = $false; $lastMix = ''; $mixNext = [DateTime]::MinValue
 $camBase = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'
+$locBase = $camBase -replace 'webcam$', 'location'
 while ($true) {
   if ($line.Wait(50)) {
     if ($null -eq $line.Result) { break }   # app closed
@@ -374,7 +375,17 @@ while ($true) {
         }
       }
     } catch {}
-    $cj = ConvertTo-Json -Compress -Depth 3 -InputObject @{ cam = @($cams) }
+    # location in use: same kind of entries (blue dot)
+    $locs = @()
+    try {
+      foreach ($k in @(Get-ChildItem $locBase -ErrorAction SilentlyContinue) + @(Get-ChildItem "$locBase\NonPackaged" -ErrorAction SilentlyContinue)) {
+        if ($k.PSChildName -eq 'NonPackaged') { continue }
+        $p = Get-ItemProperty $k.PSPath
+        $st = [long]$p.LastUsedTimeStart; $sp = [long]$p.LastUsedTimeStop
+        if ($st -gt 0 -and $st -gt $sp) { $locs += @{ name = (($k.PSChildName -split '#')[-1] -replace '\.exe$', '').ToLower(); since = ([DateTimeOffset][DateTime]::FromFileTimeUtc($st)).ToUnixTimeMilliseconds() } }
+      }
+    } catch {}
+    $cj = ConvertTo-Json -Compress -Depth 3 -InputObject @{ cam = @($cams); loc = @($locs) }
     if ($cj -ne $lastCam) { $lastCam = $cj; [Console]::WriteLine($cj) }
   }
   # Only measure network speed while the island is open

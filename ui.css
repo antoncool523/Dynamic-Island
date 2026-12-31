@@ -413,3 +413,7 @@ body #bCall .micon.off { background: #ff453a; stroke: #fff; }
 #brc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 18%, transparent)); transition: transform 4s ease-in-out; }
 #brt { position: relative; font-size: 17px; }
 #brbtn { padding: 8px 24px; }
+
+/* Blue dot: an app is using the location */
+#locdot { position: absolute; right: 6px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #0a84ff; box-shadow: 0 0 6px #0a84ff; z-index: 6; }
+#locdot[hidden], .no-loc #locdot, #island.open #locdot, #island.peek #locdot, #island.notif #locdot { display: none; }

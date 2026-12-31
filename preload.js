@@ -10,5 +10,5 @@ contextBridge.exposeInMainWorld('api', {
   getCfg: call('cfg:get'), setCfg: call('cfg:set'), resetCfg: call('cfg:reset'), displays: call('displays'), version: call('version'),
   pickFiles: call('files:pick'), fileIcon: call('files:icon'), openFile: send('files:open'), revealFile: send('files:reveal'), dragFile: send('files:drag'), pathFor: f => webUtils.getPathForFile(f),
   mixer: send('mixer:on'), appVol: send('appVol'), appMute: send('appMute'), screentime: call('screentime'), lyrics: call('lyrics'), cover: call('cover'), shotSave: call('shot:save'), pick: call('pick'), openUrl: send('openUrl'),
-  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap', 'mic', 'cam', 'notif', 'icon', 'net', 'mixer', 'fx', 'find', 'shot', 'awake'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
+  on: (ch, fn) => ['state', 'clips', 'update', 'cfg', 'toggle', 'hidden', 'sys', 'snap', 'mic', 'cam', 'loc', 'notif', 'icon', 'net', 'mixer', 'fx', 'find', 'shot', 'awake'].includes(ch) && ipcRenderer.on(ch, (_, d) => fn(d))
 });
