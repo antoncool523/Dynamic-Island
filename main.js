@@ -543,9 +543,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
     send('clips', clips);
   }, 800);
 
-  const px = Buffer.alloc(16 * 16 * 4);
-  for (let i = 0; i < 256; i++) if (Math.hypot(i % 16 - 7.5, Math.floor(i / 16) - 7.5) < 7) px[i * 4 + 3] = 255;
-  tray = new Tray(nativeImage.createFromBitmap(px, { width: 16, height: 16 }));
+  tray = new Tray(path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png'));
   tray.setToolTip('Dynamic Island ' + app.getVersion());
   tray.on('click', openSettings);
   buildTray = () => tray.setContextMenu(Menu.buildFromTemplate([

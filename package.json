@@ -30,10 +30,13 @@
       "lock.html",
       "lock.json",
       "fonts/**",
-      "vendor/**"
+      "vendor/**",
+      "icon.ico",
+      "icon.png"
     ],
     "win": {
       "target": "nsis",
+      "icon": "icon.ico",
       "artifactName": "Dynamic-Island-Setup-${version}.${ext}"
     },
     "publish": {
