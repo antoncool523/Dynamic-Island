@@ -273,6 +273,7 @@
     ] },
     { id: 'notify', title: 'Messages', sub: 'Banners and live activities', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
       G('App messages', [Tg('notify', 'Show in the island', 'Discord, WhatsApp, email and others'), Tg('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'muteApps', type: 'applist', label: 'Muted apps', desc: 'Ignored completely, e.g. steam, spotify' }]),
+      G('Microphone', [{ k: 'micIgnore', type: 'applist', label: 'Not a call', desc: 'These apps may use the microphone without being shown' }]),
       G('Banner', [Sg('notifText', 'Content of the banner', 'Hide texts if others can see your screen', [['all', 'Everything'], ['sender', 'Sender only'], ['app', 'App only']]), Sg('notifTime', 'Stays for', '', [['3', '3 s'], ['5', '5 s'], ['8', '8 s'], ['12', '12 s']])]),
       G('Quiet hours', [Tg('quiet', 'Quiet hours on', 'No banners during this time'), Sel('quietFrom', 'From', '', HOURS), Sel('quietTo', 'Until', '', HOURS)]),
       G('Call and camera', [Tg('call', 'Call bubble', 'Duration and microphone during a call'), Tg('cam', 'Camera indicator', 'Green bubble while the camera is on'), Tg('loc', 'Location dot', 'Blue dot while an app uses your location')]),
@@ -447,7 +448,7 @@
     if (t.tagName === 'SELECT') return set({ [k]: typeof cfg[k] === 'number' ? +t.value : t.value });
     if (t.type !== 'text') return;
     if (k === 'timers') { const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6); set({ timers: v.length ? v : [1, 5, 10, 25] }); }
-    else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : t.value.trim() });
+    else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : k === 'micIgnore' ? t.value.toLowerCase().split(/[,;]+/).map(v => v.trim().replace(/\.exe$/, '')).filter(Boolean) : t.value.trim() });
   };
 
   function sync() {

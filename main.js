@@ -32,7 +32,7 @@ const DEFAULTS = {
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, browserMode: 'avoid', browserFade: 40, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, lang: 'auto', wordlight: true, lyExact: true, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
-  dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
+  dnd: false, muteApps: [], micIgnore: ['nvidia broadcast', 'soundsync', 'voicemeeter', 'steelseries', 'wavelink'], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark',
   font: 'std', corners: 'round', shadow: 'normal', glow: false, border: true,
   openDelay: 0, wheel: 'volume', mclick: 'play', rclick: 'dnd', volStep: '5',
@@ -94,6 +94,7 @@ function setCfg(patch, save = true) {
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
   if ([...Object.keys(HOTKEYS), 'hkAll', 'hkOff'].some(k => String(prev[k]) !== String(cfg[k]))) registerHotkey();
+  if (String(prev.micIgnore) !== String(cfg.micIgnore)) sendMic();
   if (prev.noCapture !== cfg.noCapture && win) win.setContentProtection(cfg.noCapture);
   if (prev.dnd !== cfg.dnd || prev.lang !== cfg.lang) buildTray();
   if (prev.lang !== cfg.lang) for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.reload();
@@ -226,6 +227,9 @@ async function pickColor() {
 }
 const command = text => helper?.stdin.writable && helper.stdin.write(text + '\n');
 
+// Virtual microphones keep the real one open all day: that is not a call
+let mics = [];
+const sendMic = () => send('mic', mics.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000 && !cfg.micIgnore.some(m => m && c.name.includes(m.toLowerCase()))));
 function startHelper() {
   if (process.platform !== 'win32') return;
   const script = path.join(__dirname, 'helper.ps1').replace('app.asar', 'app.asar.unpacked');
@@ -237,7 +241,7 @@ function startHelper() {
     buf = lines.pop();
     for (const l of lines) try {
       const o = JSON.parse(l);
-      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { const now = c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000; send('cam', o.cam.filter(now)); send('loc', (o.loc || []).filter(now).map(c => c.name)); } else if (o.clip) { setTimeout(grabShot, 300); } else if (o.note) { logCrash('media:', o.note); } else if (o.mic) { send('mic', o.mic.filter(c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000)); } else send('state', o);
+      if (o.icon) { iconByApp[o.icon.key] = o.icon.data || ''; send('icon', { appId: o.icon.key, data: o.icon.data || '' }); } else if (o.fg) { fg = o.fg; updateHidden(); } else if (o.net) { send('net', o.net); } else if (o.mixer) { send('mixer', o.mixer); } else if (o.cam) { const now = c => c.since > Date.now() - os.uptime() * 1000 && c.since <= Date.now() + 5000; send('cam', o.cam.filter(now)); send('loc', (o.loc || []).filter(now).map(c => c.name)); } else if (o.clip) { setTimeout(grabShot, 300); } else if (o.note) { logCrash('media:', o.note); } else if (o.mic) { mics = o.mic; sendMic(); } else send('state', o);
     } catch {}
   });
   helper.stderr.on('data', d => logCrash('helper', d));
