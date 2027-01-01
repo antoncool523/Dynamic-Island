@@ -441,11 +441,6 @@ html body.no-border #island#island, html body.no-border .bub.bub, html body.no-b
 
 body.no-tabMusic nav [data-tab=music], body.no-tabWeather nav [data-tab=weather], body.no-tabInbox nav [data-tab=inbox],
 body.no-hClock #wclock, body.no-hMusic #hmusic, body.no-hTiles #tiles, body.no-hVol .vol, body.no-hNext .wnext, body.no-hSys .wsys, body.no-hTimers #timers { display: none !important; }
-body.no-hMusic #wclock { flex: 1; }
-body.no-hMusic.no-hClock #tiles { flex: 1; width: auto; grid-template-columns: repeat(6, 44px); }
-body.no-hNext .wrow.low > * { flex: 1 !important; width: auto !important; }
-body.no-hClock.no-hMusic.no-hTiles.no-hVol #home .wrow:not(.low), body.no-hNext.no-hSys.no-hTimers #home .wrow.low { display: none; }
-body.no-hNext.no-hSys.no-hTimers #home .wrow { height: auto; flex: 1; }
 
 body.lysize-small #lylist p { font-size: 17px; }
 body.lysize-large #lylist p { font-size: 25px; }
@@ -467,3 +462,22 @@ body.editing #home #tiles button { width: 30px; height: 30px; cursor: grab; }
 body.editing #home #tiles button svg { width: 16px; height: 16px; pointer-events: none; }
 body.editing #home #tiles button.off { opacity: .3; }
 body.editing #home .grabbed { z-index: 10; transition: none !important; pointer-events: none; cursor: grabbing; filter: drop-shadow(0 8px 14px #0009); }
+
+/* Start page cards can sit in either row */
+#home .wrow > #wclock { width: auto; flex: 0 1 150px; min-width: 120px; }
+#home .wrow > #tiles { width: 200px; flex: 0 0 200px; }
+#home .wrow > .vol { flex: 0 0 46px; }
+#home .wrow > .wsys { width: auto; flex: 0 1 160px; min-width: 130px; }
+#home .wrow > #timers { width: auto; flex: 0 1 236px; min-width: 200px; }
+#home .wrow > #hmusic { flex: 1 1 0; min-width: 170px; }
+#home .wrow > .wnext { flex: 1 1 0; min-width: 130px; }
+#home .wrow:not(.grow) > :not(.vol) { flex-grow: 1; }
+#home .wrow.empty { display: none; }
+#home .wrow:has(+ .wrow.empty), #home .wrow.empty + .wrow { height: auto; flex: 1; }
+#home .wrow.low > #wclock { padding-block: 6px; justify-content: center; gap: 0; }
+#home .wrow.low > #wclock #bigtime { font-size: 32px; line-height: 1.15; margin: 0; }
+#home .wrow.low > #wclock #hello { display: none; }
+body:not(.editing) #home .wrow.low > #tiles { grid-template-columns: repeat(4, 34px); grid-auto-rows: 34px; gap: 6px 12px; }
+body:not(.editing) #home .wrow.low > #tiles button { width: 34px; height: 34px; }
+body.editing #home .wrow.low > #tiles { grid-template-columns: repeat(6, 28px); grid-auto-rows: 28px; gap: 6px 5px; }
+body.editing #home .wrow.low > #tiles button { width: 28px; height: 28px; }

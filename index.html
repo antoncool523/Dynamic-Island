@@ -487,10 +487,25 @@
   const CARDS = [['wclock', 'hClock'], ['hmusic', 'hMusic'], ['tiles', 'hTiles'], ['vol', 'hVol'], ['wnext', 'hNext'], ['wsys', 'hSys'], ['timers', 'hTimers']];
   const card$ = id => $(id === 'wnext' ? 'wnext' : id)?.closest('.wrow > *') || document.querySelector('#home .' + id);
   const cardId = el => CARDS.find(c => card$(c[0]) === el)[0];
-  const homeOrder = () => { const all = CARDS.map(c => c[0]), own = (cfg.homeOrder || []).filter(x => all.includes(x)); return [...own, ...all.filter(x => !own.includes(x))]; };
+  // Two rows. Saved as one list with '|' between them
+  const TOP = ['wclock', 'hmusic', 'tiles', 'vol'], MINW = { wclock: 120, hmusic: 170, tiles: 200, vol: 46, wnext: 130, wsys: 130, timers: 200 };
+  function homeRows() {
+    const all = CARDS.map(c => c[0]), own = [...new Set(cfg.homeOrder || [])].filter(x => x === '|' || all.includes(x));
+    const cut = own.indexOf('|'), top = cut < 0 ? own.filter(x => TOP.includes(x)) : own.slice(0, cut), low = cut < 0 ? own.filter(x => !TOP.includes(x)) : own.slice(cut + 1);
+    for (const id of all) if (!top.includes(id) && !low.includes(id)) (TOP.includes(id) ? top : low).push(id);
+    return [top, low];
+  }
+  const rowEls = () => [...document.querySelectorAll('#home .wrow')];
+  const fits = ids => ids.reduce((w, id) => w + MINW[id] + 10, -10) <= rowEls()[0].clientWidth;
   let editing = false;
   function editDraw() {
-    homeOrder().forEach((id, n) => { card$(id).style.order = n; });
+    const rows = homeRows(), els = rowEls();
+    rows.forEach((ids, r) => ids.forEach((id, n) => { const el = card$(id); if (els[r].children[n] !== el) els[r].insertBefore(el, els[r].children[n] || null); }));
+    rows.forEach((ids, r) => {
+      const shown = ids.filter(id => editing || cfg[CARDS.find(c => c[0] === id)[1]] !== false);
+      els[r].classList.toggle('empty', !shown.length);
+      els[r].classList.toggle('grow', shown.includes('hmusic') || shown.includes('wnext'));   // otherwise all share the space
+    });
     for (const [id, k] of CARDS) {
       const el = card$(id), off = cfg[k] === false;
       el.classList.toggle('off', editing && off);
@@ -962,20 +977,36 @@
       grab.moved = true; grab.ox = grab.x - p.x; grab.oy = grab.y - p.y; grab.el.classList.add('grabbed');
     }
     follow(e);
-    const a = grab.el.dataset.action;
-    const others = a ? [...$('tiles').children].filter(c => c !== grab.el) : CARDS.map(c => card$(c[0])).filter(c => c !== grab.el && c.parentElement === grab.el.parentElement);
-    const over = others.find(c => { const r = spot(c); return e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h; });
-    if (!over || over.getAnimations().some(n => n.id === 'glide')) return;   // still sliding: no flickering back and forth
+    const a = grab.el.dataset.action, inside = c => { const r = spot(c); return e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h; };
+    const cards = CARDS.map(c => card$(c[0])), others = (a ? [...$('tiles').children] : cards).filter(c => c !== grab.el);
+    const over = others.find(inside);
+    if (over !== grab.last) grab.last = null;
+    if (over && (over === grab.last || over.getAnimations().some(n => n.id === 'glide'))) return;   // no flickering back and forth
     if (a) {
+      if (!over) return;
       const b = over.dataset.action, list = [...cfg.tiles], i = list.indexOf(a), j = list.indexOf(b);
       if (i < 0 || j < 0) return;
       list.splice(i, 1); list.splice(j, 0, a); cfg.tiles = list;
       glide(others, () => i < j ? over.after(grab.el) : over.before(grab.el));
     } else {
-      const list = homeOrder(), i = list.indexOf(cardId(grab.el)), j = list.indexOf(cardId(over)), r = spot(over), mid = r.x + r.w / 2;
-      if (i < j ? e.clientX < mid : e.clientX > mid) return;   // only once the middle is passed
-      list.splice(j, 0, ...list.splice(i, 1)); cfg.homeOrder = list;
-      glide(others, editDraw);
+      const id = cardId(grab.el), rows = homeRows(), from = rows.findIndex(r => r.includes(id));
+      if (over) {
+        const other = cardId(over), to = rows.findIndex(r => r.includes(other)), i = rows[from].indexOf(id), j = rows[to].indexOf(other);
+        if (from === to) {
+          const r = spot(over), mid = r.x + r.w / 2;
+          if (i < j ? e.clientX < mid : e.clientX > mid) return;   // only once the middle is passed
+          rows[to].splice(j, 0, ...rows[to].splice(i, 1));
+        } else {   // up or down: the two cards change places
+          rows[from][i] = other; rows[to][j] = id;
+          if (!fits(rows[from]) || !fits(rows[to])) return;
+        }
+      } else {   // free space in the other row
+        const to = rowEls().findIndex(inside);
+        if (to < 0 || to === from || !fits([...rows[to], id])) return;
+        rows[from].splice(rows[from].indexOf(id), 1); rows[to].push(id);
+      }
+      grab.last = over; cfg.homeOrder = [...rows[0], '|', ...rows[1]];
+      glide(cards.filter(c => c !== grab.el), editDraw);
     }
     follow(e);
   });
