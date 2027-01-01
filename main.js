@@ -154,7 +154,8 @@ function parseToast(blob, appId) {
   const im = xml.match(/<image\b[^>]*placement="appLogoOverride"[^>]*src="([^"]+)"/i) || xml.match(/<image\b[^>]*src="([^"]+)"[^>]*placement="appLogoOverride"/i);
   const segs = String(appId || '').toLowerCase().split(/[!._\\/ ]+/).filter(s => s.length >= 3 && !GENERIC.has(s));
   const name = segs.length ? segs[segs.length - 1] : '';
-  return { appId: String(appId || '').replace(/[^A-Za-z0-9._!-]/g, ''), app: name ? name[0].toUpperCase() + name.slice(1) : T('Message'), raw: Buffer.from(String(appId || '')).toString('base64'), cands: [...new Set(segs.reverse().map(s => s.replace(/[^a-z0-9._-]/g, '')))].slice(0, 4), title: texts[0].slice(0, 80), body: texts.slice(1).join(' ').slice(0, 160), img: im ? readImage(xmlText(im[1])) : '' };
+  const tag = xml.match(/<toast\b[^>]*>/i)?.[0] || '';   // what Windows passes on when the message is clicked
+  return { launch: xmlText(tag.match(/\slaunch="([^"]*)"/)?.[1] || '').slice(0, 2000), proto: /activationType="protocol"/i.test(tag), appId: String(appId || '').replace(/[^A-Za-z0-9._!-]/g, ''), app: name ? name[0].toUpperCase() + name.slice(1) : T('Message'), raw: Buffer.from(String(appId || '')).toString('base64'), cands: [...new Set(segs.reverse().map(s => s.replace(/[^a-z0-9._-]/g, '')))].slice(0, 4), title: texts[0].slice(0, 80), body: texts.slice(1).join(' ').slice(0, 160), img: im ? readImage(xmlText(im[1])) : '' };
 }
 function pollNotifications() {
   if (!cfg.notify || !fs.existsSync(WPN)) return;
@@ -410,6 +411,12 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.on('mixer:on', (_, on) => command('mix ' + (on ? 1 : 0)));
   ipcMain.on('appVol', (_, o) => pids(o?.pids) && command(`appvol ${Math.min(100, Math.max(0, Math.round(+o.v) || 0))} ${o.pids}`));
   ipcMain.on('appMute', (_, o) => pids(o?.pids) && command(`appmute ${o.on ? 1 : 0} ${o.pids}`));
+  // Click on a message: do what a click on the Windows notification does
+  ipcMain.on('openNotif', (_, n) => {
+    const raw = String(n?.raw || ''), launch = String(n?.launch || '');
+    if (n?.proto && /^[a-z][a-z0-9+.-]+:/i.test(launch) && !/^(file|search|search-ms|ms-msdt|ms-officecmd):/i.test(launch)) return shell.openExternal(launch);
+    if (/^[A-Za-z0-9+/=]+$/.test(raw)) command(`open ${raw} ${Buffer.from(launch).toString('base64') || 'x'}`);
+  });
   ipcMain.on('openUrl', (_, u) => /^https?:\/\//i.test(String(u)) && shell.openExternal(String(u)));
   // Title without additions like "(Official Video)"
   const clean = s => String(s || '')

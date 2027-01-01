@@ -6,6 +6,20 @@ Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
+[ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IApplicationActivationManager { int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.LPWStr)] string args, int options, out uint pid); }
+[ComImport, Guid("53E31837-6600-4A81-9395-75CFFE746F94"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface INotificationActivationCallback { void Activate([MarshalAs(UnmanagedType.LPWStr)] string id, [MarshalAs(UnmanagedType.LPWStr)] string args, IntPtr data, uint count); }
+// Opens a clicked message the way Windows does
+public static class Toast {
+  [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+  static object Create(string clsid) { return Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid(clsid))); }
+  public static void Store(string id, string args) {
+    AllowSetForegroundWindow(-1); uint pid;
+    Marshal.ThrowExceptionForHR(((IApplicationActivationManager)Create("45BA127D-10A8-46EA-8AB7-56EA9078943C")).ActivateApplication(id, args, 0, out pid));
+  }
+  public static void Desktop(string clsid, string id, string args) { AllowSetForegroundWindow(-1); ((INotificationActivationCallback)Create(clsid)).Activate(id, args, IntPtr.Zero, 0); }
+}
 [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAudioEndpointVolume {
   int f(); int g(); int h(); int i();
@@ -299,6 +313,18 @@ while ($true) {
         $id = if ($arg[2]) { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($arg[2])) } else { "$($arg[0])" }
         $data = "$(ToastIcon $id @("$($arg[1])" -split ','))"
         [Console]::WriteLine((@{ icon = @{ key = "$($arg[0])"; data = $data } } | ConvertTo-Json -Compress -Depth 3))
+      }
+      'open' {
+        $id = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($arg[0]))
+        $launch = if ($arg[1] -ne 'x') { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($arg[1])) } else { '' }
+        try {
+          if ($id -match '!') { [Toast]::Store($id, $launch) }
+          else {
+            $clsid = (Get-ItemProperty -LiteralPath "HKCU:\Software\Classes\AppUserModelId\$id" -ErrorAction Stop).CustomActivator
+            if (-not $clsid) { throw 'no activator' }
+            [Toast]::Desktop($clsid, $id, $launch)
+          }
+        } catch { Start-Process explorer.exe "`"shell:AppsFolder\$id`"" }   # otherwise just open the app
       }
       'combo' {
         $keys = "$arg" -split '\+'

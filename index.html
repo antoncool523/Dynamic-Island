@@ -586,7 +586,7 @@
       const t = document.createElement('span'); t.className = 'ibt'; const h = document.createElement('b'); h.textContent = n.title;
       const b = document.createElement('span'); b.className = 'dim'; b.textContent = n.body || ''; t.append(h, b);
       const m = document.createElement('span'); m.className = 'dim ibm'; m.textContent = n.app + ' · ' + new Date(n.at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
-      if (n.path) { d.style.cursor = 'pointer'; d.onclick = () => bridge?.revealFile(n.path); }
+      if (n.path || n.raw) { d.style.cursor = 'pointer'; d.onclick = () => openNotif(n); }
       d.append(ic, t, m); el.append(d);
     }
   }
@@ -594,7 +594,8 @@
   // Messages without an app icon (own reminders, downloads) get a drawn symbol
   const symbol = d => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
   const fallbackIcon = n => n.app === 'Update' ? 'icon.png' : n.path ? symbol('M12 4v11M7 11l5 5 5-5M5 20h14') : n.own ? symbol('M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4') : '';
-  let nPath = '';
+  let nCur = null;
+  const openNotif = n => { if (n?.path) bridge?.revealFile(n.path); else if (n?.raw) bridge?.openNotif(n); };
   const onNotif = n => {
     if (cfg.notify === false && !n.own && !n.path) return;
     inboxLog.unshift({ ...n, at: Date.now() }); inboxLog.length = Math.min(inboxLog.length, 30);
@@ -602,7 +603,7 @@
     if (!viewing) unread++; updateBadge(); if (viewing) renderInbox();
     if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // show reminders even while the island is open
     if (n.silent || box.matches('.open,.peek')) return;   // do not disturb or island already open: no banner
-    box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi');
+    box.classList.remove('hud'); curApp = n.appId; nCur = n; const im = $('nbi');
     const hide = !n.own && !n.path && cfg.notifText && cfg.notifText !== 'all', pic = hide ? '' : n.img;   // privacy: keep the text off the screen
     im.dataset.own = pic ? '1' : '';
     const src = pic || n.icon || appIcons[n.appId] || fallbackIcon(n); im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
@@ -612,7 +613,7 @@
     clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : (+cfg.notifTime || 5) * 1000 + 500);
   };
   bridge?.on('notif', onNotif);
-  $('nb').onclick = () => { if (nPath) bridge?.revealFile(nPath); clearTimeout(nTimer); hideNotif(); };
+  $('nb').onclick = () => { openNotif(nCur); clearTimeout(nTimer); hideNotif(); };
   document.onkeydown = e => e.key === 'Escape' && close();
 
   let hiddenCall = '', iconApp, appIcon = '', musicOn = false, lastSoundTs = 0, soundKnown = false, calls = [], cams = [], sw = 0, closeTimer, lastKey = '', lastArt = '', fired = false;
