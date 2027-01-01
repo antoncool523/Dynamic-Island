@@ -108,7 +108,8 @@
   body.no-anim *, body.no-anim *::after { transition: none !important; animation: none !important; }
   /* v6 */
   #wrap { transition: transform .5s cubic-bezier(.3,1.25,.4,1), opacity .35s; }
-  body.ghost #wrap { opacity: .4; pointer-events: none; }
+  body.ghost #wrap, body.dim #wrap { opacity: var(--fade, .4); }
+  body.ghost #wrap { pointer-events: none; }
   body.away #wrap { transform: translateY(-64px) scale(.92); opacity: 0; pointer-events: none; }
   body.theme-tint #island { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, #000) 0%, #000 65%); }
   #cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; flex: 1; align-content: start; }
@@ -526,7 +527,7 @@
   bridge?.on('cam', l => { cams = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('mic', l => { calls = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
-  bridge?.on('hidden', v => { document.body.classList.toggle('away', v === true); document.body.classList.toggle('ghost', v === 'ghost'); });
+  bridge?.on('hidden', v => { document.body.classList.toggle('away', v === true); document.body.classList.toggle('ghost', v === 'ghost'); document.body.classList.toggle('dim', v === 'dim'); });
   wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(openTimer); clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (!moved) reveal(); };
@@ -839,7 +840,7 @@
       ['font', ['std', 'segoe', 'mono', 'serif'], cfg.font], ['corners', ['round', 'soft', 'square'], cfg.corners], ['shadow', ['normal', 'none', 'strong'], cfg.shadow], ['lysize', ['normal', 'small', 'large'], cfg.lySize], ['lyc', ['white', 'accent', 'cover'], cfg.lyColor]])
       for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
-    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(40, cfg.opacity) / 100);
+    r.setProperty('--fade', (cfg.browserFade || 40) / 100); r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(40, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
     $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stopwatch">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stop">${icon('M7 7h10v10H7z')}</button></div>`;
     document.body.classList.toggle('glow', !!cfg.glow); document.body.classList.toggle('no-border', cfg.border === false);

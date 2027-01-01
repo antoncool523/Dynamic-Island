@@ -613,6 +613,12 @@ Restart|Neu starten|Reiniciar|Redémarrer|Riavvia|Reiniciar|Yeniden başlat|Uruc
 Quit the island|Insel beenden|Cerrar la isla|Quitter l’île|Chiudi l’isola|Sair da ilha|Adayı kapat|Zamknij wyspę|Закрыть остров|Eiland afsluiten
 Space|Leertaste|Espacio|Espace|Spazio|Espaço|Boşluk|Spacja|Пробел|Spatie
 Shift|Umschalt|Mayús|Maj|Maiusc|Shift|Shift|Shift|Shift|Shift
+While a browser is in front|Während ein Browser vorne ist|Mientras hay un navegador delante|Quand un navigateur est au premier plan|Quando un browser è in primo piano|Enquanto um navegador está à frente|Öndeyken bir tarayıcı varsa|Gdy na wierzchu jest przeglądarka|Пока браузер на переднем плане|Terwijl een browser vooraan staat
+Behavior in the browser|Verhalten im Browser|Comportamiento en el navegador|Comportement dans le navigateur|Comportamento nel browser|Comportamento no navegador|Tarayıcıdaki davranış|Zachowanie w przeglądarce|Поведение в браузере|Gedrag in de browser
+Avoid mouse|Maus ausweichen|Esquivar el ratón|Éviter la souris|Evita il mouse|Fugir do rato|Fareden kaç|Unikaj myszy|Уходить от мыши|Muis ontwijken
+Stay faded|Nur blass|Solo atenuada|Rester estompée|Solo sbiadita|Só esbatida|Yalnız soluk|Tylko wyblakła|Только бледный|Alleen vaag
+Disappear|Verschwinden|Desaparecer|Disparaître|Scomparire|Desaparecer|Kaybol|Znikaj|Исчезать|Verdwijnen
+Visibility when faded|Sichtbarkeit wenn blass|Visibilidad atenuada|Visibilité estompée|Visibilità da sbiadita|Visibilidade esbatida|Soluk görünürlük|Widoczność po wyblaknięciu|Видимость в бледном режиме|Zichtbaarheid wanneer vaag
 `.trim().split('\n').map(r => r.split('|'));
 
   // Keys that are only part of a longer text ("Today: 5 min")

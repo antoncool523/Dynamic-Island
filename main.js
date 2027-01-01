@@ -30,7 +30,7 @@ const DEFAULTS = {
   hour12: false, fahrenheit: false, place: '',
   tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
-  hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
+  hideBrowser: false, browserMode: 'avoid', browserFade: 40, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, lang: 'auto', wordlight: true, lyExact: true, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
   shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark',
@@ -262,7 +262,7 @@ function updateHidden() {
     const nearY = cfg.edge === 'bottom' ? c.y <= b.y + b.height && c.y > b.y + b.height - 52 - cfg.hideZone : c.y >= b.y && c.y < b.y + 52 + cfg.hideZone;
     const near = nearY && Math.abs(c.x - mid) < Math.max(235, islandW / 2 + 60) + cfg.hideZone;
     // Browser: the island stays visible but faded and only disappears when the mouse comes closer
-    hide = strong ? !(cfg.hideReveal && near) : (near ? true : 'ghost');
+    hide = strong ? !(cfg.hideReveal && near) : cfg.browserMode === 'hide' ? !(cfg.hideReveal && near) : cfg.browserMode === 'dim' ? 'dim' : near ? true : 'ghost';
   }
   if (hide !== hidden) { hidden = hide; send('hidden', hidden); }
 }
