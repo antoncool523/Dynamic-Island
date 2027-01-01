@@ -63,6 +63,7 @@
   .val { width: 58px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
   input[type=text], select { width: 220px; padding: 7px 12px; border: 0; border-radius: 10px; background: var(--card2); outline: none; user-select: text; } input[type=text]:focus, select:focus { box-shadow: 0 0 0 2px var(--accent); }
   select option { background: var(--card); }
+  .mapp { display: flex; align-items: center; gap: 12px; } .mapp img { width: 28px; height: 28px; border-radius: 7px; } .mapp img[hidden] { display: block; visibility: hidden; }
   .b { border: 0; border-radius: 10px; background: var(--card2); padding: 7px 15px; cursor: pointer; white-space: nowrap; font-weight: 500; } .b:hover { filter: brightness(1.2); } .b.p { background: color-mix(in srgb, var(--accent) 82%, #000); color: #fff; } .b.r { color: #ff453a; }
   .hk { min-width: 134px; font-variant-numeric: tabular-nums; } .hk.bad { box-shadow: 0 0 0 1px #ff453a; color: #ff453a; } .hkx { padding: 7px 11px; }
   .warn { color: #ff6961; font-size: 12px; font-weight: 400; margin-top: 3px; }
@@ -273,12 +274,14 @@
     ] },
     { id: 'notify', title: 'Messages', sub: 'Banners and live activities', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
       G('App messages', [Tg('notify', 'Show in the island', 'Discord, WhatsApp, email and others'), Tg('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'muteApps', type: 'applist', label: 'Muted apps', desc: 'Ignored completely, e.g. steam, spotify' }]),
-      G('Microphone', [{ k: 'micIgnore', type: 'applist', label: 'Not a call', desc: 'These apps may use the microphone without being shown' }]),
       G('Banner', [Sg('notifText', 'Content of the banner', 'Hide texts if others can see your screen', [['all', 'Everything'], ['sender', 'Sender only'], ['app', 'App only']]), Sg('notifTime', 'Stays for', '', [['3', '3 s'], ['5', '5 s'], ['8', '8 s'], ['12', '12 s']])]),
       G('Quiet hours', [Tg('quiet', 'Quiet hours on', 'No banners during this time'), Sel('quietFrom', 'From', '', HOURS), Sel('quietTo', 'Until', '', HOURS)]),
       G('Call and camera', [Tg('call', 'Call bubble', 'Duration and microphone during a call'), Tg('cam', 'Camera indicator', 'Green bubble while the camera is on'), Tg('loc', 'Location dot', 'Blue dot while an app uses your location')]),
       G('Short popups', [Tg('act', 'Live popups', 'Volume and timer below the island'), Tg('devToast', 'Audio device', 'Switching to headphones or speakers'), Tg('copyToast', '“Copied”', 'Needs clipboard history'), Tg('dlNotify', 'Download finished'), Tg('unlockFx', 'Unlock animation'), Tg('shot', 'Screenshot preview', 'Shows a newly copied image to save')]),
       G('Breaks', [Sg('breakMin', 'Break reminder', 'Reminds you after this time at the PC', [['0', 'Off'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
+    ] },
+    { id: 'mic', title: 'Microphone', sub: 'Which apps count as a call', color: '#ff9f0a', icon: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4', groups: [
+      G('', [{ type: 'micapps', label: 'Apps with microphone access', desc: 'Which apps count as a call' }], { bare: true })
     ] },
     { id: 'data', title: 'Weather & privacy', sub: 'Location, units, clipboard and what leaves your PC', color: '#32ade6', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', groups: [
       G('Weather', [{ k: 'place', type: 'text', ph: 'Automatic', label: 'Place', desc: 'Empty = automatic, or e.g. Hamburg' }, Tg('autoPlace', 'Find the place automatically', 'Your IP address is sent to geojs.io'), Tg('fahrenheit', 'Fahrenheit'), Tg('hour12', '12-hour clock')]),
@@ -311,6 +314,7 @@
 
   function item(i) {
     if (i.type === 'designs') return `<div class="picker">${Object.entries(D).filter(([, d]) => d[1] === i.group).map(([k, d]) => `<button data-v="${k}"><span class="th">${mock(k)}</span><span>${d[0]}</span><i class="ck"></i></button>`).join('')}</div>`;
+    if (i.type === 'micapps') return '<div id="mics"></div>';
     if (i.type === 'presets') return `<div class="presets">${PRESETS.map(p => `<button class="preset" data-preset="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i><b>${p.name}</b><span>${p.desc}</span></button>`).join('')}</div>`;
     if (i.type === 'links') return `<div class="links">${PAGES.filter(p => p.id !== 'home').map(p => `<button class="link" data-go="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i><b>${p.title}</b><span>${p.sub}</span></button>`).join('')}</div>`;
     if (i.type === 'tiles') return `<div class="item"><div class="l"><div>On the start page</div><div class="d">Tap up to 12 · <span id="tcount"></span></div></div></div><div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}"><i>${icon(d)}</i>${label}</div>`).join('')}</div>`;
@@ -363,8 +367,43 @@
     $('disp') && bridge.displays().then(l => { $('disp').innerHTML = l.map((t, i) => `<option value="${i}">${t}</option>`).join(''); $('disp').value = cfg.display; });
     bridge.version().then(v => { $('ver').textContent = v; if ($('uv')) $('uv').textContent = 'v' + v; });
     if ($('st-online')) loadStats();
+    if ($('mics')) bridge.micApps().then(m => { mic = m; micDraw(); });
     sync();
   }
+  // Like the registered games in Discord: what is in use now, then every known app with a switch
+  let mic = { now: [], apps: {} };
+  const micOff = n => cfg.micIgnore.some(m => m && n.includes(m));
+  const esc = v => v.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const appName = n => esc(n.replace(/(^|[ _-])\w/g, c => c.toUpperCase()));
+  function ago(t) {
+    const s = (Date.now() - t) / 1000, [v, u] = s < 3600 ? [s / 60, 'minute'] : s < 86400 ? [s / 3600, 'hour'] : [s / 86400, 'day'];
+    return new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' }).format(-Math.max(1, Math.round(v)), u);
+  }
+  function micDraw() {
+    const box = $('mics');
+    if (!box) return;
+    const typed = $('micadd')?.value || '', focus = document.activeElement?.id === 'micadd';
+    const names = Object.keys(mic.apps).sort((a, b) => mic.now.includes(b) - mic.now.includes(a) || mic.apps[b].last - mic.apps[a].last);
+    box.innerHTML = `<h2>In use now</h2><div class="card"><div class="item"><div class="l"><div>${mic.now.length ? mic.now.map(appName).join(', ') : 'No app is using the microphone'}</div></div></div></div>
+      <h2>Your apps</h2><div class="card">${names.map(n => { const a = mic.apps[n]; return `<div class="item"><div class="l mapp">${a.icon ? `<img src="${esc(a.icon)}">` : '<img hidden>'}<div><div>${appName(n)}</div><div class="d">${mic.now.includes(n) ? 'In use now' : a.last ? `<span>Last used</span>: ${ago(a.last)}` : 'Not used yet'}</div></div></div><div class="ctl"><button class="b hkx" data-mdel="${esc(n)}" title="Remove">✕</button><div class="sw${micOff(n) ? '' : ' on'}" data-mapp="${esc(n)}" role="switch"></div></div></div>`; }).join('')}
+      <div class="item"><div class="l"><div>Add app</div><div class="d">Name of the program without .exe</div></div><div class="ctl"><input id="micadd" type="text" spellcheck="false"><button class="b" data-madd>Add</button></div></div></div>
+      <div class="foot">Switched on, the app is shown as a call while it uses the microphone.</div>`;
+    $('micadd').value = typed; if (focus) $('micadd').focus();
+  }
+  function micClick(t) {
+    const sw = t.closest('[data-mapp]'), del = t.closest('[data-mdel]');
+    if (sw) {
+      const n = sw.dataset.mapp;
+      set({ micIgnore: micOff(n) ? cfg.micIgnore.filter(m => !n.includes(m)) : [...cfg.micIgnore, n] });
+    }
+    if (del) bridge.micApp(del.dataset.mdel, false);
+    if (t.closest('[data-madd]')) {
+      const n = $('micadd').value.trim().toLowerCase().replace(/\.exe$/, '');
+      $('micadd').value = '';
+      if (n) bridge.micApp(n, true);
+    }
+  }
+  bridge.on('micapps', m => { mic = m; micDraw(); });
   const loadStats = () => bridge.stats().then(s => {
     if (!$('st-online')) return;
     $('st-online').textContent = s.online ?? '–';
@@ -380,7 +419,7 @@
   const keyText = v => v.split('+').map(p => window.T(KEYNAME[p] || p)).join('+');
 
   // Sidebar like in the iOS settings; the card at the top opens the overview
-  $('side').innerHTML = [['', ['home']], ['Design', ['look', 'appear', 'shape']], ['Features', ['small', 'big', 'lyrics', 'notify', 'data']], ['System', ['keys', 'hide', 'general', 'about']]].map(([h, ids]) => `<div class="grp">${h ? `<div class="sec">${h}</div>` : ''}${ids.map(id => PAGES.find(p => p.id === id)).map(p => `<div class="nav" data-p="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i>${p.title}</div>`).join('')}</div>`).join('');
+  $('side').innerHTML = [['', ['home']], ['Design', ['look', 'appear', 'shape']], ['Features', ['small', 'big', 'lyrics', 'notify', 'mic', 'data']], ['System', ['keys', 'hide', 'general', 'about']]].map(([h, ids]) => `<div class="grp">${h ? `<div class="sec">${h}</div>` : ''}${ids.map(id => PAGES.find(p => p.id === id)).map(p => `<div class="nav" data-p="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i>${p.title}</div>`).join('')}</div>`).join('');
   document.querySelector('.me').onclick = () => go('home');
   $('side').onclick = e => { const n = e.target.closest('.nav'); if (n) go(n.dataset.p); };
   $('q').oninput = () => { document.querySelector('main').scrollTop = 0; render(); };
@@ -416,6 +455,7 @@
   $('page').onclick = e => {
     const t = e.target, sw = t.closest('.sw'), seg = t.closest('.seg button'), pick = t.closest('.picker button'), dot = t.closest('.dot'), tile = t.closest('.tile'), b = t.closest('[data-act]');
     const preset = t.closest('.preset'), link = t.closest('[data-go]'), reset = t.closest('[data-reset]'), hk = t.closest('[data-hk]'), hkx = t.closest('[data-hkx]');
+    micClick(t);
     if (sw?.dataset.k) set({ [sw.dataset.k]: !cfg[sw.dataset.k] });
     if (sw?.dataset.hkon) { const k = sw.dataset.hkon; set({ hkOff: cfg.hkOff.includes(k) ? cfg.hkOff.filter(x => x !== k) : [...cfg.hkOff, k] }); }
     if (seg) set({ [seg.parentElement.dataset.k]: seg.dataset.v });
@@ -446,9 +486,9 @@
     const t = e.target, k = t.dataset.k;
     if (t.id === 'disp') return set({ display: +t.value });
     if (t.tagName === 'SELECT') return set({ [k]: typeof cfg[k] === 'number' ? +t.value : t.value });
-    if (t.type !== 'text') return;
+    if (t.type !== 'text' || !k) return;
     if (k === 'timers') { const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6); set({ timers: v.length ? v : [1, 5, 10, 25] }); }
-    else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : k === 'micIgnore' ? t.value.toLowerCase().split(/[,;]+/).map(v => v.trim().replace(/\.exe$/, '')).filter(Boolean) : t.value.trim() });
+    else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : t.value.trim() });
   };
 
   function sync() {
@@ -482,6 +522,7 @@
       $('us').textContent = upd.state === 'downloading' ? `Downloading ${Math.round(upd.percent || 0)} % …` : upd.state === 'ready' ? `Version ${upd.version} is ready` : U[upd.state] || 'Not checked yet';
       $('ub').textContent = upd.state === 'ready' ? 'Install now' : 'Check for updates';
     }
+    micDraw();
     preview();
     document.querySelectorAll('[data-look]').forEach(m => m.style.cssText = look(m.dataset.look));
   }
