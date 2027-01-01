@@ -14,7 +14,7 @@ body, body.style-iphone { font-family: DI, "Segoe UI Variable Display", "Segoe U
 #tabname { min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #clock { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #clock[hidden], #appback[hidden] { display: none; }
-#appback, #find, #gear { width: 32px; height: 32px; flex: none; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: inherit; }
+#appback, #find, #editb, #gear { width: 32px; height: 32px; flex: none; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: inherit; }
 #head svg { width: 17px; height: 17px; }
 .hl #appback { margin-left: -6px; }
 
@@ -453,3 +453,16 @@ body.lysize-small #pk-ly, body.ly.lysize-small[data-p=music] #ly { font-size: 12
 body.lysize-large #pk-ly, body.ly.lysize-large[data-p=music] #ly { font-size: 15px; }
 body.lyc-accent :is(#lylist p.on, #ly, #pk-ly) span.on { color: var(--accent); }
 body.lyc-cover :is(#lylist p.on, #ly, #pk-ly) span.on { color: var(--art); }
+
+/* Editing the start page */
+#editb svg { width: 16px; height: 16px; }
+body:not(:has(#home.on)) #editb { display: none; }
+body.editing #editb { background: var(--accent); color: #fff; }
+body.editing #home .wrow > * { position: relative; cursor: grab; outline: 1.5px dashed color-mix(in srgb, var(--accent) 80%, transparent); outline-offset: -2px; touch-action: none; }
+body.editing #home .wrow > :not(#tiles) > :not(.ebadge) { pointer-events: none; }
+body.editing #home .wrow > .off { opacity: .35; }
+body.editing #home .ebadge { position: absolute; top: 2px; right: 2px; z-index: 3; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; font: 700 14px/1 sans-serif; font-style: normal; cursor: pointer; }
+body.editing #home #tiles { grid-template-columns: repeat(5, 30px); grid-auto-rows: 30px; gap: 6px; }
+body.editing #home #tiles button { width: 30px; height: 30px; cursor: grab; }
+body.editing #home #tiles button svg { width: 16px; height: 16px; pointer-events: none; }
+body.editing #home #tiles button.off { opacity: .3; }

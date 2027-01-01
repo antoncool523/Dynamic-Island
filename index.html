@@ -367,7 +367,7 @@
   </div>
   <div id="hud"><span id="hico"></span><span id="hr"><span id="hbar" hidden><i></i></span><b id="htxt"></b></span></div>
   <div id="big">
-    <header id="head"><div class="hl"><button id="appback" title="Back" hidden></button><span id="tabname"></span><span id="clock"></span></div><nav id="nav"></nav><div class="hri"><button id="find" title="Search (Ctrl+Alt+Space)"></button><button id="gear" title="Settings"></button></div></header>
+    <header id="head"><div class="hl"><button id="appback" title="Back" hidden></button><span id="tabname"></span><span id="clock"></span></div><nav id="nav"></nav><div class="hri"><button id="find" title="Search (Ctrl+Alt+Space)"></button><button id="editb" title="Edit start page"></button><button id="gear" title="Settings"></button></div></header>
     <section id="search"><input id="findin" type="text" placeholder="Find apps, calculate or search the web" spellcheck="false" autocomplete="off"><div id="findres"></div></section>
     <section id="home">
       <div class="wrow">
@@ -481,16 +481,39 @@
   const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 
   const TABS = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', weather: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', system: 'M4 5h16v11H4zM9 20h6M12 16v4M7 12l3-3 2 2 4-4', tools: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', shelf: 'M4 13h5l1 3h4l1-3h5M4 13l3-8h10l3 8v6H4z', inbox: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', clip: 'M8 5H6v15h12V5h-2M9 3h6v4H9z', notes: 'M5 4h14v16H5zM9 9h6M9 13h4' };
-  const TILES = [["wifi", "Wi-Fi", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Do not disturb", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Theme", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Display settings", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Sound", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Record", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Calculator", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Files", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Lock", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"], ["alarm", "Alarm", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Camera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
+  const TILES = [["wifi", "Wi-Fi", "M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 20h.01"], ["bluetooth", "Bluetooth", "M7 7l10 10-5 4V3l5 4L7 17"], ["focus", "Do not disturb", "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"], ["dark", "Theme", "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"], ["display", "Display settings", "M3 5h18v11H3zM8 20h8M12 16v4"], ["sound", "Sound", "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"], ["snip", "Screenshot", "M6 2v16h16M2 6h16v16"], ["record", "Record", "M3 7h12v10H3zM15 11l6-4v10l-6-4"], ["calc", "Calculator", "M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"], ["files", "Files", "M3 6h6l2 2h10v11H3z"], ["tasks", "Task Manager", "M3 12h4l3-7 4 14 3-7h4"], ["lock", "Lock", "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"], ["winsettings", "Windows", "M19.0 10.3L21.9 10.4L21.9 13.6L19.0 13.7L18.2 15.7L20.1 17.9L17.9 20.1L15.7 18.2L13.7 19.0L13.6 21.9L10.4 21.9L10.3 19.0L8.3 18.2L6.1 20.1L3.9 17.9L5.8 15.7L5.0 13.7L2.1 13.6L2.1 10.4L5.0 10.3L5.8 8.3L3.9 6.1L6.1 3.9L8.3 5.8L10.3 5.0L10.4 2.1L13.6 2.1L13.7 5.0L15.7 5.8L17.9 3.9L20.1 6.1L18.2 8.3zM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z"], ["alarm", "Alarm", "M12 7v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 4l3-2M20 4l-3-2"], ["camera", "Camera", "M4 8h4l2-3h4l2 3h4v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["notepad", "Editor", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"]];
 
+  // The cards of the start page: id or class, and the setting that shows it
+  const CARDS = [['wclock', 'hClock'], ['hmusic', 'hMusic'], ['tiles', 'hTiles'], ['vol', 'hVol'], ['wnext', 'hNext'], ['wsys', 'hSys'], ['timers', 'hTimers']];
+  const card$ = id => $(id === 'wnext' ? 'wnext' : id)?.closest('.wrow > *') || document.querySelector('#home .' + id);
+  const cardId = el => CARDS.find(c => card$(c[0]) === el)[0];
+  const homeOrder = () => { const all = CARDS.map(c => c[0]), own = (cfg.homeOrder || []).filter(x => all.includes(x)); return [...own, ...all.filter(x => !own.includes(x))]; };
+  let editing = false;
+  function editDraw() {
+    homeOrder().forEach((id, n) => { card$(id).style.order = n; });
+    for (const [id, k] of CARDS) {
+      const el = card$(id), off = cfg[k] === false;
+      el.classList.toggle('off', editing && off);
+      el.querySelector(':scope > .ebadge')?.remove();
+      if (editing) el.insertAdjacentHTML('beforeend', `<i class="ebadge" title="Show or hide">${off ? '+' : '−'}</i>`);
+    }
+  }
+  function setEdit(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    $('editb').innerHTML = icon(on ? 'M5 13l4 4L19 7' : 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4');
+    $('editb').title = window.T?.(on ? 'Done' : 'Edit start page') ?? 'Edit start page';
+    if (cfg?.tiles) applyCfg();
+  }
   const DOCK = ['home', 'music', 'weather', 'tools', 'inbox'];   // all other views live under "Apps"
   const TABNAMES = { home: 'Start', music: 'Music', weather: 'Weather', calendar: 'Calendar', system: 'System', tools: 'Apps', shelf: 'Shelf', inbox: 'Messages', clip: 'Clipboard', notes: 'Notes', search: 'Search' };
   $('nav').innerHTML = DOCK.map(k => `<button data-tab="${k}">${icon(TABS[k])}<span>${TABNAMES[k]}</span></button>`).join('') + '<span id="pill"></span>';
-  $('gear').innerHTML = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'); $('appback').innerHTML = icon('M15 5l-7 7 7 7');
+  $('gear').innerHTML = icon('M19.0 10.3L21.9 10.4L21.9 13.6L19.0 13.7L18.2 15.7L20.1 17.9L17.9 20.1L15.7 18.2L13.7 19.0L13.6 21.9L10.4 21.9L10.3 19.0L8.3 18.2L6.1 20.1L3.9 17.9L5.8 15.7L5.0 13.7L2.1 13.6L2.1 10.4L5.0 10.3L5.8 8.3L3.9 6.1L6.1 3.9L8.3 5.8L10.3 5.0L10.4 2.1L13.6 2.1L13.7 5.0L15.7 5.8L17.9 3.9L20.1 6.1L18.2 8.3zM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z'); $('appback').innerHTML = icon('M15 5l-7 7 7 7');
   $('ctrl').innerHTML = [['prev', 'M11.5 6l-9 6 9 6zM21.5 6l-9 6 9 6z'], ['play', 'M8 5l11 7-11 7z'], ['next', 'M12.5 6l9 6-9 6zM2.5 6l9 6-9 6z']].map(([k, d]) => `<button data-media="${k}">${icon(d)}</button>`).join('');
 
   const mark = (sel, fn) => document.querySelectorAll(sel).forEach(e => e.classList.toggle('on', fn(e)));
   function show(tab) {
+    if (tab !== 'home' && editing) setEdit(false);
     if (tab === 'inbox') { unread = 0; updateBadge(); renderInbox(); }
     mark('[data-tab]', e => e.dataset.tab === tab);
     if (!DOCK.includes(tab)) mark('nav [data-tab]', e => e.dataset.tab === 'tools');
@@ -514,7 +537,7 @@
 
   let tabKept = false;
   const open = (keep) => { $('tip').hidden = true; box.classList.remove('notif', 'peek', 'hud'); if (!box.classList.contains('open') && !keep && cfg.startTab && cfg.startTab !== 'last') show(cfg.startTab); box.classList.add('open'); bridge?.openState(true); movePill(); bridge?.hover(true); bridge?.typing(['notes', 'calendar', 'tools'].some(t => $(t).classList.contains('on'))); };
-  const close = () => { box.classList.remove('open', 'peek'); bridge?.openState(false); bridge?.typing(false); };
+  const close = () => { if (editing) setEdit(false); box.classList.remove('open', 'peek'); bridge?.openState(false); bridge?.typing(false); };
   bridge?.on('toggle', () => { if (box.matches('.open,.peek')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
   const away = () => document.body.classList.contains('away') || document.body.classList.contains('ghost');
@@ -528,7 +551,7 @@
   bridge?.on('mic', l => { calls = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
   bridge?.on('hidden', v => { document.body.classList.toggle('away', v === true); document.body.classList.toggle('ghost', v === 'ghost'); document.body.classList.toggle('dim', v === 'dim'); });
-  wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(openTimer); clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
+  wrap.onmouseleave = () => { if (drag?.on || editing) return; inside = false; clearTimeout(openTimer); clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (!moved) reveal(); };
   $('ios').onclick = () => { if (!moved) reveal(); };
@@ -841,12 +864,13 @@
       for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
     r.setProperty('--fade', (cfg.browserFade || 40) / 100); r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(40, cfg.opacity) / 100);
-    $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
+    $('tiles').innerHTML = [...cfg.tiles.map(a => TILES.find(t => t[0] === a)).filter(Boolean), ...(editing ? TILES.filter(t => !cfg.tiles.includes(t[0])) : [])].map(([a, label, d]) => `<button data-action="${a}" title="${label}" class="${cfg.tiles.includes(a) ? '' : 'off'}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
     $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stopwatch">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stop">${icon('M7 7h10v10H7z')}</button></div>`;
     document.body.classList.toggle('glow', !!cfg.glow); document.body.classList.toggle('no-border', cfg.border === false);
-    for (const k of ['tabMusic', 'tabWeather', 'tabInbox', 'hClock', 'hMusic', 'hTiles', 'hVol', 'hNext', 'hSys', 'hTimers']) document.body.classList.toggle('no-' + k, cfg[k] === false);
+    for (const k of ['tabMusic', 'tabWeather', 'tabInbox', 'hClock', 'hMusic', 'hTiles', 'hVol', 'hNext', 'hSys', 'hTimers']) document.body.classList.toggle('no-' + k, cfg[k] === false && !(editing && k[0] === 'h'));
     if (['music', 'weather', 'inbox'].some(t => document.body.classList.contains('no-tab' + t[0].toUpperCase() + t.slice(1)) && $(t).classList.contains('on'))) show('home');
     const key = cfg.place + cfg.fahrenheit + cfg.autoPlace; if (key !== prevKey) { prevKey = key; weather(); }
+    editDraw();
     tick();
   }
   // Calendar with notes per day
@@ -907,6 +931,41 @@
   });
   document.querySelector('.mbtns').innerHTML = $('ctrl').innerHTML;
   $('gear').onclick = () => bridge?.openSettings();
+  $('editb').onclick = () => setEdit(!editing);
+  setEdit(false);
+  // Editing the start page: drag to reorder, tap the badge or a toggle to add or remove it
+  let grab = null;
+  $('home').addEventListener('click', e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
+  $('home').addEventListener('pointerdown', e => {
+    if (!editing || e.button !== 0) return;
+    const el = e.target.closest('#tiles button') || CARDS.map(c => card$(c[0])).find(c => c.contains(e.target));
+    if (el) grab = { el, x: e.clientX, y: e.clientY, moved: false, badge: !!e.target.closest('.ebadge') };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!grab) return;
+    if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
+    grab.moved = true;
+    const at = document.elementFromPoint(e.clientX, e.clientY), a = grab.el.dataset.action;
+    if (a) {
+      const b = at?.closest('#tiles button')?.dataset.action, list = [...cfg.tiles], i = list.indexOf(a), j = list.indexOf(b);
+      if (i < 0 || j < 0 || i === j) return;
+      list.splice(i, 1); list.splice(j, 0, a); cfg.tiles = list;
+      const el = $('tiles').querySelector(`[data-action="${b}"]`);
+      i < j ? el.after(grab.el) : el.before(grab.el);
+    } else {
+      const over = CARDS.map(c => card$(c[0])).find(c => c !== grab.el && c.parentElement === grab.el.parentElement && c.contains(at));
+      if (!over) return;
+      const list = homeOrder(), i = list.indexOf(cardId(grab.el)), j = list.indexOf(cardId(over));
+      list.splice(j, 0, ...list.splice(i, 1)); cfg.homeOrder = list; editDraw();
+    }
+  });
+  document.addEventListener('pointerup', () => {
+    if (!grab) return;
+    const { el, moved, badge } = grab, a = el.dataset.action; grab = null;
+    if (moved) return bridge?.setCfg(a ? { tiles: cfg.tiles } : { homeOrder: cfg.homeOrder });
+    if (a) { const has = cfg.tiles.includes(a); if (has || cfg.tiles.length < 12) bridge?.setCfg({ tiles: has ? cfg.tiles.filter(x => x !== a) : [...cfg.tiles, a] }); }
+    else if (badge) { const k = CARDS.find(c => c[0] === cardId(el))[1]; bridge?.setCfg({ [k]: cfg[k] === false }); }
+  });
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });
   bridge?.on('cfg', c => { cfg = c; applyCfg(); });
