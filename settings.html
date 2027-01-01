@@ -285,6 +285,7 @@
       G('What leaves your PC', [Tg('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), Tg('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), Tg('count', 'Count this PC', 'Anonymous: others never see your IP, only a random number is counted')], { foot: 'Weather comes from open-meteo.com. Updates come from GitHub.' })
     ] },
     { id: 'keys', title: 'Shortcuts', sub: 'Keys that work everywhere in Windows', color: '#64748b', icon: 'M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8', groups: [
+      G('', [Tg('hkAll', 'Shortcuts active', 'Off frees all keys, your combinations stay saved')]),
       G('Island', [Hk('hotkey', 'Show or hide the island'), Hk('hkFind', 'Search'), Hk('hkHide', 'Hide permanently'), Hk('hkSettings', 'Settings')]),
       G('Media and sound', [Hk('hkPlay', 'Play or pause'), Hk('hkNext', 'Next song'), Hk('hkMic', 'Microphone on or off'), Hk('hkDnd', 'Do not disturb')], { foot: 'Click a field, then press the keys together with Ctrl or Alt. Esc cancels.' })
     ] },
@@ -323,7 +324,7 @@
       rgb: () => `<input type="color" data-rgb="${i.k}">`,
       text: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="${i.ph || ''}">`,
       applist: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="none">`,
-      hotkey: () => `<button class="b hk" data-hk="${i.k}"></button><button class="b hkx" data-hkx="${i.k}" title="Remove">✕</button>`,
+      hotkey: () => `<button class="b hk" data-hk="${i.k}"></button><button class="b hkx" data-hkx="${i.k}" title="Remove">✕</button><div class="sw" data-hkon="${i.k}" role="switch" title="Turn this shortcut on or off"></div>`,
       display: () => `<select id="disp"></select>`,
       lang: () => `<select data-k="lang"><option value="auto">Automatic</option>${Object.entries(LANGS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`,
       btn: () => `<button class="b${i.danger ? ' r' : ''}" data-act="${i.act}">${i.btn}</button>`
@@ -393,7 +394,7 @@
     const done = combo => {
       btn.onkeydown = btn.onblur = null; bridge.hotkeyPause(false);
       if (!combo) return sync();
-      const patch = { [k]: combo };
+      const patch = { [k]: combo, hkOff: cfg.hkOff.filter(x => x !== k) };
       for (const other of HOTKEYS) if (other !== k && cfg[other] === combo) patch[other] = '';   // one combination, one job
       set(patch);
     };
@@ -414,7 +415,8 @@
   $('page').onclick = e => {
     const t = e.target, sw = t.closest('.sw'), seg = t.closest('.seg button'), pick = t.closest('.picker button'), dot = t.closest('.dot'), tile = t.closest('.tile'), b = t.closest('[data-act]');
     const preset = t.closest('.preset'), link = t.closest('[data-go]'), reset = t.closest('[data-reset]'), hk = t.closest('[data-hk]'), hkx = t.closest('[data-hkx]');
-    if (sw) set({ [sw.dataset.k]: !cfg[sw.dataset.k] });
+    if (sw?.dataset.k) set({ [sw.dataset.k]: !cfg[sw.dataset.k] });
+    if (sw?.dataset.hkon) { const k = sw.dataset.hkon; set({ hkOff: cfg.hkOff.includes(k) ? cfg.hkOff.filter(x => x !== k) : [...cfg.hkOff, k] }); }
     if (seg) set({ [seg.parentElement.dataset.k]: seg.dataset.v });
     if (pick) set({ design: pick.dataset.v });
     if (dot) set({ color: dot.dataset.c });
@@ -455,7 +457,8 @@
     document.body.classList.toggle('light', cfg.setLook === 'light' || cfg.setLook === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
     shown.forEach((g, n) => { const s = document.querySelector(`[data-g="${n}"]`); if (s) s.hidden = !!g.show && !g.show(); });
     document.querySelectorAll('select[data-k]').forEach(s => { s.value = cfg[s.dataset.k]; });
-    document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
+    document.querySelectorAll('.sw[data-k]').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
+    document.querySelectorAll('.sw[data-hkon]').forEach(s => { const on = cfg.hkAll && !cfg.hkOff.includes(s.dataset.hkon); s.classList.toggle('on', on); s.parentElement.querySelector('.hk').style.opacity = on ? '' : .45; });
     document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', cfg[s.dataset.k] === b.dataset.v)));
     document.querySelectorAll('.picker button').forEach(b => b.classList.toggle('on', cfg.design === b.dataset.v));
     document.querySelectorAll('input[type=range]').forEach(r => { if (document.activeElement !== r) r.value = cfg[r.dataset.k]; paint(r); document.querySelector(`[data-val=${r.dataset.k}]`).textContent = byKey(r.dataset.k).fmt(+r.value); });

@@ -39,7 +39,7 @@ const DEFAULTS = {
   tabMusic: true, tabWeather: true, tabInbox: true, hClock: true, hMusic: true, hTiles: true, hVol: true, hNext: true, hSys: true, hTimers: true,
   lySize: 'normal', lyColor: 'white', notifText: 'all', notifTime: '5', quiet: false, quietFrom: 22, quietTo: 7,
   autoPlace: true, noCapture: false,
-  hkFind: 'Control+Alt+Space', hkMic: 'Control+Alt+K', hkPlay: '', hkNext: '', hkHide: '', hkDnd: '', hkSettings: ''
+  hkFind: 'Control+Alt+Space', hkMic: 'Control+Alt+K', hkPlay: '', hkNext: '', hkHide: '', hkDnd: '', hkSettings: '', hkAll: true, hkOff: []
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Fullscreen only counts for games and videos, not for browser, desktop or system windows
@@ -93,7 +93,7 @@ function setCfg(patch, save = true) {
 }
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
-  if (Object.keys(HOTKEYS).some(k => prev[k] !== cfg[k])) registerHotkey();
+  if ([...Object.keys(HOTKEYS), 'hkAll', 'hkOff'].some(k => String(prev[k]) !== String(cfg[k]))) registerHotkey();
   if (prev.noCapture !== cfg.noCapture && win) win.setContentProtection(cfg.noCapture);
   if (prev.dnd !== cfg.dnd || prev.lang !== cfg.lang) buildTray();
   if (prev.lang !== cfg.lang) for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.reload();
@@ -109,7 +109,7 @@ function registerHotkey() {
   globalShortcut.unregisterAll();
   hkFail = [];
   for (const [k, run] of Object.entries(HOTKEYS)) {
-    if (!cfg[k]) continue;
+    if (!cfg[k] || !cfg.hkAll || cfg.hkOff.includes(k)) continue;
     try { if (!globalShortcut.register(cfg[k], run)) hkFail.push(k); } catch { hkFail.push(k); }
   }
 }
