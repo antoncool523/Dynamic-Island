@@ -941,31 +941,57 @@
     const el = e.target.closest('#tiles button') || CARDS.map(c => card$(c[0])).find(c => c.contains(e.target));
     if (el) grab = { el, x: e.clientX, y: e.clientY, moved: false, badge: !!e.target.closest('.ebadge') };
   });
+  // Screen position of an element without the running slide (the island may be scaled)
+  const spot = el => { const r = el.getBoundingClientRect(), k = r.width / el.offsetWidth || 1, [x = 0, y = 0] = el.style.translate.split(' ').map(v => parseFloat(v) || 0); return { x: r.left - x * k, y: r.top - y * k, w: r.width, h: r.height, k }; };
+  // Move things around and let every element glide from its old place to the new one
+  function glide(els, change) {
+    const from = els.map(el => el.getBoundingClientRect());
+    els.forEach(el => el.getAnimations().forEach(a => a.id === 'glide' && a.cancel()));
+    change();
+    els.forEach((el, n) => {
+      const to = el.getBoundingClientRect(), k = to.width / el.offsetWidth || 1, dx = (from[n].left - to.left) / k, dy = (from[n].top - to.top) / k;
+      if (dx || dy) el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'glide' });
+    });
+  }
+  const follow = e => { const p = spot(grab.el); grab.el.style.translate = `${(e.clientX - grab.ox - p.x) / p.k}px ${(e.clientY - grab.oy - p.y) / p.k}px`; };
   document.addEventListener('pointermove', e => {
     if (!grab) return;
-    if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
-    grab.moved = true;
-    const at = document.elementFromPoint(e.clientX, e.clientY), a = grab.el.dataset.action;
-    if (a) {
-      const b = at?.closest('#tiles button')?.dataset.action, list = [...cfg.tiles], i = list.indexOf(a), j = list.indexOf(b);
-      if (i < 0 || j < 0 || i === j) return;
-      list.splice(i, 1); list.splice(j, 0, a); cfg.tiles = list;
-      const el = $('tiles').querySelector(`[data-action="${b}"]`);
-      i < j ? el.after(grab.el) : el.before(grab.el);
-    } else {
-      const over = CARDS.map(c => card$(c[0])).find(c => c !== grab.el && c.parentElement === grab.el.parentElement && c.contains(at));
-      if (!over) return;
-      const list = homeOrder(), i = list.indexOf(cardId(grab.el)), j = list.indexOf(cardId(over));
-      list.splice(j, 0, ...list.splice(i, 1)); cfg.homeOrder = list; editDraw();
+    if (!grab.moved) {
+      if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
+      const p = spot(grab.el);
+      grab.moved = true; grab.ox = grab.x - p.x; grab.oy = grab.y - p.y; grab.el.classList.add('grabbed');
     }
+    follow(e);
+    const a = grab.el.dataset.action;
+    const others = a ? [...$('tiles').children].filter(c => c !== grab.el) : CARDS.map(c => card$(c[0])).filter(c => c !== grab.el && c.parentElement === grab.el.parentElement);
+    const over = others.find(c => { const r = spot(c); return e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h; });
+    if (!over || over.getAnimations().some(n => n.id === 'glide')) return;   // still sliding: no flickering back and forth
+    if (a) {
+      const b = over.dataset.action, list = [...cfg.tiles], i = list.indexOf(a), j = list.indexOf(b);
+      if (i < 0 || j < 0) return;
+      list.splice(i, 1); list.splice(j, 0, a); cfg.tiles = list;
+      glide(others, () => i < j ? over.after(grab.el) : over.before(grab.el));
+    } else {
+      const list = homeOrder(), i = list.indexOf(cardId(grab.el)), j = list.indexOf(cardId(over)), r = spot(over), mid = r.x + r.w / 2;
+      if (i < j ? e.clientX < mid : e.clientX > mid) return;   // only once the middle is passed
+      list.splice(j, 0, ...list.splice(i, 1)); cfg.homeOrder = list;
+      glide(others, editDraw);
+    }
+    follow(e);
   });
-  document.addEventListener('pointerup', () => {
+  const drop = () => {
     if (!grab) return;
     const { el, moved, badge } = grab, a = el.dataset.action; grab = null;
+    if (moved) {
+      const t = el.style.translate; el.style.translate = ''; el.classList.remove('grabbed');
+      el.animate([{ translate: t }, { translate: '0px 0px' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
     if (moved) return bridge?.setCfg(a ? { tiles: cfg.tiles } : { homeOrder: cfg.homeOrder });
     if (a) { const has = cfg.tiles.includes(a); if (has || cfg.tiles.length < 12) bridge?.setCfg({ tiles: has ? cfg.tiles.filter(x => x !== a) : [...cfg.tiles, a] }); }
     else if (badge) { const k = CARDS.find(c => c[0] === cardId(el))[1]; bridge?.setCfg({ [k]: cfg[k] === false }); }
-  });
+  };
+  document.addEventListener('pointerup', drop);
+  document.addEventListener('pointercancel', drop);
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });
   bridge?.on('cfg', c => { cfg = c; applyCfg(); });

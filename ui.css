@@ -466,3 +466,4 @@ body.editing #home #tiles { grid-template-columns: repeat(5, 30px); grid-auto-ro
 body.editing #home #tiles button { width: 30px; height: 30px; cursor: grab; }
 body.editing #home #tiles button svg { width: 16px; height: 16px; pointer-events: none; }
 body.editing #home #tiles button.off { opacity: .3; }
+body.editing #home .grabbed { z-index: 10; transition: none !important; pointer-events: none; cursor: grabbing; filter: drop-shadow(0 8px 14px #0009); }
