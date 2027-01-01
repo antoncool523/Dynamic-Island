@@ -242,7 +242,7 @@
     { id: 'appear', title: 'Appearance', sub: 'Font, corners, glow and decoration', color: '#ff9f0a', stage: 'screen', icon: 'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z', groups: [
       G('Text', [Sg('font', 'Font', '', [['std', 'Standard'], ['segoe', 'Windows'], ['mono', 'Mono'], ['serif', 'Serif']])]),
       G('Outline', [Sg('corners', 'Corners', '', [['round', 'Round'], ['soft', 'Soft'], ['square', 'Square']]), Sg('shadow', 'Shadow', '', [['none', 'Off'], ['normal', 'Normal'], ['strong', 'Strong']]), Tg('border', 'Thin border'), Tg('glow', 'Glow', 'Light in the accent color around the island')]),
-      G('Surface', [Sg('theme', 'Capsule color', '', [['black', 'Black'], ['tint', 'Gradient']]), Rg('opacity', 'Opacity', '', 94, 100, v => v + ' %')]),
+      G('Surface', [Sg('theme', 'Capsule color', '', [['black', 'Black'], ['tint', 'Gradient']]), Rg('opacity', 'Opacity', 'Lower values let the desktop shine through', 40, 100, v => v + ' %')]),
       G('Decoration', [Tg('lights', 'String lights', 'Colorful lights run around the island'), Tg('hat', 'Santa hat', 'In December the island wears a hat')])
     ] },
     { id: 'shape', title: 'Shape & motion', sub: 'Size, position and animation', color: '#bf5af2', stage: 'screen', icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM8 18h8', groups: [
@@ -282,7 +282,7 @@
     { id: 'data', title: 'Weather & privacy', sub: 'Location, units, clipboard and what leaves your PC', color: '#32ade6', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', groups: [
       G('Weather', [{ k: 'place', type: 'text', ph: 'Automatic', label: 'Place', desc: 'Empty = automatic, or e.g. Hamburg' }, Tg('autoPlace', 'Find the place automatically', 'Your IP address is sent to geojs.io'), Tg('fahrenheit', 'Fahrenheit'), Tg('hour12', '12-hour clock')]),
       G('Clipboard', [Tg('clipOn', 'Keep history', 'Memory only. Copied passwords may show up too.'), Rg('clipMax', 'Entries', '', 3, 30, v => v)]),
-      G('What leaves your PC', [Tg('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), Tg('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), Tg('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')], { foot: 'Weather comes from open-meteo.com. Updates come from GitHub.' })
+      G('What leaves your PC', [Tg('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), Tg('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), Tg('count', 'Count this PC', 'Anonymous: others never see your IP, only a random number is counted')], { foot: 'Weather comes from open-meteo.com. Updates come from GitHub.' })
     ] },
     { id: 'keys', title: 'Shortcuts', sub: 'Keys that work everywhere in Windows', color: '#64748b', icon: 'M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8', groups: [
       G('Island', [Hk('hotkey', 'Show or hide the island'), Hk('hkFind', 'Search'), Hk('hkHide', 'Hide permanently'), Hk('hkSettings', 'Settings')]),
@@ -299,7 +299,7 @@
     ] },
     { id: 'about', title: 'Updates & info', sub: 'Version, backup, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
       G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, Tg('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
-      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, Tg('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')]),
+      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, Tg('count', 'Count this PC', 'Anonymous: others never see your IP, only a random number is counted')]),
       G('Backup', [{ type: 'btn', act: 'export', btn: 'Save', label: 'Export settings', desc: 'Writes all settings into a file' }, { type: 'btn', act: 'import', btn: 'Load', label: 'Import settings', desc: 'Reads a saved file' }], { foot: 'Notes, calendar and clipboard are not part of it.' }),
       G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'restart', btn: 'Restart', label: 'Restart the island', desc: 'If something hangs' }, { type: 'btn', act: 'quit', btn: 'Quit', label: 'Quit the island' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }

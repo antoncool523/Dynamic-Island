@@ -103,7 +103,8 @@
   #settings h4, #settings .wide { grid-column: 1 / -1; }
   #settings.on { grid-template-columns: minmax(0,1fr) minmax(0,1fr); overflow-x: hidden; } #settings .card { min-width: 0; }
   #settings .card > span:first-child { white-space: nowrap; } #settings input[type=text] { min-width: 0; width: 100%; }
-  #island { background: rgb(0 0 0 / var(--op, .95)); }
+  #island { background: #000; }
+  #island, .bub, #act { filter: opacity(var(--op, 1)); }   /* opacity setting, works with every style */
   body.no-anim *, body.no-anim *::after { transition: none !important; animation: none !important; }
   /* v6 */
   #wrap { transition: transform .5s cubic-bezier(.3,1.25,.4,1), opacity .35s; }
@@ -838,7 +839,7 @@
       ['font', ['std', 'segoe', 'mono', 'serif'], cfg.font], ['corners', ['round', 'soft', 'square'], cfg.corners], ['shadow', ['normal', 'none', 'strong'], cfg.shadow], ['lysize', ['normal', 'small', 'large'], cfg.lySize], ['lyc', ['white', 'accent', 'cover'], cfg.lyColor]])
       for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
-    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
+    r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(40, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
     $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stopwatch">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stop">${icon('M7 7h10v10H7z')}</button></div>`;
     document.body.classList.toggle('glow', !!cfg.glow); document.body.classList.toggle('no-border', cfg.border === false);
