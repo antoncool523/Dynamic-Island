@@ -33,7 +33,13 @@ const DEFAULTS = {
   hideBrowser: false, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, lang: 'auto', wordlight: true, lyExact: true, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,
   dnd: false, muteApps: [], cam: true, gestures: true, dlNotify: true, copyToast: true, devToast: true,
-  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark'
+  shape: 'island', edge: 'top', idle: 'clock', motion: 'spring', custom1: '#1b1b3a', custom2: '#693668', customFg: '#ffffff', customAcc: '#ff9ecd', unlockFx: true, lastVersion: '', peek: true, lyrics: true, len: 0, amb: true, shot: true, breakMin: '0', setLook: 'dark',
+  font: 'std', corners: 'round', shadow: 'normal', glow: false, border: true,
+  openDelay: 0, wheel: 'volume', mclick: 'play', rclick: 'dnd', volStep: '5',
+  tabMusic: true, tabWeather: true, tabInbox: true, hClock: true, hMusic: true, hTiles: true, hVol: true, hNext: true, hSys: true, hTimers: true,
+  lySize: 'normal', lyColor: 'white', notifText: 'all', notifTime: '5', quiet: false, quietFrom: 22, quietTo: 7,
+  autoPlace: true, noCapture: false,
+  hkFind: 'Control+Alt+Space', hkMic: 'Control+Alt+K', hkPlay: '', hkNext: '', hkHide: '', hkDnd: '', hkSettings: ''
 };
 const BROWSERS = ['chrome', 'msedge', 'firefox', 'opera', 'opera_gx', 'brave', 'vivaldi', 'arc', 'zen', 'librewolf', 'waterfox', 'chromium', 'iexplore'];
 // Fullscreen only counts for games and videos, not for browser, desktop or system windows
@@ -62,6 +68,9 @@ function loadCfg() {
   if (!cfg.hatMig) { cfg.hat = false; cfg.hatMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (!cfg.hideMig) { cfg.hideBrowser = false; cfg.hideMig = true; try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
   if (cfg.place === 'Berlin') cfg.place = '';   // old default: now detected automatically from the location
+  // switches that became choices: keep what the user had turned off
+  if (!cfg.micKey) setCfg({ micKey: true, hkMic: '' });
+  if (!cfg.gestures) setCfg({ gestures: true, wheel: 'off', mclick: 'off', rclick: 'off' });
 }
 // Only accept known keys with a matching type
 function setCfg(patch, save = true) {
@@ -69,6 +78,8 @@ function setCfg(patch, save = true) {
   const next = { ...cfg };
   for (const [k, v] of Object.entries(patch || {})) {
     if (!(k in DEFAULTS) || typeof v !== typeof DEFAULTS[k] || Array.isArray(v) !== Array.isArray(DEFAULTS[k])) continue;
+    // lists may come from an imported file: every entry needs the right type too
+    if (Array.isArray(v) && !v.every(x => typeof x === (typeof DEFAULTS[k][0] === 'number' ? 'number' : 'string'))) continue;
     next[k] = Array.isArray(v) ? v.slice(0, 20) : v;
   }
   if (next.edge !== cfg.edge) { next.offsetX = 0; next.offsetY = 0; }   // new edge: back to the main position
@@ -82,19 +93,31 @@ function setCfg(patch, save = true) {
 }
 function applyCfg(prev) {
   if (prev.autostart !== cfg.autostart && app.isPackaged) app.setLoginItemSettings({ openAtLogin: cfg.autostart });
-  if (prev.hotkey !== cfg.hotkey || prev.micKey !== cfg.micKey) registerHotkey();
+  if (Object.keys(HOTKEYS).some(k => prev[k] !== cfg[k])) registerHotkey();
+  if (prev.noCapture !== cfg.noCapture && win) win.setContentProtection(cfg.noCapture);
   if (prev.dnd !== cfg.dnd || prev.lang !== cfg.lang) buildTray();
   if (prev.lang !== cfg.lang) for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.reload();
   if (prev.setLook !== cfg.setLook && settingsWin && !settingsWin.isDestroyed()) try { settingsWin.setTitleBarOverlay(overlay()); } catch {}
   if ((prev.display !== cfg.display || prev.offsetX !== cfg.offsetX || prev.offsetY !== cfg.offsetY || prev.edge !== cfg.edge) && win) place();
 }
+const HOTKEYS = {
+  hotkey: () => send('toggle'), hkFind: () => send('find'), hkHide: () => setCfg({ hideAlways: !cfg.hideAlways }), hkSettings: () => openSettings(),
+  hkPlay: () => command('key ' + KEYS.play), hkNext: () => command('key ' + KEYS.next), hkMic: () => command('micmute'), hkDnd: () => setCfg({ dnd: !cfg.dnd })
+};
+let hkFail = [];   // combinations another program already uses
 function registerHotkey() {
   globalShortcut.unregisterAll();
-  try { globalShortcut.register('Control+Alt+Space', () => send('find')); } catch {}
-  if (cfg.micKey) try { globalShortcut.register('Control+Alt+K', () => command('micmute')); } catch {}
-  if (!cfg.hotkey) return;
-  try { globalShortcut.register(cfg.hotkey, () => send('toggle')); } catch {}
+  hkFail = [];
+  for (const [k, run] of Object.entries(HOTKEYS)) {
+    if (!cfg[k]) continue;
+    try { if (!globalShortcut.register(cfg[k], run)) hkFail.push(k); } catch { hkFail.push(k); }
+  }
 }
+// Quiet hours: like do not disturb, but only at these times
+const quietNow = () => {
+  const h = new Date().getHours(), a = cfg.quietFrom, b = cfg.quietTo;
+  return cfg.quiet && (a < b ? h >= a && h < b : a > b && (h >= a || h < b));
+};
 
 const send = (ch, data) => win && !win.isDestroyed() && win.webContents.send(ch, data);
 // ---- App notifications: Windows stores every toast in wpndatabase.db
@@ -148,7 +171,7 @@ function pollNotifications() {
       if (!n || /dynamic[ .-]?island/i.test(n.appId)) continue;
       const low = (n.app + ' ' + n.appId).toLowerCase();
       if (cfg.muteApps.some(m => m && low.includes(m))) continue;   // muted app
-      n.silent = !!cfg.dnd;   // do not disturb: history only, no banner
+      n.silent = cfg.dnd || quietNow();   // do not disturb: history only, no banner
       n.icon = iconByApp[n.appId] || '';
       if (!n.icon && n.appId) command(`icon ${n.appId} ${n.cands.join(',') || 'x'} ${n.raw}`);
       send('notif', n);
@@ -167,7 +190,7 @@ function watchDownloads() {
           const st = fs.statSync(file);
           if (!st.isFile() || !st.size || seen.has(file) || Date.now() - st.mtimeMs > 60000) return;
           seen.add(file); setTimeout(() => seen.delete(file), 600000);
-          send('notif', { appId: '', app: 'Download', title: name, body: T('Download finished – click to show'), path: file, silent: !!cfg.dnd });
+          send('notif', { appId: '', app: 'Download', title: name, body: T('Download finished – click to show'), path: file, silent: cfg.dnd || quietNow() });
         } catch {}
       }, 1500);
     }).on('error', e => logCrash('downloads', e.message));
@@ -288,6 +311,7 @@ function openSettings() {
   });
   settingsWin.removeMenu();
   settingsWin.loadFile('settings.html');
+  settingsWin.on('closed', () => registerHotkey());   // in case it was closed while recording a shortcut
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -305,6 +329,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   win.setAlwaysOnTop(true, 'screen-saver');
+  if (cfg.noCapture) win.setContentProtection(true);
   win.setIgnoreMouseEvents(true, { forward: true });
   win.webContents.on('render-process-gone', (_, d) => { logCrash('render-gone', d.reason); win.reload(); });
   win.loadFile('index.html');
@@ -493,7 +518,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   trackScreenTime();
   let version = app.getVersion();
   win.webContents.once('did-finish-load', () => setTimeout(() => {
-    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: T('Update installed ✨'), body: T(`Version ${version} – new tools: sleep timer, converter, QR code and more`), own: true });
+    if (cfg.welcomed && cfg.lastVersion !== version) send('notif', { appId: '', app: 'Update', title: T('Update installed ✨'), body: T(`Version ${version} – new settings, profiles and shortcuts`), own: true });
     setCfg({ lastVersion: version });
   }, 2500));
   powerMonitor.on('lock-screen', () => locked = true);
@@ -502,6 +527,27 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   ipcMain.handle('cfg:get', () => cfg);
   ipcMain.handle('cfg:set', (_, patch) => setCfg(patch));
   ipcMain.handle('cfg:reset', () => setCfg({ ...DEFAULTS, designMig: true, hideMig: true, hatMig: true, look26Mig: true, welcomed: cfg.welcomed }));   // Keep the migration flags, otherwise the look jumps back after a restart
+  ipcMain.handle('cfg:defaults', () => DEFAULTS);
+  const JSON_FILE = { filters: [{ name: 'JSON', extensions: ['json'] }] };
+  ipcMain.handle('cfg:export', async () => {
+    const r = await dialog.showSaveDialog(settingsWin, { defaultPath: 'dynamic-island-settings.json', ...JSON_FILE });
+    if (r.canceled || !r.filePath) return null;
+    try { fs.writeFileSync(r.filePath, JSON.stringify(cfg, null, 2)); return true; } catch { return false; }
+  });
+  ipcMain.handle('cfg:import', async () => {
+    const r = await dialog.showOpenDialog(settingsWin, { properties: ['openFile'], ...JSON_FILE });
+    if (r.canceled || !r.filePaths[0]) return null;
+    try {
+      if (fs.statSync(r.filePaths[0]).size > 1e5) return false;
+      const d = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
+      if (!d || typeof d !== 'object' || !Object.keys(d).some(k => k in DEFAULTS)) return false;
+      setCfg(d); return true;
+    } catch { return false; }
+  });
+  ipcMain.handle('hk:status', () => hkFail);
+  ipcMain.on('hk:pause', (_, on) => on ? globalShortcut.unregisterAll() : registerHotkey());
+  ipcMain.on('restart', () => { app.relaunch(); app.quit(); });
+  ipcMain.on('quit', () => app.quit());
   ipcMain.handle('displays', () => screen.getAllDisplays().map((d, i) => `${T('Display')} ${i + 1} (${d.size.width}×${d.size.height})`));
   ipcMain.handle('version', () => app.getVersion());
   // Live counter without an own server: every running app keeps a random id on a free public MQTT broker.

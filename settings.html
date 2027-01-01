@@ -6,74 +6,94 @@
 <style>
   @font-face { font-family: 'DI'; src: url(fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
   @font-face { font-family: 'DI'; src: url(fonts/inter-ext.woff2) format('woff2'); font-weight: 100 900; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-  /* like the iPad settings: sidebar on the left, grouped lists on the right */
-  :root { --accent: #7c8cff; --page: #000; --side: #1c1c1e; --card: #1c1c1e; --card2: #2c2c2e; --line: #ffffff17; --ink: #fff; --dim: #98989f; }
-  body.light { --page: #f2f2f7; --side: #fff; --card: #fff; --card2: #e9e9ee; --line: #00000017; --ink: #000; --dim: #6c6c70; }
+  :root { --accent: #7c8cff; --pc: #7c8cff; --page: #08080a; --side: #131316; --card: #17171a; --card2: #28282d; --line: #ffffff12; --edge: #ffffff12; --ink: #fff; --dim: #9a9aa3; }
+  body.light { --page: #f0f0f5; --side: #fff; --card: #fff; --card2: #ececf2; --line: #00000012; --edge: #00000012; --ink: #101014; --dim: #6a6a72; }
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; display: flex; overflow: hidden; background: var(--page); color: var(--ink); user-select: none; font: 14px DI, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: -.005em; }
+  body { margin: 0; height: 100vh; display: flex; overflow: hidden; background: radial-gradient(760px 340px at 68% -130px, color-mix(in srgb, var(--pc) 24%, transparent), transparent 70%), var(--page); color: var(--ink); user-select: none; font: 14px DI, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: -.005em; }
   #drag { position: fixed; top: 0; left: 0; right: 150px; height: 36px; -webkit-app-region: drag; z-index: 9; }
   svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   button, input, select { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: #88888855; border-radius: 4px; }
 
-  aside { width: 262px; flex: none; margin: 10px 0 10px 10px; padding: 36px 10px 12px; border-radius: 24px; background: var(--side); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-  #q { -webkit-app-region: no-drag; flex: none; width: 100%; height: 34px; padding: 0 12px 0 34px; border: 0; border-radius: 999px; outline: none; background: var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center; }
-  #q:focus { box-shadow: 0 0 0 2px #0a84ff; }
-  .me { display: flex; align-items: center; gap: 11px; flex: none; padding: 9px; border: 0; border-radius: 16px; background: none; text-align: left; cursor: pointer; }
+  /* Sidebar */
+  aside { width: 252px; flex: none; margin: 8px 0 8px 8px; padding: 34px 10px 10px; border-radius: 20px; background: var(--side); border: 1px solid var(--edge); display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  #q { -webkit-app-region: no-drag; flex: none; width: 100%; height: 34px; padding: 0 12px 0 34px; border: 0; border-radius: 11px; outline: none; background: var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center; }
+  #q:focus { box-shadow: 0 0 0 2px var(--accent); }
+  .me { display: flex; align-items: center; gap: 11px; flex: none; padding: 8px; border: 1px solid transparent; border-radius: 14px; background: none; text-align: left; cursor: pointer; }
   .me small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 1px; }
-  .me:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .me.on { background: #0a84ff; color: #fff; } .me.on small { color: #ffffffc0; }
-  .logo { width: 44px; height: 44px; flex: none; background: url(icon.png) center / contain no-repeat; }
-  nav { display: flex; flex-direction: column; gap: 14px; }
+  .logo { width: 40px; height: 40px; flex: none; background: url(icon.png) center / contain no-repeat; }
+  nav { display: flex; flex-direction: column; gap: 10px; }
   .grp { display: flex; flex-direction: column; gap: 1px; }
-  .nav { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 9px; border-radius: 12px; cursor: pointer; font-weight: 500; white-space: nowrap; }
-  .nav i { width: 25px; height: 25px; flex: none; border-radius: 7px; display: grid; place-items: center; color: #fff; }
-  .nav i svg { width: 15px; height: 15px; }
-  .nav:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .nav.on { background: #0a84ff; color: #fff; }
+  .sec { margin: 0 10px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+  .nav { display: flex; align-items: center; gap: 10px; height: 33px; padding: 0 8px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+  .nav i { width: 23px; height: 23px; flex: none; border-radius: 7px; display: grid; place-items: center; color: #fff; }
+  .nav i svg { width: 14px; height: 14px; }
+  .nav:hover, .me:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .nav.on { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
 
-  main { flex: 1; min-width: 0; overflow-y: auto; margin-top: 36px; padding: 0 28px 40px; }
-  .wrap { max-width: 680px; margin: 0 auto; }
-  #lead { display: flex; align-items: center; gap: 14px; padding: 2px 4px 16px; }
-  #hicon { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #fff; font-style: normal; } #hicon svg { width: 26px; height: 26px; }
-  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.025em; } #sub { margin: 1px 0 0; color: var(--dim); font-size: 13px; }
-  h2 { margin: 22px 0 8px 18px; font-size: 13px; font-weight: 600; color: var(--dim); }
-  .card { background: var(--card); border-radius: 22px; overflow: hidden; }
-  .foot { margin: 8px 18px 0; font-size: 12px; line-height: 1.45; color: var(--dim); }
-  .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 11px 18px; min-height: 52px; position: relative; }
-  .item + .item::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 1px; background: var(--line); }
-  .item .l { flex: 1 1 170px; min-width: 0; font-weight: 500; } .item .d { color: var(--dim); font-size: 12px; font-weight: 400; margin-top: 2px; line-height: 1.4; }
+  main { flex: 1; min-width: 0; overflow-y: auto; margin-top: 36px; padding: 0 26px 40px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  #lead { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin-bottom: 12px; border-radius: 22px; border: 1px solid var(--edge); background: linear-gradient(115deg, color-mix(in srgb, var(--pc) 32%, var(--card)), var(--card) 70%); }
+  #hicon { width: 52px; height: 52px; flex: none; border-radius: 15px; display: grid; place-items: center; color: #fff; font-style: normal; box-shadow: 0 8px 22px color-mix(in srgb, var(--pc) 55%, transparent); } #hicon svg { width: 28px; height: 28px; }
+  h1 { margin: 0; font-size: 25px; font-weight: 750; letter-spacing: -.025em; } #sub { margin: 2px 0 0; color: var(--dim); font-size: 13px; }
+  h2 { margin: 22px 0 8px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 18px; overflow: hidden; }
+  .foot { margin: 8px 8px 0; font-size: 12px; line-height: 1.45; color: var(--dim); }
+  .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 11px 16px; min-height: 54px; position: relative; }
+  .item:hover { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item .l { flex: 1 1 180px; min-width: 0; font-weight: 500; } .item .d { color: var(--dim); font-size: 12px; font-weight: 400; margin-top: 2px; line-height: 1.4; }
+  .item.changed .l > div:first-child::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
   .ctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-left: auto; max-width: 100%; }
+  .rs { width: 26px; height: 26px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); cursor: pointer; display: grid; place-items: center; }
+  .rs:hover { background: var(--card2); color: var(--ink); } .rs svg { width: 14px; height: 14px; }
 
-  /* Controls like in iOS 26 */
-  .sw { width: 52px; height: 28px; flex: none; border-radius: 14px; background: #48484c; position: relative; cursor: pointer; transition: background .2s; }
-  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px #0005; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
-  .sw.on { background: #30d158; } .sw.on::after { transform: translateX(18px); }
-  body.light .sw { background: #d6d6db; } body.light .sw.on { background: #34c759; }
-  .seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding: 3px; border-radius: 19px; background: var(--card2); }
-  .seg button { border: 0; background: none; padding: 5px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; }
-  .seg button.on { background: #636366; color: #fff; box-shadow: 0 2px 6px #0005; } body.light .seg button.on { background: #fff; color: #000; box-shadow: 0 1px 5px #0003; }
-  input[type=range] { appearance: none; width: 210px; height: 6px; border-radius: 3px; cursor: pointer; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), color-mix(in srgb, var(--ink) 14%, transparent) var(--fill, 0%)); }
-  input[type=range]::-webkit-slider-thumb { appearance: none; width: 30px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 1px 6px #0008; }
-  .val { width: 56px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
-  input[type=text], select { width: 230px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--card2); outline: none; user-select: text; } input[type=text]:focus, select:focus { box-shadow: 0 0 0 2px #0a84ff; }
+  /* Controls */
+  .sw { width: 46px; height: 27px; flex: none; border-radius: 14px; background: var(--card2); box-shadow: inset 0 0 0 1px var(--line); position: relative; cursor: pointer; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px #0005; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+  .sw.on { background: color-mix(in srgb, var(--accent) 82%, #000); } .sw.on::after { transform: translateX(19px); }
+  body.light .sw:not(.on) { background: #d5d5dc; }
+  .seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card2); }
+  .seg button { border: 0; background: none; padding: 5px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; }
+  .seg button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .seg button.on { background: color-mix(in srgb, var(--accent) 82%, #000); color: #fff; box-shadow: 0 2px 6px #0004; }
+  input[type=range] { appearance: none; width: 200px; height: 6px; border-radius: 3px; cursor: pointer; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), color-mix(in srgb, var(--ink) 14%, transparent) var(--fill, 0%)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px #0008; }
+  .val { width: 58px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+  input[type=text], select { width: 220px; padding: 7px 12px; border: 0; border-radius: 10px; background: var(--card2); outline: none; user-select: text; } input[type=text]:focus, select:focus { box-shadow: 0 0 0 2px var(--accent); }
   select option { background: var(--card); }
-  .b { border: 0; border-radius: 999px; background: var(--card2); padding: 7px 16px; cursor: pointer; white-space: nowrap; font-weight: 500; } .b:hover { filter: brightness(1.2); } .b.p { background: #0a84ff; color: #fff; } .b.r { color: #ff453a; }
+  .b { border: 0; border-radius: 10px; background: var(--card2); padding: 7px 15px; cursor: pointer; white-space: nowrap; font-weight: 500; } .b:hover { filter: brightness(1.2); } .b.p { background: color-mix(in srgb, var(--accent) 82%, #000); color: #fff; } .b.r { color: #ff453a; }
+  .hk { min-width: 134px; font-variant-numeric: tabular-nums; } .hk.bad { box-shadow: 0 0 0 1px #ff453a; color: #ff453a; } .hkx { padding: 7px 11px; }
+  .warn { color: #ff6961; font-size: 12px; font-weight: 400; margin-top: 3px; }
   .dot { width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; } .dot.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
   input[type=color] { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; } input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 2px solid #fff5; border-radius: 50%; }
   .big { font-size: 30px; font-weight: 300; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 14px 8px; padding: 6px 14px 18px; }
   .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; cursor: pointer; color: var(--dim); text-align: center; }
-  .tile i { width: 52px; height: 52px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; transition: background .2s, transform .15s; } .tile i svg { width: 22px; height: 22px; }
-  .tile:hover i { transform: scale(1.08); } .tile.on { color: var(--ink); } .tile.on i { background: #0a84ff; color: #fff; }
+  .tile i { width: 50px; height: 50px; border-radius: 16px; background: var(--card2); display: grid; place-items: center; transition: background .2s, transform .15s; } .tile i svg { width: 22px; height: 22px; }
+  .tile:hover i { transform: scale(1.08); } .tile.on { color: var(--ink); } .tile.on i { background: color-mix(in srgb, var(--accent) 82%, #000); color: #fff; }
+
+  /* Overview: profiles and links to all pages */
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+  .preset, .link { border: 1px solid var(--edge); border-radius: 18px; background: var(--card); cursor: pointer; text-align: left; transition: transform .18s, border-color .18s; }
+  .preset:hover, .link:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .preset { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 13px; }
+  .preset i, .link i { width: 34px; height: 34px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #fff; }
+  .preset b { font-size: 13.5px; } .preset span, .link span { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+  .preset.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--card)); }
+  .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 10px; }
+  .link { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 11px; align-items: center; align-content: center; padding: 11px 12px; }
+  .link i { grid-row: span 2; } .link b { font-size: 13.5px; }
 
   /* Style picker like the iPhone wallpapers */
-  .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; padding: 16px 12px; border-radius: 22px; background: var(--card); }
+  .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; padding: 16px 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--edge); }
   .picker button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 12.5px; font-weight: 500; }
   .picker .th { padding: 3px; border-radius: 17px; border: 2px solid transparent; transition: transform .2s; } .picker button:hover .th { transform: translateY(-3px); }
-  .picker button.on .th { border-color: #0a84ff; }
+  .picker button.on .th { border-color: var(--accent); }
   .picker .m { zoom: .43; }
   .ck { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--dim) 70%, transparent); }
-  .picker button.on .ck { border: 0; background: #0a84ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat; }
+  .picker button.on .ck { border: 0; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat; }
 
   /* Mini island (preview of a style) */
   .m { width: 320px; height: 184px; flex: none; border-radius: var(--r); background: var(--bg); color: var(--fg); border: 1px solid var(--ln); padding: 8px 9px 9px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; text-align: left; font-weight: 400; }
@@ -91,9 +111,10 @@
   .mw.low { flex: 1; height: auto; } .low > i { flex: 1; } .low > .rg { display: flex; justify-content: center; align-items: center; gap: 9px; } .rg s { width: 30px; height: 30px; border-radius: 50%; border: 4px solid var(--ac); border-left-color: var(--ln); }
 
   /* Preview at the top */
-  #stage { position: sticky; top: 0; z-index: 5; background: var(--page); padding-bottom: 8px; }
+  #stage { position: sticky; top: 0; z-index: 5; background: var(--page); padding-bottom: 8px; border-radius: 0 0 24px 24px; }
   #stage:empty { display: none; }
-  .scr { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 16px; border-radius: 24px; overflow: hidden; color: #fff; background: radial-gradient(480px 250px at 8% 120%, #0a84ffbb, transparent 65%), radial-gradient(420px 230px at 95% -20%, #ff6b8aaa, transparent 60%), linear-gradient(140deg, #1b1f4a, #3a1c55); }
+  #stage.static { position: static; }
+  .scr { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 16px; border-radius: 24px; overflow: hidden; color: #fff; background: radial-gradient(480px 250px at 8% 120%, color-mix(in srgb, var(--accent) 70%, transparent), transparent 65%), radial-gradient(420px 230px at 95% -20%, #ff6b8aaa, transparent 60%), linear-gradient(140deg, #1b1f4a, #3a1c55); }
   .scr > .m { zoom: .84; box-shadow: 0 14px 34px #0009; }
   .caps { display: flex; gap: 8px; align-items: center; justify-content: center; }
   .cap { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 34px; min-width: 170px; padding: 0 16px; border-radius: 18px; background: var(--bg); color: var(--fg); border: 1px solid var(--ln); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 18px #0008; font-variant-numeric: tabular-nums; }
@@ -102,6 +123,9 @@
   .cap.lights { position: relative; } .cap.lights::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -8px; height: 9px; background: radial-gradient(3px 4px at 6px 5px,#ff4d61 90%,#0000), radial-gradient(3px 4px at 18px 5px,#ffc93c 90%,#0000), radial-gradient(3px 4px at 30px 5px,#3fe08a 90%,#0000), radial-gradient(3px 4px at 42px 5px,#4aa8ff 90%,#0000); background-size: 48px 9px; }
   .bb { min-width: 0; padding: 0 12px 0 5px; gap: 8px; justify-content: flex-start; } .bb u { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #ff5f6d, #ffc371); }
   .wv { display: flex; gap: 2px; align-items: center; } .wv i { width: 3px; border-radius: 2px; background: var(--ac); }
+  .cap.corn-soft { border-radius: 11px; } .cap.corn-square { border-radius: 5px; } .cap.glow { box-shadow: 0 0 20px -2px var(--accent), 0 6px 18px #0008; }
+  .cap.sh-none:not(.glow) { box-shadow: none; } .cap.sh-strong:not(.glow) { box-shadow: 0 12px 30px #000e; } .cap.nob { border-color: transparent; }
+  .cap.f-segoe { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; } .cap.f-mono { font-family: "Cascadia Mono", Consolas, monospace; } .cap.f-serif { font-family: Georgia, "Times New Roman", serif; }
   .wxc { width: 17px; height: 17px; stroke: none; vertical-align: -4px; margin-right: 4px; }
   .scr.screen { flex-direction: column; justify-content: flex-start; gap: 8px; height: 140px; padding: 0 10px; } .scr.screen.bottom { justify-content: flex-end; }
   .screen .caps { margin: var(--top) 0; transform: scale(var(--scale)); transform-origin: top center; } .screen.bottom .caps { transform-origin: bottom center; }
@@ -109,14 +133,14 @@
   .hint { position: absolute; left: 14px; bottom: 9px; font-size: 11px; color: #fffa; } .screen.bottom .hint { bottom: auto; top: 9px; }
 
   @media (max-width: 999px) { .scr { gap: 14px; } .scr > .m { zoom: .7; } .scr > .caps .cap:not(.dot_) { min-width: 0; } }
-  @media (max-height: 640px) { aside { gap: 8px; padding-top: 28px; } nav { gap: 8px; } .nav { height: 31px; } }
+  @media (max-height: 700px) { aside { gap: 7px; padding-top: 30px; } nav { gap: 6px; } .nav { height: 28px; } .sec { display: none; } .logo { width: 30px; height: 30px; } }
 
   body.noanim *, body.noanim *::after { transition: none !important; animation: none !important; }
 </style>
 <div id="drag"></div>
 <aside>
   <input id="q" type="search" placeholder="Search" spellcheck="false">
-  <button class="me" data-p="about"><span class="logo"></span><span><b>Dynamic Island</b><small>Version <span id="ver">–</span></small></span></button>
+  <button class="me" data-p="home"><i class="logo"></i><span><b>Dynamic Island</b><small>Version <span id="ver">…</span></small></span></button>
   <nav id="side"></nav>
 </aside>
 <main><div class="wrap">
@@ -167,7 +191,7 @@
     ...Object.fromEntries([['p_orange', 'Orange', '#ff9a52', '#8a3a08', '#ff8a3d'], ['p_blue', 'Deep blue', '#6f8fd0', '#141f45', '#7ea2ff'], ['p_silver', 'Silver', '#f4f5f7', '#6f747c', '#e3e6ea'], ['p_ultra', 'Ultramarine', '#9aa8ff', '#2b3478', '#9aa6ff'], ['p_sage', 'Sage', '#c6dabf', '#4a5c46', '#b7d3ae'], ['p_rose', 'Rosé', '#ffc4d4', '#8a4456', '#ffabc2']]
       .map(([k, n, a, b, acc]) => [k, [n, 'iPhone colors', '#000', '#fff', acc, '', '#0000', 26, `border:3px solid transparent;background:linear-gradient(#000,#000) padding-box,linear-gradient(150deg,${a},${b} 30%,${a} 55%,${b} 80%,${a}) border-box`]]))
   };
-  let cfg = {}, page = 'look', upd = { state: '' };
+  let cfg = {}, DEF = {}, page = 'home', upd = { state: '' }, hkFail = [];
 
   const real = k => k === 'auto' ? (new Date().getHours() >= 7 && new Date().getHours() < 19 ? 'hell' : 'iphone') : D[k] ? k : 'iphone';
   function look(k) {
@@ -179,88 +203,133 @@
   const mock = k => `<div class="m" data-look="${k}"><div class="mh"><b>12:41</b><div class="md"><s class="on"></s><s></s><s></s><s></s><s></s></div><i></i></div><div class="mw"><i class="wa"><u></u><em>12:41</em></i><i class="wb"><u></u><s></s><s></s></i><i class="wc">${'<s></s>'.repeat(12)}</i><i class="vv"></i></div><div class="mw low"><i></i><i class="rg"><s></s><s></s></i><i></i></div></div>`;
 
   // ---- Pages
-  const T = (k, label, desc) => ({ k, type: 'toggle', label, desc });
-  const S = (k, label, desc, opts) => ({ k, type: 'seg', label, desc, opts });
-  const R = (k, label, desc, min, max, fmt) => ({ k, type: 'range', label, desc, min, max, fmt });
+  const Tg = (k, label, desc) => ({ k, type: 'toggle', label, desc });
+  const Sg = (k, label, desc, opts) => ({ k, type: 'seg', label, desc, opts });
+  const Rg = (k, label, desc, min, max, fmt, step = 1) => ({ k, type: 'range', label, desc, min, max, fmt, step });
+  const Sel = (k, label, desc, opts) => ({ k, type: 'select', label, desc, opts });
+  const Hk = (k, label, desc) => ({ k, type: 'hotkey', label, desc });
   const G = (h, items, o = {}) => ({ h, items, ...o });
+  const CLICKS = [['play', 'Play or pause'], ['next', 'Next song'], ['mute', 'Mute sound'], ['micmute', 'Microphone on or off'], ['dnd', 'Do not disturb'], ['snip', 'Screenshot'], ['lock', 'Lock'], ['search', 'Search'], ['settings', 'Settings'], ['off', 'Nothing']];
+  const HOURS = Array.from({ length: 24 }, (_, h) => [h, String(h).padStart(2, '0') + ':00']);
+  const HOTKEYS = ['hotkey', 'hkFind', 'hkHide', 'hkSettings', 'hkPlay', 'hkNext', 'hkMic', 'hkDnd'];
+
+  // Profiles set several switches at once
+  const PRESETS = [
+    { id: 'std', name: 'Standard', desc: 'The normal settings again', color: '#8e8e93', icon: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5' },
+    { id: 'min', name: 'Minimal', desc: 'Calm and plain, no effects', color: '#5e5ce6', icon: 'M5 12h14',
+      set: { weather: false, seconds: false, wave: false, act: false, devToast: false, copyToast: false, unlockFx: false, lights: false, hat: false, glow: false, shadow: 'none', peek: false, motion: 'fast' } },
+    { id: 'game', name: 'Gaming', desc: 'No banners and popups', color: '#ff375f', icon: 'M7 8h10a4 4 0 0 1 4 4v2a3 3 0 0 1-5.5 1.7L14 14h-4l-1.5 1.7A3 3 0 0 1 3 14v-2a4 4 0 0 1 4-4zM8 10v3M6.500 11.500h3M16 11h.01',
+      set: { dnd: true, hideFullscreen: true, act: false, devToast: false, copyToast: false, dlNotify: false, shot: false, unlockFx: false, wave: false, motion: 'fast' } },
+    { id: 'work', name: 'Focus', desc: 'Quiet, with break reminder', color: '#30d158', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+      set: { dnd: true, breakMin: '60', copyToast: false, devToast: false, lights: false, unlockFx: false } },
+    { id: 'all', name: 'Everything on', desc: 'All effects and popups', color: '#ff9f0a', icon: 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z',
+      set: { weather: true, bubble: true, wave: true, cover: true, peek: true, act: true, devToast: true, copyToast: true, dlNotify: true, shot: true, unlockFx: true, lights: true, glow: true, lyrics: true, wordlight: true, amb: true, call: true, cam: true, loc: true, dnd: false, motion: 'spring', shadow: 'strong' } }
+  ];
+  const PKEYS = [...new Set(PRESETS.flatMap(p => Object.keys(p.set || {})))];
+  const patchOf = p => p.set || Object.fromEntries(PKEYS.map(k => [k, DEF[k]]));
+
   const PAGES = [
+    { id: 'home', title: 'Overview', sub: 'Profiles, quick settings and every area', color: '#7c8cff', stage: 'open', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', groups: [
+      G('Profiles', [{ type: 'presets', label: 'Profiles' }], { bare: true, foot: 'One click changes several settings at once.' }),
+      G('Quick settings', [Tg('autostart', 'Start with Windows'), Tg('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'lang', type: 'lang', label: 'Language', desc: 'Island and settings' }, Sg('setLook', 'This window', '', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like Windows']])]),
+      G('All areas', [{ type: 'links', label: 'All areas' }], { bare: true })
+    ] },
     { id: 'look', title: 'Styles', sub: 'How your island looks', color: '#ff375f', stage: 'open', icon: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 3 0 4-1a9 9 0 0 0-6-12zM8 9h.01M13 7h.01M7 14h.01', groups: [
-      G('Accent color', [{ k: 'color', type: 'color', label: 'Color', desc: 'For sliders, menu and waves' }, T('amb', 'Color from cover', 'With music, island, card and start page take the album art colors')]),
+      G('Accent color', [{ k: 'color', type: 'color', label: 'Color', desc: 'For sliders, menu and waves' }, Tg('amb', 'Color from cover', 'With music, island, card and start page take the album art colors')]),
       G('Custom style', [{ k: 'custom1', type: 'rgb', label: 'Color 1' }, { k: 'custom2', type: 'rgb', label: 'Color 2' }, { k: 'customFg', type: 'rgb', label: 'Text' }, { k: 'customAcc', type: 'rgb', label: 'Accent' }], { show: () => cfg.design === 'custom' }),
       ...['Classic', 'iPhone colors', 'Colors', 'Special', 'Light & colorful', 'Custom'].map(g => G(g, [{ type: 'designs', group: g, label: 'Style ' + g, desc: Object.values(D).filter(x => x[1] === g).map(x => x[0]).join(', ') }], { bare: true }))
     ] },
+    { id: 'appear', title: 'Appearance', sub: 'Font, corners, glow and decoration', color: '#ff9f0a', stage: 'screen', icon: 'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z', groups: [
+      G('Text', [Sg('font', 'Font', '', [['std', 'Standard'], ['segoe', 'Windows'], ['mono', 'Mono'], ['serif', 'Serif']])]),
+      G('Outline', [Sg('corners', 'Corners', '', [['round', 'Round'], ['soft', 'Soft'], ['square', 'Square']]), Sg('shadow', 'Shadow', '', [['none', 'Off'], ['normal', 'Normal'], ['strong', 'Strong']]), Tg('border', 'Thin border'), Tg('glow', 'Glow', 'Light in the accent color around the island')]),
+      G('Surface', [Sg('theme', 'Capsule color', '', [['black', 'Black'], ['tint', 'Gradient']]), Rg('opacity', 'Opacity', '', 94, 100, v => v + ' %')]),
+      G('Decoration', [Tg('lights', 'String lights', 'Colorful lights run around the island'), Tg('hat', 'Santa hat', 'In December the island wears a hat')])
+    ] },
     { id: 'shape', title: 'Shape & motion', sub: 'Size, position and animation', color: '#bf5af2', stage: 'screen', icon: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM8 18h8', groups: [
       G('Shape', [
-        S('shape', 'Shape', 'Notch sticks to the edge, bar is wide, dot is tiny', [['island', 'Island'], ['notch', 'Notch'], ['bar', 'Bar'], ['dot', 'Dot']]),
-        S('edge', 'Screen edge', '', [['top', 'Top'], ['bottom', 'Bottom']]),
-        S('idle', 'When idle', '', [['clock', 'Clock'], ['date', 'Date'], ['stats', 'System'], ['next', 'Event'], ['countdown', 'Countdown'], ['black', 'Black']])]),
-      G('Motion', [S('motion', 'Opening', '', [['spring', 'Springy'], ['soft', 'Smooth'], ['fast', 'Fast']])]),
-      G('Fine tuning', [
-        R('scale', 'Size', '', 85, 115, v => v + ' %'), R('len', 'Island length', 'Makes the small island longer', 0, 300, v => v ? '+' + v + ' px' : 'normal'), R('top', 'Distance to edge', '', 0, 40, v => v + ' px'), R('opacity', 'Opacity', '', 94, 100, v => v + ' %'),
-        S('theme', 'Capsule color', '', [['black', 'Black'], ['tint', 'Gradient']]),
-        T('lights', 'String lights', 'Colorful lights run around the island'), T('hat', 'Santa hat', 'In December the island wears a hat')])
+        Sg('shape', 'Shape', 'Notch sticks to the edge, bar is wide, dot is tiny', [['island', 'Island'], ['notch', 'Notch'], ['bar', 'Bar'], ['dot', 'Dot']]),
+        Sg('edge', 'Screen edge', '', [['top', 'Top'], ['bottom', 'Bottom']]),
+        Sg('idle', 'When idle', '', [['clock', 'Clock'], ['date', 'Date'], ['stats', 'System'], ['next', 'Event'], ['countdown', 'Countdown'], ['black', 'Black']])]),
+      G('Motion', [Sg('motion', 'Opening', '', [['spring', 'Springy'], ['soft', 'Smooth'], ['fast', 'Fast']]), Tg('anim', 'Animations', 'In the island and in this window')]),
+      G('Fine tuning', [Rg('scale', 'Size', '', 85, 115, v => v + ' %'), Rg('len', 'Island length', 'Makes the small island longer', 0, 300, v => v ? '+' + v + ' px' : 'normal'), Rg('top', 'Distance to edge', '', 0, 40, v => v + ' px')])
     ] },
     { id: 'small', title: 'Small island', sub: 'What the capsule shows and how you use it', color: '#0a84ff', stage: 'screen', icon: 'M3 12a4 4 0 0 1 4-4h10a4 4 0 0 1 0 8H7a4 4 0 0 1-4-4z', groups: [
-      G('Display settings', [T('weather', 'Weather', 'Icon and temperature'), T('seconds', 'Seconds'), T('bubble', 'Music bubble', 'Small bubble next to the island'), T('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), T('cover', 'Cover in the bubble'), T('wave', 'Wave in the bubble'),
-        S('actMode', 'Multiple activities', 'When music and timer run together', [['beside', 'Beside'], ['inside', 'Inside']])]),
-      G('Controls', [T('peek', 'Live card like on iPhone', 'Shows music, timer or call first; one click opens everything'), S('mode', 'Open island', '', [['hover', 'Mouse over'], ['click', 'Click']]), R('delay', 'Close after', 'After the mouse leaves', 0, 20, v => v ? v + ' s' : 'sofort'),
-        S('startTab', 'Show on opening', '', [['home', 'Start'], ['music', 'Music'], ['last', 'Last used']]), T('gestures', 'Capsule gestures', 'Wheel: volume, middle click: play/pause')])
+      G('Display settings', [Tg('weather', 'Weather', 'Icon and temperature'), Tg('seconds', 'Seconds'), Tg('bubble', 'Music bubble', 'Small bubble next to the island'), Tg('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), Tg('cover', 'Cover in the bubble'), Tg('wave', 'Wave in the bubble'),
+        Sg('actMode', 'Multiple activities', 'When music and timer run together', [['beside', 'Beside'], ['inside', 'Inside']])]),
+      G('Opening', [Sg('mode', 'Open island', '', [['hover', 'Mouse over'], ['click', 'Click']]), Rg('openDelay', 'Wait before opening', 'So it does not open by accident', 0, 1000, v => v ? (v / 1000).toFixed(1) + ' s' : 'instantly', 100), Rg('delay', 'Close after', 'After the mouse leaves', 0, 20, v => v ? v + ' s' : 'instantly'), Tg('peek', 'Live card like on iPhone', 'Shows music, timer or call first; one click opens everything')]),
+      G('Mouse on the capsule', [Sg('wheel', 'Mouse wheel', '', [['volume', 'Volume'], ['track', 'Skip songs'], ['off', 'Off']]), Sg('volStep', 'Volume step', '', [['2', '2 %'], ['5', '5 %'], ['10', '10 %']]), Sel('mclick', 'Middle click', '', CLICKS), Sel('rclick', 'Right click', '', CLICKS)])
+    ] },
+    { id: 'big', title: 'Big island', sub: 'Tabs, start page, quick toggles and timers', color: '#ffb800', icon: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 9h18M8 14h8', groups: [
+      G('Tabs', [Tg('tabMusic', 'Music'), Tg('tabWeather', 'Weather'), Tg('tabInbox', 'Messages')], { foot: 'Start and Apps are always there.' }),
+      G('On opening', [Sg('startTab', 'Show on opening', '', [['home', 'Start'], ['music', 'Music'], ['weather', 'Weather'], ['tools', 'Apps'], ['last', 'Last used']])]),
+      G('Start page', [Tg('hClock', 'Clock and date'), Tg('hMusic', 'Music player'), Tg('hTiles', 'Quick toggles'), Tg('hVol', 'Volume slider'), Tg('hNext', 'Up next'), Tg('hSys', 'CPU and memory'), Tg('hTimers', 'Timer')]),
+      G('Quick toggles', [{ type: 'tiles', label: 'Choose quick toggles', desc: 'Wi-Fi, Bluetooth, screenshot, lock …' }]),
+      G('Timer', [{ k: 'timers', type: 'text', label: 'Presets in minutes', desc: 'Up to 6 values, separated by commas' }, Tg('beep', 'Sound at the end')])
     ] },
     { id: 'lyrics', title: 'Lyrics', sub: 'Lines for the current music', color: '#ff2d55', icon: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', groups: [
-      G('Display settings', [T('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), T('wordlight', 'Words light up', 'With real word timing where available, otherwise estimated'), T('lyExact', 'Only exact text in the island', 'Untimed text then appears only in the “Music” tab')]),
-      G('Timing', [R('lyOff', 'Offset', 'If the text comes too early or too late', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'In the “Music” tab: “Lyrics earlier/later” or right-click the current line. The island remembers it per song.' })
-    ] },
-    { id: 'start', title: 'Start page', sub: 'Quick toggles and timers', color: '#ff9f0a', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', groups: [
-      G('Quick toggles', [{ type: 'tiles', label: 'Choose quick toggles', desc: 'Wi-Fi, Bluetooth, screenshot, lock …' }]),
-      G('Timer', [{ k: 'timers', type: 'text', label: 'Presets in minutes', desc: 'Up to 6 values, separated by commas' }, T('beep', 'Sound at the end')])
+      G('Display settings', [Tg('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), Tg('wordlight', 'Words light up', 'With real word timing where available, otherwise estimated'), Tg('lyExact', 'Only exact text in the island', 'Untimed text then appears only in the “Music” tab')]),
+      G('Text', [Sg('lySize', 'Text size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]), Sg('lyColor', 'Color of the sung words', '', [['white', 'White'], ['accent', 'Accent'], ['cover', 'From cover']])]),
+      G('Timing', [Rg('lyOff', 'Offset', 'If the text comes too early or too late', -50, 50, v => (v > 0 ? '+' : '') + (v / 10).toFixed(1) + ' s')], { foot: 'In the “Music” tab: “Lyrics earlier/later” or right-click the current line. The island remembers it per song.' })
     ] },
     { id: 'notify', title: 'Messages', sub: 'Banners and live activities', color: '#ff453a', icon: 'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0', groups: [
-      G('App messages', [T('notify', 'Show in the island', 'Discord, WhatsApp, email and others'), T('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'muteApps', type: 'applist', label: 'Muted apps', desc: 'Ignored completely, e.g. steam, spotify' }]),
-      G('Call and camera', [T('call', 'Call bubble', 'Duration and microphone during a call'), T('cam', 'Camera indicator', 'Green bubble while the camera is on'), T('loc', 'Location dot', 'Blue dot while an app uses your location')]),
-      G('Short popups', [T('act', 'Live popups', 'Volume and timer below the island'), T('devToast', 'Audio device', 'Switching to headphones or speakers'), T('copyToast', '“Copied”', 'Needs clipboard history'), T('dlNotify', 'Download finished'), T('unlockFx', 'Unlock animation'), T('shot', 'Screenshot preview', 'Shows a newly copied image to save')]),
-      G('Breaks', [S('breakMin', 'Break reminder', 'Reminds you after this time at the PC', [['0', 'Off'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
+      G('App messages', [Tg('notify', 'Show in the island', 'Discord, WhatsApp, email and others'), Tg('dnd', 'Do not disturb mode', 'No banners, messages only go to history'), { k: 'muteApps', type: 'applist', label: 'Muted apps', desc: 'Ignored completely, e.g. steam, spotify' }]),
+      G('Banner', [Sg('notifText', 'Content of the banner', 'Hide texts if others can see your screen', [['all', 'Everything'], ['sender', 'Sender only'], ['app', 'App only']]), Sg('notifTime', 'Stays for', '', [['3', '3 s'], ['5', '5 s'], ['8', '8 s'], ['12', '12 s']])]),
+      G('Quiet hours', [Tg('quiet', 'Quiet hours on', 'No banners during this time'), Sel('quietFrom', 'From', '', HOURS), Sel('quietTo', 'Until', '', HOURS)]),
+      G('Call and camera', [Tg('call', 'Call bubble', 'Duration and microphone during a call'), Tg('cam', 'Camera indicator', 'Green bubble while the camera is on'), Tg('loc', 'Location dot', 'Blue dot while an app uses your location')]),
+      G('Short popups', [Tg('act', 'Live popups', 'Volume and timer below the island'), Tg('devToast', 'Audio device', 'Switching to headphones or speakers'), Tg('copyToast', '“Copied”', 'Needs clipboard history'), Tg('dlNotify', 'Download finished'), Tg('unlockFx', 'Unlock animation'), Tg('shot', 'Screenshot preview', 'Shows a newly copied image to save')]),
+      G('Breaks', [Sg('breakMin', 'Break reminder', 'Reminds you after this time at the PC', [['0', 'Off'], ['30', '30 Min'], ['60', '60 Min'], ['90', '90 Min']])])
     ] },
-    { id: 'general', title: 'General', sub: 'Startup, shortcut and position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
-      G('Language', [{ k: 'lang', type: 'lang', label: 'Language', desc: 'Island and settings' }]),
-      G('Appearance', [S('setLook', 'This window', '', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like Windows']])]),
-      G('System', [T('autostart', 'Start with Windows'), { k: 'hotkey', type: 'hotkey', label: 'Shortcut', desc: 'Opens and closes the island. Ctrl+Alt+Space opens search' }, T('micKey', 'Microphone shortcut', 'Ctrl+Alt+K turns the microphone off and on'), { k: 'display', type: 'display', label: 'Display' }, T('anim', 'Animations in this window')]),
-      G('Position', [T('magnet', 'Magnetic', 'Snaps to the center when dragging'), T('lockPos', 'Lock position'), { type: 'btn', act: 'pos', btn: 'Reset', label: 'Back to the center' }], { foot: 'Drag the capsule, header or menu to move it.' })
+    { id: 'data', title: 'Weather & privacy', sub: 'Location, units, clipboard and what leaves your PC', color: '#32ade6', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', groups: [
+      G('Weather', [{ k: 'place', type: 'text', ph: 'Automatic', label: 'Place', desc: 'Empty = automatic, or e.g. Hamburg' }, Tg('autoPlace', 'Find the place automatically', 'Your IP address is sent to geojs.io'), Tg('fahrenheit', 'Fahrenheit'), Tg('hour12', '12-hour clock')]),
+      G('Clipboard', [Tg('clipOn', 'Keep history', 'Memory only. Copied passwords may show up too.'), Rg('clipMax', 'Entries', '', 3, 30, v => v)]),
+      G('What leaves your PC', [Tg('lyrics', 'Show lyrics', 'Title and artist are sent to lrclib.net'), Tg('webCover', 'Cover from the web', 'If Windows has none. Title and artist are sent to Apple (iTunes)'), Tg('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')], { foot: 'Weather comes from open-meteo.com. Updates come from GitHub.' })
+    ] },
+    { id: 'keys', title: 'Shortcuts', sub: 'Keys that work everywhere in Windows', color: '#64748b', icon: 'M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 10h.01M11 10h.01M15 10h.01M8 14h8', groups: [
+      G('Island', [Hk('hotkey', 'Show or hide the island'), Hk('hkFind', 'Search'), Hk('hkHide', 'Hide permanently'), Hk('hkSettings', 'Settings')]),
+      G('Media and sound', [Hk('hkPlay', 'Play or pause'), Hk('hkNext', 'Next song'), Hk('hkMic', 'Microphone on or off'), Hk('hkDnd', 'Do not disturb')], { foot: 'Click a field, then press the keys together with Ctrl or Alt. Esc cancels.' })
     ] },
     { id: 'hide', title: 'Hiding', sub: 'When the island disappears', color: '#5e5ce6', icon: 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16', groups: [
-      G('Automatic', [T('hideBrowser', 'In the browser', 'Fades and avoids the mouse'), T('hideFullscreen', 'In fullscreen games'), { k: 'hideApps', type: 'applist', label: 'Other programs', desc: 'Without .exe, e.g. discord, code' }, T('hideAlways', 'Always', 'Only visible via shortcut')]),
-      G('Mouse', [T('hideReveal', 'Show again when the mouse is near'), R('hideZone', 'Range', 'Distance at which the island moves away', 0, 200, v => v + ' px')])
+      G('Automatic', [Tg('hideBrowser', 'In the browser', 'Fades and avoids the mouse'), Tg('hideFullscreen', 'In fullscreen games'), { k: 'hideApps', type: 'applist', label: 'Other programs', desc: 'Without .exe, e.g. discord, code' }, Tg('hideAlways', 'Always', 'Only visible via shortcut'), Tg('noCapture', 'Invisible in recordings', 'Screenshots, streams and screen sharing do not show the island')]),
+      G('Mouse', [Tg('hideReveal', 'Show again when the mouse is near'), Rg('hideZone', 'Range', 'Distance at which the island moves away', 0, 200, v => v + ' px')])
     ] },
-    { id: 'data', title: 'Weather & data', sub: 'Location, units and clipboard', color: '#32ade6', icon: 'M7 18a4 4 0 0 1 0-8 5 5 0 0 1 10 0 4 4 0 0 1 0 8z', groups: [
-      G('Weather', [{ k: 'place', type: 'text', label: 'Place', desc: 'Empty = automatic, or e.g. Hamburg' }, T('fahrenheit', 'Fahrenheit'), T('hour12', '12-hour clock')]),
-      G('Clipboard', [T('clipOn', 'Keep history', 'Memory only. Copied passwords may show up too.'), R('clipMax', 'Entries', '', 3, 30, v => v)])
+    { id: 'general', title: 'General', sub: 'Language, startup, screen and position', color: '#8e8e93', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', groups: [
+      G('Language', [{ k: 'lang', type: 'lang', label: 'Language', desc: 'Island and settings' }]),
+      G('System', [Tg('autostart', 'Start with Windows'), { k: 'display', type: 'display', label: 'Display' }, Sg('setLook', 'This window', '', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Like Windows']])]),
+      G('Position', [Tg('magnet', 'Magnetic', 'Snaps to the center when dragging'), Tg('lockPos', 'Lock position'), { type: 'btn', act: 'pos', btn: 'Reset', label: 'Back to the center' }], { foot: 'Drag the capsule, header or menu to move it.' })
     ] },
-    { id: 'about', title: 'Updates & info', sub: 'Version, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
-      G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, T('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
-      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, T('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')]),
-      G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
+    { id: 'about', title: 'Updates & info', sub: 'Version, backup, log, reset', color: '#30d158', icon: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', groups: [
+      G('Update', [{ type: 'update', label: 'Updates', desc: 'Check for new versions' }, Tg('autoinstall', 'Install automatically', 'Downloads in the background and restarts')], { foot: 'The app checks at startup and every 4 hours.' }),
+      G('Statistics', [{ type: 'stat', id: 'st-online', label: 'Online right now', desc: 'Updates every 30 seconds' }, Tg('count', 'Count this PC', 'Sends a random number to a free public server, nothing else')]),
+      G('Backup', [{ type: 'btn', act: 'export', btn: 'Save', label: 'Export settings', desc: 'Writes all settings into a file' }, { type: 'btn', act: 'import', btn: 'Load', label: 'Import settings', desc: 'Reads a saved file' }], { foot: 'Notes, calendar and clipboard are not part of it.' }),
+      G('Help', [{ type: 'btn', act: 'log', btn: 'Open', label: 'Log folder', desc: 'Contains crash.log' }, { type: 'btn', act: 'restart', btn: 'Restart', label: 'Restart the island', desc: 'If something hangs' }, { type: 'btn', act: 'quit', btn: 'Quit', label: 'Quit the island' }, { type: 'btn', act: 'reset', btn: 'Reset', danger: true, label: 'Reset all settings' }])
     ] }
   ];
   const ITEMS = PAGES.flatMap(p => p.groups.flatMap(g => g.items));
+  const byKey = k => ITEMS.find(i => i.k === k);
 
   function item(i) {
     if (i.type === 'designs') return `<div class="picker">${Object.entries(D).filter(([, d]) => d[1] === i.group).map(([k, d]) => `<button data-v="${k}"><span class="th">${mock(k)}</span><span>${d[0]}</span><i class="ck"></i></button>`).join('')}</div>`;
+    if (i.type === 'presets') return `<div class="presets">${PRESETS.map(p => `<button class="preset" data-preset="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i><b>${p.name}</b><span>${p.desc}</span></button>`).join('')}</div>`;
+    if (i.type === 'links') return `<div class="links">${PAGES.filter(p => p.id !== 'home').map(p => `<button class="link" data-go="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i><b>${p.title}</b><span>${p.sub}</span></button>`).join('')}</div>`;
     if (i.type === 'tiles') return `<div class="item"><div class="l"><div>On the start page</div><div class="d">Tap up to 12 · <span id="tcount"></span></div></div></div><div class="tiles">${TILES.map(([id, label, d]) => `<div class="tile" data-t="${id}"><i>${icon(d)}</i>${label}</div>`).join('')}</div>`;
     if (i.type === 'stat') return `<div class="item"><div class="l"><div>${i.label}</div><div class="d">${i.desc}</div></div><b id="${i.id}">…</b></div>`;
     if (i.type === 'update') return `<div class="item"><div class="l"><div class="big" id="uv"></div><div class="d" id="us"></div></div><button class="b p" id="ub">Check for updates</button></div>`;
     const ctl = {
       toggle: () => `<div class="sw" data-k="${i.k}" role="switch"></div>`,
       seg: () => `<div class="seg" data-k="${i.k}">${i.opts.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`,
-      range: () => `<input type="range" data-k="${i.k}" min="${i.min}" max="${i.max}"><span class="val" data-val="${i.k}"></span>`,
+      select: () => `<select data-k="${i.k}">${i.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`,
+      range: () => `<input type="range" data-k="${i.k}" min="${i.min}" max="${i.max}" step="${i.step}"><span class="val" data-val="${i.k}"></span>`,
       color: () => `${['#7c8cff', '#0a84ff', '#2fc58a', '#ff9f43', '#ff6b8a', '#b47cff'].map(c => `<button class="dot" data-c="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-k="color">`,
       rgb: () => `<input type="color" data-rgb="${i.k}">`,
-      text: () => `<input type="text" data-k="${i.k}" spellcheck="false">`,
+      text: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="${i.ph || ''}">`,
       applist: () => `<input type="text" data-k="${i.k}" spellcheck="false" placeholder="none">`,
-      hotkey: () => `<button class="b" id="hk"></button><button class="b" id="hkx">Remove</button>`,
+      hotkey: () => `<button class="b hk" data-hk="${i.k}"></button><button class="b hkx" data-hkx="${i.k}" title="Remove">✕</button>`,
       display: () => `<select id="disp"></select>`,
       lang: () => `<select data-k="lang"><option value="auto">Automatic</option>${Object.entries(LANGS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`,
       btn: () => `<button class="b${i.danger ? ' r' : ''}" data-act="${i.act}">${i.btn}</button>`
     }[i.type]();
-    return `<div class="item"><div class="l"><div>${i.label}</div>${i.desc ? `<div class="d">${i.desc}</div>` : ''}</div><div class="ctl">${ctl}</div></div>`;
+    const reset = i.k && i.type !== 'hotkey' ? `<button class="rs" data-reset="${i.k}" title="Reset to default" hidden>${icon('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5')}</button>` : '';
+    return `<div class="item"><div class="l"><div>${i.label}</div>${i.desc ? `<div class="d">${i.desc}</div>` : ''}${i.type === 'hotkey' ? `<div class="warn" data-warn="${i.k}" hidden>Another program already uses these keys</div>` : ''}</div><div class="ctl">${reset}${ctl}</div></div>`;
   }
   const group = (g, n) => `<section data-g="${n}">${g.h ? `<h2>${g.h}</h2>` : ''}${g.bare ? g.items.map(item).join('') : `<div class="card">${g.items.map(item).join('')}</div>`}${g.foot ? `<div class="foot">${g.foot}</div>` : ''}</section>`;
 
@@ -270,15 +339,25 @@
     const q = $('q').value.trim().toLowerCase();
     let title, sub;
     if (q) {
-      shown = PAGES.flatMap(p => { const items = p.groups.flatMap(g => g.items.filter(i => [i.label, i.desc, g.h, p.title].map(x => x ? `${x} ${T(x)}` : '').join(' ').toLowerCase().includes(q))); return items.length ? [G(p.title, items, { bare: items.every(i => i.type === 'designs') })] : []; });
+      const seen = new Set();
+      shown = PAGES.filter(p => p.id !== 'home').flatMap(p => {
+        const items = p.groups.flatMap(g => g.items.filter(i => {
+          const hit = [i.label, i.desc, g.h, p.title].map(x => x ? `${x} ${window.T(x)}` : '').join(' ').toLowerCase().includes(q);
+          if (!hit || i.k && seen.has(i.k)) return false;
+          seen.add(i.k);
+          return true;
+        }));
+        return items.length ? [G(p.title, items, { bare: items.every(i => i.type === 'designs') })] : [];
+      });
       title = 'Search'; sub = shown.length ? '' : 'Nothing found';
     } else { const p = PAGES.find(x => x.id === page); shown = p.groups; title = p.title; sub = p.sub; }
     $('title').textContent = title; $('sub').textContent = sub;
     const head = q ? { color: '#8e8e93', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' } : PAGES.find(x => x.id === page);
+    document.body.style.setProperty('--pc', head.color);
     $('hicon').style.background = head.color; $('hicon').innerHTML = icon(head.icon);
-    document.querySelectorAll('.nav, .me').forEach(n => n.classList.toggle('on', !q && n.dataset.p === page));
+    document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', !q && n.dataset.p === page));
     $('page').innerHTML = shown.map(group).join('');
-    $('hkx') && ($('hkx').onclick = () => set({ hotkey: '' }));
+    $('stage').classList.toggle('static', page === 'home');   // the overview is long: let the preview scroll away
     $('disp') && bridge.displays().then(l => { $('disp').innerHTML = l.map((t, i) => `<option value="${i}">${t}</option>`).join(''); $('disp').value = cfg.display; });
     bridge.version().then(v => { $('ver').textContent = v; if ($('uv')) $('uv').textContent = 'v' + v; });
     if ($('st-online')) loadStats();
@@ -294,31 +373,66 @@
   const set = patch => bridge.setCfg(patch);
   const paint = el => el.style.setProperty('--fill', (el.max > el.min ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + '%');
   const list = v => [...new Set(v.toLowerCase().split(/[,; ]+/).map(s => s.replace(/\.exe$/, '').trim()).filter(Boolean))].slice(0, 20);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const KEYNAME = { Control: 'Ctrl', Up: '↑', Down: '↓', Left: '←', Right: '→' };
+  const keyText = v => v.split('+').map(p => window.T(KEYNAME[p] || p)).join('+');
 
-  // Groups like in the iOS settings; "Updates & info" sits behind the card at the top
-  $('side').innerHTML = [['look', 'shape', 'small'], ['lyrics', 'start', 'notify'], ['general', 'hide', 'data', 'about']].map(ids => `<div class="grp">${ids.map(id => PAGES.find(p => p.id === id)).map(p => `<div class="nav" data-p="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i>${p.title}</div>`).join('')}</div>`).join('');
-  document.querySelector('.me').onclick = () => go('about');
+  // Sidebar like in the iOS settings; the card at the top opens the overview
+  $('side').innerHTML = [['', ['home']], ['Design', ['look', 'appear', 'shape']], ['Features', ['small', 'big', 'lyrics', 'notify', 'data']], ['System', ['keys', 'hide', 'general', 'about']]].map(([h, ids]) => `<div class="grp">${h ? `<div class="sec">${h}</div>` : ''}${ids.map(id => PAGES.find(p => p.id === id)).map(p => `<div class="nav" data-p="${p.id}"><i style="background:${p.color}">${icon(p.icon)}</i>${p.title}</div>`).join('')}</div>`).join('');
+  document.querySelector('.me').onclick = () => go('home');
   $('side').onclick = e => { const n = e.target.closest('.nav'); if (n) go(n.dataset.p); };
   $('q').oninput = () => { document.querySelector('main').scrollTop = 0; render(); };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); $('q').focus(); }
+    if (e.key === 'Escape' && e.target === $('q')) { $('q').value = ''; render(); }
+  });
 
+  // Recording a shortcut: the global ones are paused so the same keys can be pressed again
+  function record(btn) {
+    const k = btn.dataset.hk;
+    const done = combo => {
+      btn.onkeydown = btn.onblur = null; bridge.hotkeyPause(false);
+      if (!combo) return sync();
+      const patch = { [k]: combo };
+      for (const other of HOTKEYS) if (other !== k && cfg[other] === combo) patch[other] = '';   // one combination, one job
+      set(patch);
+    };
+    bridge.hotkeyPause(true);
+    btn.textContent = 'Press keys …';
+    btn.onblur = () => done();
+    btn.onkeydown = ev => {
+      ev.preventDefault();
+      if (ev.key === 'Escape') return done();
+      const c = ev.code, key = /^Key./.test(c) ? c.slice(3) : /^Digit./.test(c) ? c.slice(5) : /^F\d+$/.test(c) ? c : /^Arrow/.test(c) ? c.slice(5) : c === 'Space' ? 'Space' : '';
+      const m = [ev.ctrlKey && 'Control', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Super'].filter(Boolean);
+      if (key && (ev.ctrlKey || ev.altKey || ev.metaKey || /^F\d/.test(key))) done([...m, key].join('+'));
+    };
+    btn.focus();
+  }
+
+  const say = (b, text) => { const old = b.textContent; b.textContent = text; setTimeout(() => { b.textContent = old; }, 2200); };
   $('page').onclick = e => {
     const t = e.target, sw = t.closest('.sw'), seg = t.closest('.seg button'), pick = t.closest('.picker button'), dot = t.closest('.dot'), tile = t.closest('.tile'), b = t.closest('[data-act]');
+    const preset = t.closest('.preset'), link = t.closest('[data-go]'), reset = t.closest('[data-reset]'), hk = t.closest('[data-hk]'), hkx = t.closest('[data-hkx]');
     if (sw) set({ [sw.dataset.k]: !cfg[sw.dataset.k] });
     if (seg) set({ [seg.parentElement.dataset.k]: seg.dataset.v });
     if (pick) set({ design: pick.dataset.v });
     if (dot) set({ color: dot.dataset.c });
     if (tile) { const id = tile.dataset.t, has = cfg.tiles.includes(id); if (has || cfg.tiles.length < 12) set({ tiles: has ? cfg.tiles.filter(x => x !== id) : [...cfg.tiles, id] }); }
-    if (b?.dataset.act === 'pos') set({ offsetX: 0, offsetY: 0 });
-    if (b?.dataset.act === 'log') bridge.openLog();
-    if (b?.dataset.act === 'reset' && confirm(T('Really reset all settings?'))) bridge.resetCfg();
+    if (preset) set(patchOf(PRESETS.find(p => p.id === preset.dataset.preset)));
+    if (link) go(link.dataset.go);
+    if (reset) set({ [reset.dataset.reset]: DEF[reset.dataset.reset] });
+    if (hk && !hk.onkeydown) record(hk);
+    if (hkx) set({ [hkx.dataset.hkx]: '' });
+    const act = b?.dataset.act;
+    if (act === 'pos') set({ offsetX: 0, offsetY: 0 });
+    if (act === 'log') bridge.openLog();
+    if (act === 'export') bridge.exportCfg().then(ok => { if (ok !== null) say(b, ok ? 'Saved ✓' : 'Failed'); });
+    if (act === 'import') bridge.importCfg().then(ok => { if (ok !== null) say(b, ok ? 'Loaded ✓' : 'Failed'); });
+    if (act === 'restart') bridge.restart();
+    if (act === 'quit' && confirm(window.T('Really quit the island?'))) bridge.quit();
+    if (act === 'reset' && confirm(window.T('Really reset all settings?'))) bridge.resetCfg();
     if (t.id === 'ub') upd.state === 'ready' ? bridge.installUpdate() : bridge.checkUpdate();
-    if (t.id === 'hk') { t.textContent = 'Press keys …'; t.onkeydown = ev => {
-      ev.preventDefault();
-      if (ev.key === 'Escape') { t.onkeydown = null; sync(); return; }
-      const m = [ev.ctrlKey && 'Control', ev.altKey && 'Alt', ev.shiftKey && 'Shift', ev.metaKey && 'Super'].filter(Boolean);
-      const c = ev.code, key = /^Key./.test(c) ? c.slice(3) : /^Digit./.test(c) ? c.slice(5) : /^F\d+$/.test(c) ? c : c === 'Space' ? 'Space' : '';
-      if (m.length && key) { t.onkeydown = null; set({ hotkey: [...m, key].join('+') }); }
-    }; t.focus(); }
   };
   $('page').oninput = e => {
     const t = e.target;
@@ -328,7 +442,7 @@
   $('page').onchange = e => {
     const t = e.target, k = t.dataset.k;
     if (t.id === 'disp') return set({ display: +t.value });
-    if (k === 'lang') return set({ lang: t.value });
+    if (t.tagName === 'SELECT') return set({ [k]: typeof cfg[k] === 'number' ? +t.value : t.value });
     if (t.type !== 'text') return;
     if (k === 'timers') { const v = [...new Set(t.value.split(/[,; ]+/).map(Number).filter(n => n >= 1 && n <= 600))].slice(0, 6); set({ timers: v.length ? v : [1, 5, 10, 25] }); }
     else set({ [k]: k === 'hideApps' || k === 'muteApps' ? list(t.value) : t.value.trim() });
@@ -344,13 +458,20 @@
     document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', !!cfg[s.dataset.k]));
     document.querySelectorAll('.seg').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', cfg[s.dataset.k] === b.dataset.v)));
     document.querySelectorAll('.picker button').forEach(b => b.classList.toggle('on', cfg.design === b.dataset.v));
-    document.querySelectorAll('input[type=range]').forEach(r => { if (document.activeElement !== r) r.value = cfg[r.dataset.k]; paint(r); const f = ITEMS.find(i => i.k === r.dataset.k).fmt; document.querySelector(`[data-val=${r.dataset.k}]`).textContent = f(+r.value); });
+    document.querySelectorAll('input[type=range]').forEach(r => { if (document.activeElement !== r) r.value = cfg[r.dataset.k]; paint(r); document.querySelector(`[data-val=${r.dataset.k}]`).textContent = byKey(r.dataset.k).fmt(+r.value); });
     document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d.dataset.c === cfg.color));
     document.querySelectorAll('input[type=color]').forEach(c => { if (document.activeElement !== c) c.value = cfg[c.dataset.rgb || 'color']; });
     document.querySelectorAll('input[type=text]').forEach(t => { const v = cfg[t.dataset.k]; if (document.activeElement !== t) t.value = Array.isArray(v) ? v.join(', ') : v; });
     document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', cfg.tiles.includes(t.dataset.t)));
     if ($('tcount')) $('tcount').textContent = cfg.tiles.length + ' of 12 selected';
-    if ($('hk') && !$('hk').onkeydown) $('hk').textContent = cfg.hotkey ? cfg.hotkey.replace('Control', 'Ctrl') : 'Not set';
+    document.querySelectorAll('.rs').forEach(b => { const changed = !same(cfg[b.dataset.reset], DEF[b.dataset.reset]); b.hidden = !changed; b.closest('.item').classList.toggle('changed', changed); });
+    document.querySelectorAll('.preset').forEach(b => b.classList.toggle('on', Object.entries(patchOf(PRESETS.find(p => p.id === b.dataset.preset))).every(([k, v]) => same(cfg[k], v))));
+    document.querySelectorAll('.hk').forEach(b => { if (!b.onkeydown) b.textContent = cfg[b.dataset.hk] ? keyText(cfg[b.dataset.hk]) : 'Not set'; });
+    if (document.querySelector('[data-hk]')) bridge.hotkeyStatus().then(l => {
+      hkFail = l;
+      document.querySelectorAll('[data-hk]').forEach(b => b.classList.toggle('bad', l.includes(b.dataset.hk)));
+      document.querySelectorAll('[data-warn]').forEach(w => { w.hidden = !l.includes(w.dataset.warn); });
+    });
     if ($('disp')) $('disp').value = cfg.display;
     const U = { checking: 'Searching …', latest: 'You have the latest version ✓', error: 'Check failed', dev: 'Only possible in the installed app' };
     if ($('us')) {
@@ -367,8 +488,9 @@
     const day = now.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }), wx = cfg.weather ? '<svg class="wxc" viewBox="0 0 32 32"><circle cx="12" cy="12" r="6.500" fill="#ffd60a"/><path fill="#f4f6fb" d="M12 27h12a5.500 5.500 0 0 0 .7-10.9 7.400 7.400 0 0 0-14.1 1.4A4.900 4.900 0 0 0 12 27z"/></svg>' + (cfg.fahrenheit ? '45°' : '7°') : '';
     const idle = { clock: [t, wx], date: [day, t], stats: ['CPU 12 %', 'RAM 40 %'], next: ['📅 Dentist', '14:00'], countdown: ['🎉 New Year', '4 T'], black: [] }[cfg.idle] || [t];
     const parts = cfg.shape === 'dot' ? [] : cfg.shape === 'bar' ? [day, 'Example song', t, wx] : idle;
-    const cls = `cap main ${cfg.shape === 'bar' ? 'bar' : cfg.shape === 'dot' ? 'dot_' : ''} ${cfg.theme === 'tint' ? 'tint' : ''} ${cfg.lights ? 'lights' : ''}`;
-    const bubble = cfg.bubble && cfg.shape !== 'bar' ? `<div class="cap bb" data-look="${cfg.design}">${cfg.cover ? '<u></u>' : ''}<span>Song</span>${cfg.wave ? `<span class="wv">${[8, 14, 10, 16, 6].map(h => `<i style="height:${h}px"></i>`).join('')}</span>` : ''}</div>` : '';
+    const extra = `corn-${cfg.corners} sh-${cfg.shadow} f-${cfg.font} ${cfg.glow ? 'glow' : ''} ${cfg.border ? '' : 'nob'}`;
+    const cls = `cap main ${cfg.shape === 'bar' ? 'bar' : cfg.shape === 'dot' ? 'dot_' : ''} ${cfg.theme === 'tint' ? 'tint' : ''} ${cfg.lights ? 'lights' : ''} ${extra}`;
+    const bubble = cfg.bubble && cfg.shape !== 'bar' ? `<div class="cap bb ${extra}" data-look="${cfg.design}">${cfg.cover ? '<u></u>' : ''}<span>Song</span>${cfg.wave ? `<span class="wv">${[8, 14, 10, 16, 6].map(h => `<i style="height:${h}px"></i>`).join('')}</span>` : ''}</div>` : '';
     return `<div class="caps"><div class="${cls}" data-look="${cfg.design}">${parts.map(x => `<span>${x}</span>`).join('')}</div>${bubble}</div>`;
   }
   let lastStage = '';
@@ -383,5 +505,5 @@
 
   bridge.on('cfg', c => { cfg = c; sync(); });
   bridge.on('update', u => { upd = u; sync(); });
-  bridge.getCfg().then(c => { cfg = c; render(); });
+  Promise.all([bridge.getCfg(), bridge.defaults()]).then(([c, d]) => { cfg = c; DEF = d; render(); });
 </script>

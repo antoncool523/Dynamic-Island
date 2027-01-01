@@ -32,6 +32,7 @@
   }));
   const openSearch = () => { show('search'); open(true); bridge?.hover(true); $('findin').value = ''; search(); setTimeout(() => $('findin').focus(), 80); };
   $('find').onclick = e => { e.stopPropagation(); openSearch(); };
+  window.openSearch = openSearch;
   bridge?.on('find', () => box.classList.contains('open') && $('search').classList.contains('on') ? done() : openSearch());
   $('findin').oninput = search;
   $('findin').onkeydown = e => {

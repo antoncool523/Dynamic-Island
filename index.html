@@ -505,7 +505,7 @@
   $('appback').onclick = e => { e.stopPropagation(); document.querySelector('nav [data-tab=tools]').click(); };
   function movePill() {
     const b = document.querySelector('nav button.on');
-    $('pill').style.opacity = b ? 1 : 0;
+    $('pill').style.opacity = b?.offsetWidth ? 1 : 0;
     if (b?.offsetWidth) { $('pill').style.width = b.offsetWidth + 'px'; $('pill').style.transform = `translateX(${b.offsetLeft}px)`; }
   }
   const paint = el => el.style.setProperty('--fill', (el.max > 0 ? el.value / el.max * 100 : 0) + '%');
@@ -516,7 +516,9 @@
   bridge?.on('toggle', () => { if (box.matches('.open,.peek')) { close(); bridge?.hover(false); } else { open(); setTimeout(() => { if (!inside) { close(); bridge?.hover(false); } }, 8000); } });
   let inside = false;
   const away = () => document.body.classList.contains('away') || document.body.classList.contains('ghost');
-  const enter = () => { inside = true; clearTimeout(closeTimer); bridge?.hover(true); if (cfg.mode === 'hover') reveal(); };
+  let openTimer;
+  const enter = () => { inside = true; clearTimeout(closeTimer); clearTimeout(openTimer); bridge?.hover(true); if (cfg.mode !== 'hover') return;
+    if (cfg.openDelay && !box.matches('.open,.peek')) openTimer = setTimeout(() => inside && reveal(), cfg.openDelay); else reveal(); };
   wrap.onmouseenter = () => { if (!away()) enter(); };
   wrap.onmousemove = () => { if (!inside && !away()) enter(); };
   bridge?.on('loc', l => { $('locdot').hidden = !l.length; $('locdot').title = l.join(', '); });
@@ -524,14 +526,28 @@
   bridge?.on('mic', l => { calls = l.filter(c => Date.now() - c.since < 12 * 3600e3); tick(); });
   bridge?.on('snap', v => document.body.classList.toggle('snapped', v));
   bridge?.on('hidden', v => { document.body.classList.toggle('away', v === true); document.body.classList.toggle('ghost', v === 'ghost'); });
-  wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
+  wrap.onmouseleave = () => { if (drag?.on) return; inside = false; clearTimeout(openTimer); clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!document.activeElement.matches('input[type=text],textarea')) { close(); bridge?.hover(false); } }, (cfg?.delay || 0) * 1000); };
   let drag = null, moved = false;
   $('small').onclick = () => { if (!moved) reveal(); };
   $('ios').onclick = () => { if (!moved) reveal(); };
-  // Capsule gestures: mouse wheel = volume, middle click = play/pause
-  $('ios').addEventListener('wheel', e => { if (cfg.gestures === false) return; e.preventDefault(); const v = Math.min(100, Math.max(0, (lastVol ?? 50) + (e.deltaY < 0 ? 5 : -5))); lastVol = v; bridge?.volume(v); act(v ? '🔊' : '🔇', v + '%', v); }, { passive: false });
-  $('peek').addEventListener('wheel', e => { if (cfg.gestures === false) return; e.preventDefault(); lastVol = Math.min(100, Math.max(0, (lastVol ?? 50) + (e.deltaY < 0 ? 5 : -5))); bridge?.volume(lastVol); }, { passive: false });
-  $('ios').addEventListener('auxclick', e => { if (e.button === 1 && cfg.gestures !== false) { e.preventDefault(); bridge?.media('play'); } });
+  // Capsule gestures: wheel and mouse buttons do what the settings say
+  let wheelAt = 0;
+  const onWheel = e => {
+    if (cfg.wheel === 'off') return;
+    e.preventDefault();
+    if (cfg.wheel === 'track') { if (Date.now() - wheelAt > 600) { wheelAt = Date.now(); bridge?.media(e.deltaY < 0 ? 'prev' : 'next'); } return; }
+    const step = +cfg.volStep || 5, v = Math.min(100, Math.max(0, (lastVol ?? 50) + (e.deltaY < 0 ? step : -step))); lastVol = v; bridge?.volume(v);
+    if (e.currentTarget.id === 'ios') act(v ? '🔊' : '🔇', v + '%', v);
+  };
+  for (const id of ['ios', 'peek']) $(id).addEventListener('wheel', onWheel, { passive: false });
+  window.capsuleAct = name => {
+    if (name === 'play' || name === 'next') bridge?.media(name);
+    else if (name === 'mute' || name === 'micmute' || name === 'snip' || name === 'lock') bridge?.action(name);
+    else if (name === 'dnd') { const on = !cfg.dnd; bridge?.setCfg({ dnd: on }); act(on ? '🌙' : '🔔', on ? 'Do not disturb on' : 'Do not disturb off'); }
+    else if (name === 'search') window.openSearch?.();
+    else if (name === 'settings') bridge?.openSettings();
+  };
+  $('ios').addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); capsuleAct(cfg.mclick || 'play'); } });
   $('bCall').onclick = () => peekCard('call');
   box.addEventListener('pointerdown', e => {
     if (cfg.lockPos || e.button !== 0 || e.target.closest('button,input,textarea,select,.bub') || !e.target.closest('#small,#ios,#head,#peek,nav')) return;
@@ -586,11 +602,14 @@
     if (!viewing) unread++; updateBadge(); if (viewing) renderInbox();
     if (!n.silent && n.own && box.classList.contains('open')) act('⏰', n.title);   // show reminders even while the island is open
     if (n.silent || box.matches('.open,.peek')) return;   // do not disturb or island already open: no banner
-    box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi'); im.dataset.own = n.img ? '1' : '';
-    const src = n.img || n.icon || appIcons[n.appId] || fallbackIcon(n); im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
-    $('nbapp').textContent = n.app; $('nbtitle').textContent = n.title; $('nbbody').textContent = n.own ? T(n.body || '') : n.body || '';
+    box.classList.remove('hud'); curApp = n.appId; nPath = n.path || ''; const im = $('nbi');
+    const hide = !n.own && !n.path && cfg.notifText && cfg.notifText !== 'all', pic = hide ? '' : n.img;   // privacy: keep the text off the screen
+    im.dataset.own = pic ? '1' : '';
+    const src = pic || n.icon || appIcons[n.appId] || fallbackIcon(n); im.hidden = !src; im.src = src || ''; $('nbl').hidden = !!src; $('nbl').textContent = (n.app || '?')[0];
+    $('nbapp').textContent = n.app; $('nbtitle').textContent = hide && cfg.notifText === 'app' ? T('New message') : n.title;
+    $('nbbody').textContent = !hide ? (n.own ? T(n.body || '') : n.body || '') : cfg.notifText === 'sender' ? T('New message') : '';
     clearTimeout(nHide); $('nb').hidden = false; void $('nb').offsetWidth; box.classList.add('notif');
-    clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : 5500);
+    clearTimeout(nTimer); nTimer = setTimeout(hideNotif, n.own ? 9000 : (+cfg.notifTime || 5) * 1000 + 500);
   };
   bridge?.on('notif', onNotif);
   $('nb').onclick = () => { if (nPath) bridge?.revealFile(nPath); clearTimeout(nTimer); hideNotif(); };
@@ -701,10 +720,10 @@
     box.classList.toggle('musicmode', !!media?.title && audible);
     $('mtitle').textContent = media?.title || '';
     $('bmusic').hidden = !audible;
-    $('title').textContent = media?.title || 'Nothing playing';
+    $('title').textContent = media?.title || T('Nothing playing');
     $('btitle').textContent = media?.title || '';
-    $('htitle').textContent = media?.title || 'Nothing playing'; $('hartist').textContent = media?.artist || '';
-    $('artist').textContent = media ? media.artist : 'Play some music or a video';
+    $('htitle').textContent = media?.title || T('Nothing playing'); $('hartist').textContent = media?.artist || '';
+    $('artist').textContent = media ? media.artist : T('Play some music or a video');
     const key = media ? media.title + '|' + media.artist : '';
     lastKey = key;
     if (media?.art && !badArt.has(media.art)) keepArt(key, media.art);
@@ -781,6 +800,7 @@
     try {
       let p;
       if (cfg.place.trim()) p = (await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=' + LOCALE.slice(0, 2) + '&name=' + encodeURIComponent(cfg.place.trim()))).json()).results?.[0];
+      else if (cfg.autoPlace === false) { $('now').dataset.short = ''; $('city').textContent = ''; $('cond').textContent = 'Enter a place in the settings'; return; }
       else { const g = await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json(); p = { latitude: g.latitude, longitude: g.longitude, name: g.city || g.region || 'Location' }; }
       if (!p) { $('cond').textContent = 'Place not found'; return; }
       const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset${cfg.fahrenheit ? '&temperature_unit=fahrenheit' : ''}`)).json();
@@ -813,13 +833,17 @@
     for (const d of ['iphone', 'aurora', 'hell', 'neon', 'oled', 'retro', 'liquid', ...THEMES]) document.body.classList.toggle('style-' + d, design === d || (d === 'hell' && LIGHT.includes(design)));
     document.body.classList.toggle('themed', THEMES.includes(design) && !LIGHT.includes(design));
     for (const [v, k] of [['--u1', 'custom1'], ['--u2', 'custom2'], ['--ufg', 'customFg'], ['--uacc', 'customAcc']]) document.body.style.setProperty(v, cfg[k] || '#888888');
-    for (const [name, list, val] of [['shape', ['island', 'notch', 'bar', 'dot'], cfg.shape], ['edge', ['top', 'bottom'], cfg.edge], ['idle', ['clock', 'date', 'stats', 'next', 'countdown', 'black'], cfg.idle], ['motion', ['spring', 'soft', 'fast'], cfg.motion]])
+    for (const [name, list, val] of [['shape', ['island', 'notch', 'bar', 'dot'], cfg.shape], ['edge', ['top', 'bottom'], cfg.edge], ['idle', ['clock', 'date', 'stats', 'next', 'countdown', 'black'], cfg.idle], ['motion', ['spring', 'soft', 'fast'], cfg.motion],
+      ['font', ['std', 'segoe', 'mono', 'serif'], cfg.font], ['corners', ['round', 'soft', 'square'], cfg.corners], ['shadow', ['normal', 'none', 'strong'], cfg.shadow], ['lysize', ['normal', 'small', 'large'], cfg.lySize], ['lyc', ['white', 'accent', 'cover'], cfg.lyColor]])
       for (const x of list) document.body.classList.toggle(name + '-' + x, (val || list[0]) === x);
     const r = document.documentElement.style;
     r.setProperty('--accent', cfg.color); r.setProperty('--s', cfg.scale / 100); r.setProperty('--top', cfg.top + 'px'); r.setProperty('--len', (cfg.len || 0) + 'px'); r.setProperty('--op', Math.max(94, cfg.opacity) / 100);
     $('tiles').innerHTML = TILES.filter(t => cfg.tiles.includes(t[0])).map(([a, label, d]) => `<button data-action="${a}" title="${label}" style="--c:${TILECOL[a] || '#636366'}">${icon(d)}</button>`).join('');
     $('timers').innerHTML = '<div class="wh">Timer<b id="timer"></b></div><div class="tg">' + cfg.timers.map(m => `<button data-min="${m}">${m}<small>min</small></button>`).join('') + `</div><div class="tg x"><button data-sw title="Stopwatch">${icon('M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4M9 2h6')}</button><button data-min="0" title="Stop">${icon('M7 7h10v10H7z')}</button></div>`;
-    const key = cfg.place + cfg.fahrenheit; if (key !== prevKey) { prevKey = key; weather(); }
+    document.body.classList.toggle('glow', !!cfg.glow); document.body.classList.toggle('no-border', cfg.border === false);
+    for (const k of ['tabMusic', 'tabWeather', 'tabInbox', 'hClock', 'hMusic', 'hTiles', 'hVol', 'hNext', 'hSys', 'hTimers']) document.body.classList.toggle('no-' + k, cfg[k] === false);
+    if (['music', 'weather', 'inbox'].some(t => document.body.classList.contains('no-tab' + t[0].toUpperCase() + t.slice(1)) && $(t).classList.contains('on'))) show('home');
+    const key = cfg.place + cfg.fahrenheit + cfg.autoPlace; if (key !== prevKey) { prevKey = key; weather(); }
     tick();
   }
   // Calendar with notes per day
@@ -883,6 +907,8 @@
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });
   bridge?.on('cfg', c => { cfg = c; applyCfg(); });
+  for (const id of ['title', 'htitle']) $(id).textContent = T('Nothing playing');
+  $('artist').textContent = T('Play some music or a video');
   show('home'); applyCfg();
   setInterval(tick, 500); tick();
   setInterval(weather, 15 * 60 * 1000); weather();

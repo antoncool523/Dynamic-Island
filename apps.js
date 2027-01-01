@@ -185,8 +185,7 @@
 
   // ---- Effects and gestures
   bridge?.on('fx', name => { if (name !== 'unlock') return; document.body.classList.add('unlock'); act('🔓', 'Unlocked'); setTimeout(() => document.body.classList.remove('unlock'), 1000); });
-  $('ios').addEventListener('contextmenu', toggleDnd); $('small').addEventListener('contextmenu', toggleDnd);
-  function toggleDnd(e) { e.preventDefault(); if (cfg.gestures === false) return; const on = !cfg.dnd; bridge?.setCfg({ dnd: on }); act(on ? '🌙' : '🔔', on ? 'Do not disturb on' : 'Do not disturb off'); }
+  for (const id of ['ios', 'small']) $(id).addEventListener('contextmenu', e => { e.preventDefault(); capsuleAct(cfg.rclick || 'dnd'); });
 
   setInterval(() => {
     const now = Date.now(), m = visible() && app_ === 'mix';

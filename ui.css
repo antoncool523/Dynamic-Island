@@ -417,3 +417,39 @@ body #bCall .micon.off { background: #ff453a; stroke: #fff; }
 /* Blue dot: an app is using the location */
 #locdot { position: absolute; right: 6px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #0a84ff; box-shadow: 0 0 6px #0a84ff; z-index: 6; }
 #locdot[hidden], .no-loc #locdot, #island.open #locdot, #island.peek #locdot, #island.notif #locdot { display: none; }
+
+/* ---- Options from the settings. Two ids beat the !important rules of the styles. */
+body.font-segoe { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif !important; }
+body.font-mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace !important; }
+body.font-serif { font-family: Georgia, "Times New Roman", serif !important; }
+body[class*=font-] :is(button, input, textarea, select) { font-family: inherit; }
+html body.corners-soft #island#island { border-radius: 14px !important; }
+html body.corners-square #island#island { border-radius: 7px !important; }
+html body.corners-soft #island#island:is(.open, .peek, .notif), html body.corners-soft .card { border-radius: 20px !important; }
+html body.corners-square #island#island:is(.open, .peek, .notif), html body.corners-square .card { border-radius: 9px !important; }
+html body.corners-soft .bub.bub, html body.corners-soft #act { border-radius: 12px !important; }
+html body.corners-square .bub.bub, html body.corners-square #act { border-radius: 6px !important; }
+html body.shape-notch.corners-soft #island#island { border-radius: 0 0 16px 16px !important; }
+html body.shape-notch.corners-square #island#island { border-radius: 0 0 8px 8px !important; }
+html body.shape-notch.edge-bottom.corners-soft #island#island { border-radius: 16px 16px 0 0 !important; }
+html body.shape-notch.edge-bottom.corners-square #island#island { border-radius: 8px 8px 0 0 !important; }
+html body.shadow-none #island#island, html body.shadow-none .bub.bub, html body.shadow-none #act { box-shadow: none !important; }
+html body.shadow-strong #island#island, html body.shadow-strong .bub.bub { box-shadow: 0 14px 38px #000d, 0 2px 8px #000a !important; }
+html body.glow #island#island { box-shadow: 0 0 22px -2px var(--accent), 0 6px 18px #0008 !important; }
+html body.glow .bub.bub { box-shadow: 0 0 16px -3px var(--accent), 0 6px 14px #0007 !important; }
+html body.no-border #island#island, html body.no-border .bub.bub, html body.no-border #act { border-color: transparent !important; }
+
+body.no-tabMusic nav [data-tab=music], body.no-tabWeather nav [data-tab=weather], body.no-tabInbox nav [data-tab=inbox],
+body.no-hClock #wclock, body.no-hMusic #hmusic, body.no-hTiles #tiles, body.no-hVol .vol, body.no-hNext .wnext, body.no-hSys .wsys, body.no-hTimers #timers { display: none !important; }
+body.no-hMusic #wclock { flex: 1; }
+body.no-hMusic.no-hClock #tiles { flex: 1; width: auto; grid-template-columns: repeat(6, 44px); }
+body.no-hNext .wrow.low > * { flex: 1 !important; width: auto !important; }
+body.no-hClock.no-hMusic.no-hTiles.no-hVol #home .wrow:not(.low), body.no-hNext.no-hSys.no-hTimers #home .wrow.low { display: none; }
+body.no-hNext.no-hSys.no-hTimers #home .wrow { height: auto; flex: 1; }
+
+body.lysize-small #lylist p { font-size: 17px; }
+body.lysize-large #lylist p { font-size: 25px; }
+body.lysize-small #pk-ly, body.ly.lysize-small[data-p=music] #ly { font-size: 12px; }
+body.lysize-large #pk-ly, body.ly.lysize-large[data-p=music] #ly { font-size: 15px; }
+body.lyc-accent :is(#lylist p.on, #ly, #pk-ly) span.on { color: var(--accent); }
+body.lyc-cover :is(#lylist p.on, #ly, #pk-ly) span.on { color: var(--art); }

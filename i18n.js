@@ -11,7 +11,7 @@ Time for a break ☕|Zeit für eine Pause ☕|Hora de una pausa ☕|C’est l’
 You have been sitting for|Du sitzt seit|Llevas sentado|Vous êtes assis depuis|Sei seduto da|Está sentado há|Oturma süren:|Siedzisz już|Вы сидите уже|Je zit al
 minutes at the PC. Stand up for a moment!|Minuten am PC. Kurz aufstehen!|minutos ante el PC. ¡Levántate un momento!|minutes devant le PC. Levez-vous un instant !|minuti al PC. Alzati un attimo!|minutos ao PC. Levante-se um pouco!|dakika (PC başında). Biraz ayağa kalk!|minut przy komputerze. Wstań na chwilę!|минут за ПК. Встаньте ненадолго!|minuten achter de pc. Sta even op!
 Update installed ✨|Update installiert ✨|Actualización instalada ✨|Mise à jour installée ✨|Aggiornamento installato ✨|Atualização instalada ✨|Güncelleme yüklendi ✨|Zainstalowano aktualizację ✨|Обновление установлено ✨|Update geïnstalleerd ✨
-– new tools: sleep timer, converter, QR code and more|– neue Werkzeuge: Schlaf-Timer, Umrechner, QR-Code und mehr|– nuevas herramientas: temporizador, conversor, código QR y más|– nouveaux outils : minuterie, convertisseur, code QR et plus|– nuovi strumenti: timer, convertitore, codice QR e altro|– novas ferramentas: temporizador, conversor, código QR e mais|– yeni araçlar: zamanlayıcı, dönüştürücü, QR kodu ve dahası|– nowe narzędzia: timer, przelicznik, kod QR i więcej|– новые инструменты: таймер сна, конвертер, QR-код и другое|– nieuwe tools: slaaptimer, omrekenen, QR-code en meer
+– new settings, profiles and shortcuts|– neue Einstellungen, Profile und Tastenkürzel|– nuevos ajustes, perfiles y atajos|– nouveaux réglages, profils et raccourcis|– nuove impostazioni, profili e scorciatoie|– novas definições, perfis e atalhos|– yeni ayarlar, profiller ve kısayollar|– nowe ustawienia, profile i skróty|– новые настройки, профили и горячие клавиши|– nieuwe instellingen, profielen en sneltoetsen
 Display|Bildschirm|Pantalla|Écran|Schermo|Ecrã|Ekran|Ekran|Экран|Scherm
 Show or hide the island|Insel zeigen oder schließen|Mostrar u ocultar la isla|Afficher ou masquer l’île|Mostra o nascondi l’isola|Mostrar ou ocultar a ilha|Adayı göster/gizle|Pokaż lub ukryj wyspę|Показать или скрыть остров|Eiland tonen of verbergen
 Mute message banners|Nachrichten-Banner stumm|Silenciar avisos|Couper les bannières|Silenzia i banner|Silenciar avisos|Bildirim afişlerini sustur|Wycisz banery|Отключить баннеры|Meldingsbanners dempen
@@ -493,12 +493,131 @@ All versions, updates included|Alle Versionen, mit Updates|Todas las versiones, 
 Online right now|Gerade online|En línea ahora|En ligne maintenant|Online adesso|Online agora|Şu anda çevrimiçi|Teraz online|Сейчас в сети|Nu online
 Updates every 30 seconds|Aktualisiert alle 30 Sekunden|Se actualiza cada 30 segundos|Actualisé toutes les 30 secondes|Si aggiorna ogni 30 secondi|Atualiza a cada 30 segundos|30 saniyede bir güncellenir|Odświeża co 30 sekund|Обновляется каждые 30 секунд|Ververst elke 30 seconden
 Count this PC|Diesen PC mitzählen|Contar este PC|Compter ce PC|Conta questo PC|Contar este PC|Bu bilgisayarı say|Licz ten komputer|Учитывать этот ПК|Deze pc meetellen
-Sends a random number to a free public server, nothing else|Sendet eine Zufallsnummer an einen kostenlosen öffentlichen Server, sonst nichts|Envía un número aleatorio a un servidor público gratuito, nada más|Envoie un numéro aléatoire à un serveur public gratuit, rien d’autre|Invia un numero casuale a un server pubblico gratuito, nient’altro|Envia um número aleatório a um servidor público gratuito, mais nada|Ücretsiz bir genel sunucuya rastgele bir numara gönderir, başka bir şey değil|Wysyła losowy numer na darmowy publiczny serwer, nic więcej|Отправляет случайный номер на бесплатный публичный сервер и ничего больше|Stuurt een willekeurig nummer naar een gratis openbare server, verder niets`.trim().split('\n').map(r => r.split('|'));
+Sends a random number to a free public server, nothing else|Sendet eine Zufallsnummer an einen kostenlosen öffentlichen Server, sonst nichts|Envía un número aleatorio a un servidor público gratuito, nada más|Envoie un numéro aléatoire à un serveur public gratuit, rien d’autre|Invia un numero casuale a un server pubblico gratuito, nient’altro|Envia um número aleatório a um servidor público gratuito, mais nada|Ücretsiz bir genel sunucuya rastgele bir numara gönderir, başka bir şey değil|Wysyła losowy numer na darmowy publiczny serwer, nic więcej|Отправляет случайный номер на бесплатный публичный сервер и ничего больше|Stuurt een willekeurig nummer naar een gratis openbare server, verder niets
+New message|Neue Nachricht|Mensaje nuevo|Nouveau message|Nuovo messaggio|Nova mensagem|Yeni mesaj|Nowa wiadomość|Новое сообщение|Nieuw bericht
+Enter a place in the settings|Ort in den Einstellungen eintragen|Indica un lugar en los ajustes|Saisis un lieu dans les réglages|Inserisci un luogo nelle impostazioni|Indica um local nas definições|Ayarlardan bir yer gir|Wpisz miejscowość w ustawieniach|Укажите город в настройках|Vul een plaats in bij de instellingen
+Really quit the island?|Insel wirklich beenden?|¿Cerrar la isla?|Vraiment quitter l’île ?|Chiudere davvero l’isola?|Sair mesmo da ilha?|Ada gerçekten kapatılsın mı?|Na pewno zamknąć wyspę?|Точно закрыть остров?|Het eiland echt afsluiten?
+Saved ✓|Gespeichert ✓|Guardado ✓|Enregistré ✓|Salvato ✓|Guardado ✓|Kaydedildi ✓|Zapisano ✓|Сохранено ✓|Opgeslagen ✓
+Loaded ✓|Geladen ✓|Cargado ✓|Chargé ✓|Caricato ✓|Carregado ✓|Yüklendi ✓|Wczytano ✓|Загружено ✓|Geladen ✓
+Failed|Fehlgeschlagen|Error|Échec|Non riuscito|Falhou|Başarısız|Nie udało się|Не удалось|Mislukt
+Overview|Übersicht|Resumen|Aperçu|Panoramica|Visão geral|Genel bakış|Przegląd|Обзор|Overzicht
+Design|Design|Diseño|Design|Design|Design|Tasarım|Wygląd|Дизайн|Design
+Features|Funktionen|Funciones|Fonctions|Funzioni|Funções|Özellikler|Funkcje|Функции|Functies
+Big island|Große Insel|Isla grande|Grande île|Isola grande|Ilha grande|Büyük ada|Duża wyspa|Большой остров|Groot eiland
+Weather & privacy|Wetter & Datenschutz|Tiempo y privacidad|Météo et confidentialité|Meteo e privacy|Tempo e privacidade|Hava ve gizlilik|Pogoda i prywatność|Погода и приватность|Weer & privacy
+Shortcuts|Tastenkürzel|Atajos|Raccourcis|Scorciatoie|Atalhos|Kısayollar|Skróty|Горячие клавиши|Sneltoetsen
+Profiles, quick settings and every area|Profile, Schnelleinstellungen und alle Bereiche|Perfiles, ajustes rápidos y todas las secciones|Profils, réglages rapides et toutes les rubriques|Profili, impostazioni rapide e tutte le sezioni|Perfis, definições rápidas e todas as áreas|Profiller, hızlı ayarlar ve tüm bölümler|Profile, szybkie ustawienia i wszystkie działy|Профили, быстрые настройки и все разделы|Profielen, snelle instellingen en alle onderdelen
+Profiles|Profile|Perfiles|Profils|Profili|Perfis|Profiller|Profile|Профили|Profielen
+Standard|Standard|Estándar|Standard|Standard|Padrão|Standart|Standardowy|Стандарт|Standaard
+The normal settings again|Wieder die normalen Einstellungen|Vuelve a los ajustes normales|Revient aux réglages normaux|Torna alle impostazioni normali|Volta às definições normais|Normal ayarlara döner|Znów zwykłe ustawienia|Снова обычные настройки|Weer de normale instellingen
+Minimal|Minimal|Mínimo|Minimal|Minimale|Mínimo|Sade|Minimalny|Минимум|Minimaal
+Calm and plain, no effects|Ruhig und schlicht, ohne Effekte|Tranquilo y sencillo, sin efectos|Calme et sobre, sans effets|Calmo e semplice, senza effetti|Calmo e simples, sem efeitos|Sakin ve sade, efektsiz|Spokojnie i prosto, bez efektów|Спокойно и просто, без эффектов|Rustig en eenvoudig, zonder effecten
+Gaming|Gaming|Juegos|Jeux|Gioco|Jogos|Oyun|Gry|Игры|Gamen
+No banners and popups|Keine Banner und Einblendungen|Sin avisos ni ventanas emergentes|Ni bannières ni pop-ups|Niente banner né popup|Sem avisos nem pop-ups|Bildirim ve açılır pencere yok|Bez banerów i okienek|Без баннеров и всплывающих окон|Geen banners en pop-ups
+Quiet, with break reminder|Leise, mit Pausen-Erinnerung|Silencioso, con aviso de pausa|Au calme, avec rappel de pause|Silenzioso, con promemoria pausa|Silencioso, com lembrete de pausa|Sessiz, mola hatırlatıcılı|Cicho, z przypomnieniem o przerwie|Тихо, с напоминанием о перерыве|Stil, met pauzeherinnering
+Everything on|Alles an|Todo activado|Tout activé|Tutto attivo|Tudo ligado|Hepsi açık|Wszystko włączone|Всё включено|Alles aan
+All effects and popups|Alle Effekte und Einblendungen|Todos los efectos y avisos|Tous les effets et pop-ups|Tutti gli effetti e i popup|Todos os efeitos e pop-ups|Tüm efektler ve açılır pencereler|Wszystkie efekty i okienka|Все эффекты и всплывающие окна|Alle effecten en pop-ups
+One click changes several settings at once.|Ein Klick stellt mehrere Einstellungen auf einmal um.|Un clic cambia varios ajustes a la vez.|Un clic change plusieurs réglages à la fois.|Un clic cambia più impostazioni insieme.|Um clique muda várias definições de uma vez.|Tek tıkla birkaç ayar birden değişir.|Jedno kliknięcie zmienia kilka ustawień naraz.|Один щелчок меняет сразу несколько настроек.|Eén klik verandert meerdere instellingen tegelijk.
+Quick settings|Schnelleinstellungen|Ajustes rápidos|Réglages rapides|Impostazioni rapide|Definições rápidas|Hızlı ayarlar|Szybkie ustawienia|Быстрые настройки|Snelle instellingen
+All areas|Alle Bereiche|Todas las secciones|Toutes les rubriques|Tutte le sezioni|Todas as áreas|Tüm bölümler|Wszystkie działy|Все разделы|Alle onderdelen
+Font, corners, glow and decoration|Schrift, Ecken, Leuchten und Deko|Fuente, esquinas, brillo y adornos|Police, coins, halo et décorations|Carattere, angoli, bagliore e decorazioni|Letra, cantos, brilho e decoração|Yazı tipi, köşeler, ışıltı ve süsler|Czcionka, rogi, poświata i ozdoby|Шрифт, углы, свечение и украшения|Lettertype, hoeken, gloed en versiering
+Tabs, start page, quick toggles and timers|Reiter, Startseite, Schnellschalter und Timer|Pestañas, inicio, accesos rápidos y temporizadores|Onglets, accueil, raccourcis et minuteurs|Schede, home, comandi rapidi e timer|Separadores, início, atalhos e temporizadores|Sekmeler, ana sayfa, hızlı anahtarlar ve zamanlayıcılar|Karty, strona główna, przełączniki i minutniki|Вкладки, главная, переключатели и таймеры|Tabbladen, startpagina, snelknoppen en timers
+Location, units, clipboard and what leaves your PC|Ort, Einheiten, Zwischenablage und was deinen PC verlässt|Lugar, unidades, portapapeles y qué sale de tu PC|Lieu, unités, presse-papiers et ce qui quitte ton PC|Luogo, unità, appunti e cosa esce dal tuo PC|Local, unidades, área de transferência e o que sai do teu PC|Konum, birimler, pano ve bilgisayarından çıkanlar|Lokalizacja, jednostki, schowek i co opuszcza komputer|Город, единицы, буфер обмена и что покидает ваш ПК|Plaats, eenheden, klembord en wat je pc verlaat
+Keys that work everywhere in Windows|Tasten, die überall in Windows funktionieren|Teclas que funcionan en todo Windows|Des touches qui marchent partout dans Windows|Tasti che funzionano ovunque in Windows|Teclas que funcionam em todo o Windows|Windows’un her yerinde çalışan tuşlar|Klawisze działające w całym Windows|Клавиши, работающие везде в Windows|Toetsen die overal in Windows werken
+Language, startup, screen and position|Sprache, Start, Bildschirm und Position|Idioma, arranque, pantalla y posición|Langue, démarrage, écran et position|Lingua, avvio, schermo e posizione|Idioma, arranque, ecrã e posição|Dil, başlangıç, ekran ve konum|Język, start, ekran i położenie|Язык, запуск, экран и положение|Taal, opstarten, scherm en positie
+Version, backup, log, reset|Version, Sicherung, Protokoll, Zurücksetzen|Versión, copia, registro y restablecer|Version, sauvegarde, journal, réinitialisation|Versione, backup, registro, ripristino|Versão, cópia, registo e reposição|Sürüm, yedek, günlük, sıfırlama|Wersja, kopia, dziennik, reset|Версия, копия, журнал, сброс|Versie, back-up, logboek, herstellen
+Reset to default|Auf Standard zurücksetzen|Restablecer valor predeterminado|Valeur par défaut|Ripristina predefinito|Repor predefinição|Varsayılana döndür|Przywróć domyślne|Вернуть по умолчанию|Standaardwaarde herstellen
+Font|Schrift|Fuente|Police|Carattere|Letra|Yazı tipi|Czcionka|Шрифт|Lettertype
+Outline|Umriss|Contorno|Contour|Contorno|Contorno|Dış hat|Obrys|Контур|Omtrek
+Corners|Ecken|Esquinas|Coins|Angoli|Cantos|Köşeler|Rogi|Углы|Hoeken
+Round|Rund|Redondas|Arrondis|Tondi|Redondos|Yuvarlak|Okrągłe|Круглые|Rond
+Soft|Weich|Suaves|Doux|Morbidi|Suaves|Yumuşak|Łagodne|Мягкие|Zacht
+Square|Eckig|Rectas|Carrés|Squadrati|Retos|Köşeli|Kanciaste|Прямые|Hoekig
+Shadow|Schatten|Sombra|Ombre|Ombra|Sombra|Gölge|Cień|Тень|Schaduw
+Normal|Normal|Normal|Normal|Normale|Normal|Normal|Zwykły|Обычный|Normaal
+Strong|Stark|Fuerte|Forte|Forte|Forte|Güçlü|Mocny|Сильная|Sterk
+Thin border|Dünner Rahmen|Borde fino|Bordure fine|Bordo sottile|Contorno fino|İnce kenarlık|Cienka ramka|Тонкая рамка|Dunne rand
+Glow|Leuchten|Brillo|Halo|Bagliore|Brilho|Işıltı|Poświata|Свечение|Gloed
+Light in the accent color around the island|Licht in der Akzentfarbe rund um die Insel|Luz del color de acento alrededor de la isla|Lumière de la couleur d’accent autour de l’île|Luce del colore d’accento intorno all’isola|Luz na cor de destaque à volta da ilha|Adanın çevresinde vurgu renginde ışık|Światło w kolorze akcentu wokół wyspy|Свет акцентного цвета вокруг острова|Licht in de accentkleur rond het eiland
+Surface|Oberfläche|Superficie|Surface|Superficie|Superfície|Yüzey|Powierzchnia|Поверхность|Oppervlak
+Decoration|Deko|Adornos|Décorations|Decorazioni|Decoração|Süsleme|Ozdoby|Украшения|Versiering
+Countdown|Countdown|Cuenta atrás|Compte à rebours|Conto alla rovescia|Contagem decrescente|Geri sayım|Odliczanie|Отсчёт|Aftellen
+Animations|Animationen|Animaciones|Animations|Animazioni|Animações|Animasyonlar|Animacje|Анимации|Animaties
+In the island and in this window|In der Insel und in diesem Fenster|En la isla y en esta ventana|Dans l’île et dans cette fenêtre|Nell’isola e in questa finestra|Na ilha e nesta janela|Adada ve bu pencerede|Na wyspie i w tym oknie|В острове и в этом окне|In het eiland en in dit venster
+normal|normal|normal|normale|normale|normal|normal|zwykła|обычная|normaal
+Wait before opening|Warten vor dem Öffnen|Esperar antes de abrir|Délai avant ouverture|Attesa prima di aprire|Esperar antes de abrir|Açılmadan önce bekle|Opóźnienie otwarcia|Задержка перед открытием|Wachten voor het openen
+So it does not open by accident|Damit sie nicht aus Versehen aufgeht|Para que no se abra sin querer|Pour éviter une ouverture involontaire|Così non si apre per sbaglio|Para não abrir sem querer|Yanlışlıkla açılmasın diye|Żeby nie otwierała się przypadkiem|Чтобы не открывался случайно|Zodat hij niet per ongeluk opengaat
+instantly|sofort|al instante|immédiat|subito|imediato|hemen|od razu|сразу|direct
+Mouse on the capsule|Maus auf der Kapsel|Ratón sobre la cápsula|Souris sur la capsule|Mouse sulla capsula|Rato sobre a cápsula|Kapsülde fare|Mysz na kapsule|Мышь на капсуле|Muis op de capsule
+Mouse wheel|Mausrad|Rueda del ratón|Molette|Rotellina|Roda do rato|Fare tekerleği|Kółko myszy|Колёсико мыши|Scrollwiel
+Skip songs|Lied wechseln|Cambiar de canción|Changer de morceau|Cambia brano|Mudar de música|Şarkı değiştir|Zmiana utworu|Переключать треки|Nummer wisselen
+Volume step|Lautstärke-Schritt|Paso de volumen|Pas de volume|Passo del volume|Passo do volume|Ses adımı|Skok głośności|Шаг громкости|Volumestap
+Middle click|Mittlere Maustaste|Clic central|Clic milieu|Clic centrale|Clique do meio|Orta tık|Środkowy przycisk|Средняя кнопка|Middelste muisknop
+Right click|Rechtsklick|Clic derecho|Clic droit|Clic destro|Clique direito|Sağ tık|Prawy przycisk|Правая кнопка|Rechtermuisknop
+Play or pause|Wiedergabe oder Pause|Reproducir o pausar|Lecture ou pause|Riproduci o pausa|Reproduzir ou pausar|Oynat veya duraklat|Odtwarzaj lub wstrzymaj|Пуск или пауза|Afspelen of pauzeren
+Next song|Nächstes Lied|Siguiente canción|Morceau suivant|Brano successivo|Música seguinte|Sonraki şarkı|Następny utwór|Следующий трек|Volgend nummer
+Mute sound|Ton aus|Silenciar sonido|Couper le son|Disattiva audio|Silenciar som|Sesi kapat|Wycisz dźwięk|Выключить звук|Geluid dempen
+Microphone on or off|Mikrofon an oder aus|Activar o desactivar micrófono|Activer ou couper le micro|Microfono acceso o spento|Ligar ou desligar o microfone|Mikrofonu aç veya kapat|Włącz lub wyłącz mikrofon|Вкл. или выкл. микрофон|Microfoon aan of uit
+Screenshot|Screenshot|Captura de pantalla|Capture d’écran|Screenshot|Captura de ecrã|Ekran görüntüsü|Zrzut ekranu|Снимок экрана|Schermafbeelding
+Nothing|Nichts|Nada|Rien|Niente|Nada|Hiçbir şey|Nic|Ничего|Niets
+Tabs|Reiter|Pestañas|Onglets|Schede|Separadores|Sekmeler|Karty|Вкладки|Tabbladen
+Start and Apps are always there.|Start und Apps sind immer da.|Inicio y Apps están siempre.|Accueil et Applis restent toujours.|Home e App ci sono sempre.|Início e Apps estão sempre presentes.|Başlangıç ve Uygulamalar her zaman var.|Start i Aplikacje są zawsze.|«Старт» и «Приложения» есть всегда.|Start en Apps zijn er altijd.
+On opening|Beim Öffnen|Al abrir|À l’ouverture|All’apertura|Ao abrir|Açılışta|Po otwarciu|При открытии|Bij openen
+Apps|Apps|Apps|Applis|App|Apps|Uygulamalar|Aplikacje|Приложения|Apps
+Clock and date|Uhr und Datum|Reloj y fecha|Heure et date|Ora e data|Relógio e data|Saat ve tarih|Zegar i data|Часы и дата|Klok en datum
+Music player|Musikplayer|Reproductor de música|Lecteur de musique|Lettore musicale|Leitor de música|Müzik çalar|Odtwarzacz muzyki|Музыкальный плеер|Muziekspeler
+Volume slider|Lautstärkeregler|Control de volumen|Curseur de volume|Cursore del volume|Controlo de volume|Ses kaydırıcısı|Suwak głośności|Ползунок громкости|Volumeschuif
+CPU and memory|CPU und Arbeitsspeicher|CPU y memoria|Processeur et mémoire|CPU e memoria|CPU e memória|İşlemci ve bellek|Procesor i pamięć|ЦП и память|CPU en geheugen
+Editor|Editor|Editor|Éditeur|Editor|Editor|Düzenleyici|Edytor|Редактор|Editor
+Text size|Textgröße|Tamaño del texto|Taille du texte|Dimensione del testo|Tamanho do texto|Metin boyutu|Rozmiar tekstu|Размер текста|Tekstgrootte
+Small|Klein|Pequeño|Petit|Piccolo|Pequeno|Küçük|Mały|Мелкий|Klein
+Large|Groß|Grande|Grand|Grande|Grande|Büyük|Duży|Крупный|Groot
+Color of the sung words|Farbe der gesungenen Wörter|Color de las palabras cantadas|Couleur des mots chantés|Colore delle parole cantate|Cor das palavras cantadas|Söylenen kelimelerin rengi|Kolor śpiewanych słów|Цвет спетых слов|Kleur van gezongen woorden
+White|Weiß|Blanco|Blanc|Bianco|Branco|Beyaz|Biały|Белый|Wit
+From cover|Vom Cover|De la portada|De la pochette|Dalla copertina|Da capa|Kapaktan|Z okładki|С обложки|Van de hoes
+Banner|Banner|Aviso|Bannière|Banner|Aviso|Bildirim şeridi|Baner|Баннер|Banner
+Content of the banner|Inhalt im Banner|Contenido del aviso|Contenu de la bannière|Contenuto del banner|Conteúdo do aviso|Bildirimin içeriği|Treść banera|Содержимое баннера|Inhoud van de banner
+Hide texts if others can see your screen|Texte verbergen, wenn andere auf deinen Bildschirm sehen|Oculta textos si otros ven tu pantalla|Masque les textes si d’autres voient ton écran|Nascondi i testi se altri vedono lo schermo|Esconde textos se outros virem o teu ecrã|Ekranını başkaları görüyorsa metinleri gizle|Ukryj treść, gdy inni widzą ekran|Скройте тексты, если экран видят другие|Verberg teksten als anderen je scherm zien
+Everything|Alles|Todo|Tout|Tutto|Tudo|Hepsi|Wszystko|Всё|Alles
+Sender only|Nur Absender|Solo remitente|Expéditeur seul|Solo mittente|Só o remetente|Yalnız gönderen|Tylko nadawca|Только отправитель|Alleen afzender
+App only|Nur App|Solo la app|Application seule|Solo l’app|Só a app|Yalnız uygulama|Tylko aplikacja|Только приложение|Alleen app
+Stays for|Bleibt für|Se muestra|Reste affichée|Resta per|Fica durante|Kalma süresi|Widoczny przez|Показывается|Blijft staan
+Quiet hours|Ruhezeiten|Horas de silencio|Heures calmes|Ore silenziose|Horas de silêncio|Sessiz saatler|Godziny ciszy|Тихие часы|Stille uren
+Quiet hours on|Ruhezeiten an|Activar horas de silencio|Activer les heures calmes|Attiva ore silenziose|Ativar horas de silêncio|Sessiz saatler açık|Włącz godziny ciszy|Включить тихие часы|Stille uren aan
+No banners during this time|In dieser Zeit keine Banner|Sin avisos en ese tiempo|Pas de bannières pendant ce temps|Niente banner in quell’orario|Sem avisos nesse período|Bu sürede bildirim yok|Bez banerów w tym czasie|В это время без баннеров|Geen banners in deze tijd
+From|Von|Desde|De|Dalle|Das|Başlangıç|Od|С|Van
+Until|Bis|Hasta|À|Alle|Às|Bitiş|Do|До|Tot
+Find the place automatically|Ort automatisch finden|Buscar el lugar automáticamente|Trouver le lieu automatiquement|Trova il luogo automaticamente|Encontrar o local automaticamente|Konumu otomatik bul|Znajdź miejscowość automatycznie|Определять город автоматически|Plaats automatisch zoeken
+Your IP address is sent to geojs.io|Dafür geht deine IP-Adresse an geojs.io|Tu dirección IP se envía a geojs.io|Ton adresse IP est envoyée à geojs.io|Il tuo indirizzo IP viene inviato a geojs.io|O teu endereço IP é enviado para geojs.io|IP adresin geojs.io’ya gönderilir|Twój adres IP trafia do geojs.io|Ваш IP-адрес отправляется на geojs.io|Je IP-adres gaat naar geojs.io
+Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|Fahrenheit|Фаренгейт|Fahrenheit
+What leaves your PC|Was deinen PC verlässt|Qué sale de tu PC|Ce qui quitte ton PC|Cosa esce dal tuo PC|O que sai do teu PC|Bilgisayarından çıkanlar|Co opuszcza twój komputer|Что покидает ваш ПК|Wat je pc verlaat
+Weather comes from open-meteo.com. Updates come from GitHub.|Das Wetter kommt von open-meteo.com, Updates kommen von GitHub.|El tiempo viene de open-meteo.com y las actualizaciones de GitHub.|La météo vient d’open-meteo.com, les mises à jour de GitHub.|Il meteo viene da open-meteo.com, gli aggiornamenti da GitHub.|O tempo vem de open-meteo.com e as atualizações do GitHub.|Hava durumu open-meteo.com’dan, güncellemeler GitHub’dan gelir.|Pogoda pochodzi z open-meteo.com, aktualizacje z GitHuba.|Погода берётся с open-meteo.com, обновления — с GitHub.|Het weer komt van open-meteo.com, updates van GitHub.
+Another program already uses these keys|Ein anderes Programm nutzt diese Tasten schon|Otro programa ya usa estas teclas|Un autre programme utilise déjà ces touches|Un altro programma usa già questi tasti|Outro programa já usa estas teclas|Başka bir program bu tuşları kullanıyor|Inny program używa już tych klawiszy|Другая программа уже использует эти клавиши|Een ander programma gebruikt deze toetsen al
+Hide permanently|Dauerhaft verstecken|Ocultar permanentemente|Masquer en permanence|Nascondi sempre|Ocultar permanentemente|Kalıcı olarak gizle|Ukryj na stałe|Скрыть насовсем|Blijvend verbergen
+Media and sound|Musik und Ton|Multimedia y sonido|Média et son|Media e audio|Multimédia e som|Medya ve ses|Media i dźwięk|Медиа и звук|Media en geluid
+Click a field, then press the keys together with Ctrl or Alt. Esc cancels.|Feld anklicken, dann die Tasten zusammen mit Strg oder Alt drücken. Esc bricht ab.|Haz clic en un campo y pulsa las teclas junto con Ctrl o Alt. Esc cancela.|Clique sur un champ, puis appuie sur les touches avec Ctrl ou Alt. Échap annule.|Clicca un campo, poi premi i tasti insieme a Ctrl o Alt. Esc annulla.|Clica num campo e prime as teclas com Ctrl ou Alt. Esc cancela.|Bir alana tıkla, sonra tuşlara Ctrl veya Alt ile bas. Esc iptal eder.|Kliknij pole i naciśnij klawisze razem z Ctrl lub Alt. Esc anuluje.|Нажмите на поле, затем клавиши вместе с Ctrl или Alt. Esc — отмена.|Klik op een veld en druk de toetsen samen met Ctrl of Alt in. Esc annuleert.
+Invisible in recordings|In Aufnahmen unsichtbar|Invisible en grabaciones|Invisible dans les enregistrements|Invisibile nelle registrazioni|Invisível em gravações|Kayıtlarda görünmez|Niewidoczna w nagraniach|Не видно на записях|Onzichtbaar in opnames
+Screenshots, streams and screen sharing do not show the island|Screenshots, Streams und Bildschirmfreigabe zeigen die Insel nicht|La isla no sale en capturas, directos ni pantalla compartida|L’île n’apparaît pas sur les captures, streams et partages d’écran|L’isola non appare in screenshot, stream e condivisioni|A ilha não aparece em capturas, streams nem partilhas de ecrã|Ekran görüntüsü, yayın ve ekran paylaşımında ada görünmez|Zrzuty, transmisje i udostępnianie nie pokazują wyspy|Остров не виден на снимках, стримах и при показе экрана|Screenshots, streams en schermdeling tonen het eiland niet
+Update|Update|Actualización|Mise à jour|Aggiornamento|Atualização|Güncelleme|Aktualizacja|Обновление|Update
+Backup|Sicherung|Copia de seguridad|Sauvegarde|Backup|Cópia de segurança|Yedek|Kopia zapasowa|Резервная копия|Back-up
+Export settings|Einstellungen sichern|Exportar ajustes|Exporter les réglages|Esporta impostazioni|Exportar definições|Ayarları dışa aktar|Eksportuj ustawienia|Экспорт настроек|Instellingen exporteren
+Writes all settings into a file|Schreibt alle Einstellungen in eine Datei|Guarda todos los ajustes en un archivo|Enregistre tous les réglages dans un fichier|Salva tutte le impostazioni in un file|Grava todas as definições num ficheiro|Tüm ayarları bir dosyaya yazar|Zapisuje wszystkie ustawienia do pliku|Записывает все настройки в файл|Zet alle instellingen in een bestand
+Import settings|Einstellungen laden|Importar ajustes|Importer des réglages|Importa impostazioni|Importar definições|Ayarları içe aktar|Importuj ustawienia|Импорт настроек|Instellingen importeren
+Reads a saved file|Liest eine gesicherte Datei ein|Lee un archivo guardado|Lit un fichier enregistré|Legge un file salvato|Lê um ficheiro guardado|Kaydedilmiş bir dosyayı okur|Wczytuje zapisany plik|Читает сохранённый файл|Leest een opgeslagen bestand
+Load|Laden|Cargar|Charger|Carica|Carregar|Yükle|Wczytaj|Загрузить|Laden
+Notes, calendar and clipboard are not part of it.|Notizen, Kalender und Zwischenablage sind nicht dabei.|Las notas, el calendario y el portapapeles no se incluyen.|Les notes, le calendrier et le presse-papiers n’en font pas partie.|Note, calendario e appunti non sono inclusi.|Notas, calendário e área de transferência não estão incluídos.|Notlar, takvim ve pano buna dahil değil.|Notatki, kalendarz i schowek nie są uwzględnione.|Заметки, календарь и буфер обмена не входят.|Notities, agenda en klembord horen er niet bij.
+Restart the island|Insel neu starten|Reiniciar la isla|Redémarrer l’île|Riavvia l’isola|Reiniciar a ilha|Adayı yeniden başlat|Uruchom wyspę ponownie|Перезапустить остров|Eiland herstarten
+If something hangs|Wenn etwas hängt|Si algo se queda colgado|Si quelque chose bloque|Se qualcosa si blocca|Se algo encravar|Bir şey takılırsa|Gdy coś się zawiesi|Если что-то зависло|Als iets blijft hangen
+Restart|Neu starten|Reiniciar|Redémarrer|Riavvia|Reiniciar|Yeniden başlat|Uruchom ponownie|Перезапустить|Herstarten
+Quit the island|Insel beenden|Cerrar la isla|Quitter l’île|Chiudi l’isola|Sair da ilha|Adayı kapat|Zamknij wyspę|Закрыть остров|Eiland afsluiten
+Space|Leertaste|Espacio|Espace|Spazio|Espaço|Boşluk|Spacja|Пробел|Spatie
+Shift|Umschalt|Mayús|Maj|Maiusc|Shift|Shift|Shift|Shift|Shift
+`.trim().split('\n').map(r => r.split('|'));
 
   // Keys that are only part of a longer text ("Today: 5 min")
   const PARTS = ['You have been sitting for', 'minutes at the PC. Stand up for a moment!', 'Version', 'Display', 'Today:', 'Last 7 days:', 'Countdown to', 'days', 'Copied:', 'Color in',
     'Points', '· Best', 'Game over:', 'ms · again', '· Round', 'Reminder ·', '“ – search the web', 'of 12 selected', 'copied', 'Downloading', 'is ready', 'h', 'd', 'of', 'cores', 'Feels like', 'Humidity', 'Wind',
-    '– new tools: sleep timer, converter, QR code and more', 'Tap up to 12 ·', 'Style'];
+    '– new settings, profiles and shortcuts', 'Tap up to 12 ·', 'Style'];
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // 'auto' follows the system language
