@@ -1,18 +1,21 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // no console window
 
 mod data;
+mod look;
 
 use base64::Engine;
 use chrono::{Datelike, Local};
 use data::{quiet, Config, Helper, Weather};
-use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, RichText, Vec2};
+use eframe::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Vec2};
+use look::*;
 use serde_json::Value;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
-const SMALL: Vec2 = Vec2::new(210.0, 36.0);
-const OPEN: Vec2 = Vec2::new(480.0, 300.0);
-const TABS: [&str; 5] = ["Start", "Musik", "Wetter", "Notizen", "Einstellungen"];
+const OPEN: Vec2 = Vec2::new(712.0, 360.0);
+const BUBBLE: f32 = 126.0;
+const TABS: [(&str, &str); 5] = [("Start", HOME), ("Musik", NOTE), ("Wetter", CLOUD), ("Notizen", APPS), ("Nachrichten", BELL)];
+const SETTINGS: usize = 5;
 
 #[derive(Default)]
 struct Media {
@@ -67,6 +70,7 @@ struct Island {
     system_at: Instant,
     cpu: f32,
     ram: f32,
+    icons: Icons,
 }
 
 impl Island {
@@ -101,6 +105,7 @@ impl Island {
             system_at: Instant::now() - Duration::from_secs(5),
             cpu: 0.0,
             ram: 0.0,
+            icons: Icons::default(),
         }
     }
 
@@ -228,25 +233,6 @@ impl Island {
         Color32::from_rgb(r, g, b)
     }
 
-    /// Short text of the closed island: what matters most right now
-    fn pill(&self) -> (String, String) {
-        let left = self.time(self.cfg.seconds);
-        let right = if self.alarm {
-            "⏰ Fertig".into()
-        } else if let Some(end) = self.timer {
-            format!("⏱ {}", clock(end.saturating_duration_since(Instant::now()).as_secs() + 1))
-        } else if let Some((_, since)) = self.calls.first().filter(|_| self.cfg.calls) {
-            format!("🎤 {}", clock(((now_ms() - since) / 1000.0).max(0.0) as u64))
-        } else if self.media.as_ref().is_some_and(|m| m.playing) {
-            "♫".into()
-        } else if let Some(w) = &self.weather {
-            format!("{:.0}°", w.now)
-        } else {
-            String::new()
-        };
-        (left, right)
-    }
-
     fn media_buttons(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             for (text, key) in [("⏮", 177), ("⏯", 179), ("⏭", 176)] {
@@ -257,82 +243,240 @@ impl Island {
         });
     }
 
-    fn start_tab(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.vertical(|ui| {
-                ui.label(RichText::new(self.time(true)).size(38.0));
-                let days = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-                let now = Local::now();
-                ui.weak(format!("{}, {}", days[now.weekday().num_days_from_monday() as usize], now.format("%d.%m.%Y")));
-            });
-            ui.separator();
-            ui.vertical(|ui| {
-                ui.label(format!("CPU {:.0} %", self.cpu));
-                ui.add(egui::ProgressBar::new(self.cpu / 100.0).desired_width(140.0).fill(self.accent()));
-                ui.label(format!("RAM {:.0} %", self.ram));
-                ui.add(egui::ProgressBar::new(self.ram / 100.0).desired_width(140.0).fill(self.accent()));
-            });
-        });
-        ui.horizontal(|ui| {
-            ui.label("🔊");
-            ui.spacing_mut().slider_width = 300.0;
-            if ui.add(egui::Slider::new(&mut self.volume, 0.0..=100.0).fixed_decimals(0).suffix(" %")).changed() {
-                let v = self.volume.round();
+    /// Closed island: time, and on the right what matters most
+    fn pill(&mut self, p: &egui::Painter, r: Rect) {
+        let time = self.time(self.cfg.seconds);
+        let y = r.center().y;
+        let right = r.right() - 20.0;
+        let playing = self.media.as_ref().is_some_and(|m| m.playing);
+        if playing && self.timer.is_none() && !self.alarm {
+            if let Some(c) = &self.cover {
+                let pic = Rect::from_center_size(Pos2::new(r.left() + 24.0, y), Vec2::splat(24.0));
+                let uv = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
+                p.add(egui::epaint::RectShape::filled(pic, CornerRadius::same(6), WHITE).with_texture(c.id(), uv));
+            }
+            p.text(r.center(), Align2::CENTER_CENTER, time, bold(15.0), WHITE);
+            let t = p.ctx().input(|i| i.time) as f32;
+            for i in 0..5 {
+                let h = 5.0 + 12.0 * (t * (5.0 + i as f32) + i as f32 * 1.7).sin().abs();
+                let bar = Rect::from_center_size(Pos2::new(right - 20.0 + i as f32 * 5.0, y), Vec2::new(3.0, h));
+                p.rect_filled(bar, CornerRadius::same(2), GREEN);
+            }
+            p.ctx().request_repaint_after(Duration::from_millis(50));
+            return;
+        }
+        p.text(Pos2::new(r.left() + 20.0, y), Align2::LEFT_CENTER, time, bold(15.0), WHITE);
+        if self.alarm {
+            p.text(Pos2::new(right, y), Align2::RIGHT_CENTER, "Fertig", bold(15.0), ORANGE);
+        } else if let Some(end) = self.timer {
+            p.text(Pos2::new(right, y), Align2::RIGHT_CENTER, clock(end.saturating_duration_since(Instant::now()).as_secs() + 1), bold(15.0), ORANGE);
+        } else if let Some(w) = self.weather.clone() {
+            let temp = text(p, Pos2::new(right, y), Align2::RIGHT_CENTER, &format!("{:.0}°", w.now), bold(15.0), WHITE, 60.0);
+            self.icons.weather(p, w.code, Pos2::new(temp.left() - 14.0, y), 20.0);
+        }
+    }
+
+    /// The second island next to it while an app uses the microphone
+    fn bubble(&mut self, p: &egui::Painter, r: Rect, since: f64, name: &str) {
+        p.rect_filled(r, CornerRadius::same(18), Color32::BLACK);
+        let y = r.center().y;
+        let first: String = name.chars().take(1).collect::<String>().to_uppercase();
+        p.circle_filled(Pos2::new(r.left() + 20.0, y), 12.0, white(35));
+        p.text(Pos2::new(r.left() + 20.0, y), Align2::CENTER_CENTER, first, bold(13.0), WHITE);
+        p.text(r.center() - Vec2::new(2.0, 0.0), Align2::CENTER_CENTER, clock(((now_ms() - since) / 1000.0).max(0.0) as u64), bold(14.0), GREEN);
+        let mic = Pos2::new(r.right() - 20.0, y);
+        p.circle_filled(mic, 14.0, ORANGE.gamma_multiply(0.22));
+        self.icons.line(p, MIC, mic, 17.0, ORANGE);
+    }
+
+    fn header(&mut self, ui: &mut egui::Ui, o: Pos2) {
+        let p = ui.painter().clone();
+        let at = |x: f32, y: f32| o + Vec2::new(x, y);
+        p.text(at(30.0, 32.0), Align2::LEFT_CENTER, self.time(false), bold(15.0), WHITE);
+        p.rect_filled(Rect::from_min_max(at(216.0, 12.0), at(496.0, 52.0)), CornerRadius::same(20), white(14));
+        let mut x = 219.0;
+        for (i, (name, icon)) in TABS.iter().enumerate() {
+            let on = self.tab == i;
+            let width = match (on, i) {
+                (false, _) => 48.0,
+                (true, 0) => 80.0,
+                (true, _) => 48.0,
+            };
+            let r = Rect::from_min_size(at(x, 15.0), Vec2::new(width, 34.0));
+            let (clicked, hover) = button(ui, r, ("tab", i));
+            if clicked {
+                self.tab = i;
+            }
+            if on {
+                p.rect_filled(r, CornerRadius::same(17), white(45));
+            }
+            let color = if on || hover { WHITE } else { DIM };
+            if on && i == 0 {
+                self.icons.line(&p, icon, r.left_center() + Vec2::new(21.0, 0.0), 17.0, color);
+                p.text(r.left_center() + Vec2::new(36.0, 0.0), Align2::LEFT_CENTER, name, bold(14.0), color);
+            } else {
+                self.icons.line(&p, icon, r.center(), 17.0, color);
+            }
+            x += width;
+        }
+        let c = at(678.0, 32.0);
+        let (clicked, _) = button(ui, Rect::from_center_size(c, Vec2::splat(32.0)), "gear");
+        if clicked {
+            self.tab = SETTINGS;
+        }
+        p.circle_filled(c, 16.0, white(if self.tab == SETTINGS { 45 } else { 15 }));
+        self.icons.line(&p, GEAR, c, 17.0, WHITE);
+    }
+
+    fn open_target(&mut self, target: &str) {
+        let _ = match target {
+            "lock" => quiet("rundll32.exe").arg("user32.dll,LockWorkStation").spawn(),
+            "taskmgr.exe" | "explorer.exe" => quiet(target).spawn(),
+            _ => quiet("explorer.exe").arg(target).spawn(),
+        };
+    }
+
+    fn start_tab(&mut self, ui: &mut egui::Ui, o: Pos2) {
+        let p = ui.painter().clone();
+        let area = |x: f32, y: f32, x2: f32, y2: f32| Rect::from_min_max(o + Vec2::new(x, y), o + Vec2::new(x2, y2));
+
+        // date and time
+        let r = area(16.0, 63.0, 166.0, 214.0);
+        card(&p, r);
+        let now = Local::now();
+        let days = ["MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG", "SONNTAG"];
+        let months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+        p.text(r.min + Vec2::new(14.0, 16.0), Align2::LEFT_CENTER, days[now.weekday().num_days_from_monday() as usize], bold(13.0), RED);
+        p.text(r.min + Vec2::new(14.0, 34.0), Align2::LEFT_CENTER, format!("{}. {}", now.day(), months[now.month0() as usize]), bold(13.0), WHITE);
+        p.text(r.min + Vec2::new(14.0, 91.0), Align2::LEFT_CENTER, self.time(false), font(if self.cfg.hour12 { 32.0 } else { 44.0 }), WHITE);
+        if let Some(w) = self.weather.clone() {
+            self.icons.weather(&p, w.code, r.left_bottom() + Vec2::new(23.0, -18.0), 20.0);
+            text(&p, r.left_bottom() + Vec2::new(37.0, -18.0), Align2::LEFT_CENTER, &format!("{:.0}° · {}", w.now, w.city), bold(12.0), WHITE, 105.0);
+        }
+
+        // music
+        let r = area(176.0, 63.0, 428.0, 214.0);
+        card(&p, r);
+        let pic = Rect::from_min_size(r.min + Vec2::new(14.0, 9.0), Vec2::splat(58.0));
+        match &self.cover {
+            Some(c) => egui::Image::new(c).corner_radius(12).paint_at(ui, pic),
+            None => {
+                p.rect_filled(pic, CornerRadius::same(12), white(25));
+                self.icons.line(&p, NOTE, pic.center(), 28.0, DIM);
+            }
+        }
+        let (title, artist, pos, dur, playing) = self.media.as_ref().map_or(("Keine Wiedergabe".into(), String::new(), 0.0, 0.0, false), |m| (m.title.clone(), m.artist.clone(), m.position(), m.dur, m.playing));
+        let x = pic.right() + 11.0;
+        let ty = if artist.is_empty() { 32.0 } else { 24.0 };
+        text(&p, Pos2::new(x, r.top() + ty), Align2::LEFT_CENTER, &title, bold(14.0), WHITE, r.right() - x - 12.0);
+        text(&p, Pos2::new(x, r.top() + ty + 19.0), Align2::LEFT_CENTER, &artist, font(12.5), DIM, r.right() - x - 12.0);
+        let bar = area(190.0, 139.0, 414.0, 143.0);
+        p.rect_filled(bar, CornerRadius::same(2), white(50));
+        if dur > 0.0 {
+            let mut done = bar;
+            done.set_width(bar.width() * (pos / dur) as f32);
+            p.rect_filled(done, CornerRadius::same(2), WHITE);
+            let seek = ui.interact(bar.expand(7.0), ui.scope_id().with("seek"), Sense::click());
+            if let Some(at) = seek.interact_pointer_pos().filter(|_| seek.clicked()) {
+                let to = f64::from((at.x - bar.left()) / bar.width()).clamp(0.0, 1.0) * dur;
+                self.helper.send(&format!("seek {to:.1}"));
+            }
+        }
+        let play = if playing { "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" } else { "M7 4l13 8-13 8z" };
+        for (i, (path, key, x)) in [("M12 6v12l-9-6zM21 6v12l-9-6z", 177, 243.0), (play, 179, 304.0), ("M3 6l9 6-9 6zM12 6l9 6-9 6z", 176, 363.0)].iter().enumerate() {
+            let c = o + Vec2::new(*x, 175.0);
+            let (clicked, hover) = button(ui, Rect::from_center_size(c, Vec2::splat(40.0)), ("media", i));
+            if clicked {
+                self.helper.send(&format!("key {key}"));
+            }
+            self.icons.solid(&p, path, c, if hover { 28.0 } else { 25.0 }, WHITE);
+        }
+
+        // quick toggles
+        for (i, (icon, target)) in TILES.iter().enumerate() {
+            let c = o + Vec2::new(460.0 + 52.0 * (i % 4) as f32, 84.0 + 54.0 * (i / 4) as f32);
+            let (clicked, hover) = button(ui, Rect::from_center_size(c, Vec2::splat(44.0)), ("tile", i));
+            if clicked {
+                self.open_target(target);
+            }
+            p.circle_filled(c, if hover { 23.5 } else { 22.0 }, white(if hover { 35 } else { 20 }));
+            self.icons.line(&p, icon, c, 19.0, WHITE);
+        }
+
+        // volume: a tall slider
+        let r = area(648.0, 63.0, 694.0, 214.0);
+        let drag = ui.interact(r, ui.scope_id().with("volume"), Sense::click_and_drag());
+        if let Some(at) = drag.interact_pointer_pos() {
+            let v = ((r.bottom() - at.y) / r.height() * 100.0).clamp(0.0, 100.0).round();
+            if v != self.volume {
+                self.volume = v;
                 self.helper.send(&format!("vol {v}"));
             }
-        });
-        if !self.device.is_empty() {
-            ui.weak(&self.device);
         }
-        ui.horizontal_wrapped(|ui| {
-            let mic = if self.mic_muted { "Mikro an" } else { "Mikro aus" };
-            if ui.button(mic).clicked() {
-                self.helper.send("micmute");
-                self.mic_muted = !self.mic_muted;
+        p.rect_filled(r, CornerRadius::same(22), white(22));
+        let level = r.bottom() - r.height() * self.volume / 100.0;
+        p.with_clip_rect(Rect::from_min_max(Pos2::new(r.left(), level), r.max)).rect_filled(r, CornerRadius::same(22), WHITE);
+        let top = if level < r.top() + 20.0 { Color32::from_gray(60) } else { WHITE };
+        p.text(r.center_top() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, format!("{:.0}%", self.volume), bold(11.0), top);
+        let low = if self.volume > 20.0 { Color32::from_gray(90) } else { WHITE };
+        self.icons.line(&p, SPEAKER, r.center_bottom() - Vec2::new(0.0, 22.0), 18.0, low);
+
+        // up next: running stopwatch and the first lines of the notes
+        let r = area(16.0, 223.0, 278.0, 344.0);
+        card(&p, r);
+        p.text(r.min + Vec2::new(14.0, 18.0), Align2::LEFT_CENTER, "Als Nächstes", bold(13.0), BLUE);
+        let mut lines: Vec<String> = vec![];
+        if let Some(s) = self.stopwatch {
+            lines.push(format!("Stoppuhr {}", clock(s.elapsed().as_secs())));
+        }
+        lines.extend(self.cfg.notes.lines().filter(|l| !l.trim().is_empty()).take(3).map(String::from));
+        if lines.is_empty() {
+            lines.push("Notiz anlegen".into());
+        }
+        for (i, l) in lines.iter().take(3).enumerate() {
+            let y = r.top() + 44.0 + 25.0 * i as f32;
+            p.circle_filled(Pos2::new(r.left() + 19.0, y), 4.5, [ORANGE, GREEN, BLUE][i]);
+            text(&p, Pos2::new(r.left() + 32.0, y), Align2::LEFT_CENTER, l, font(13.5), WHITE, r.width() - 44.0);
+        }
+        if button(ui, r, "next").0 {
+            self.tab = 3;
+        }
+
+        // processor and memory
+        let r = area(288.0, 223.0, 448.0, 344.0);
+        card(&p, r);
+        for (x, value, name, color) in [(44.0, self.cpu, "CPU", BLUE), (116.0, self.ram, "RAM", GREEN)] {
+            let c = r.min + Vec2::new(x, 52.0);
+            ring(&p, c, 27.0, value, color);
+            p.text(c + Vec2::new(0.0, 46.0), Align2::CENTER_CENTER, name, bold(11.0), DIM);
+        }
+
+        // timers
+        let r = area(458.0, 223.0, 694.0, 344.0);
+        card(&p, r);
+        p.text(r.min + Vec2::new(12.0, 19.0), Align2::LEFT_CENTER, "Timer", bold(13.0), ORANGE);
+        for (i, minutes) in self.cfg.timers.clone().iter().take(4).enumerate() {
+            let c = r.min + Vec2::new(36.0 + 54.5 * i as f32, 55.0);
+            let (clicked, hover) = button(ui, Rect::from_center_size(c, Vec2::new(48.0, 38.0)), ("timer", i));
+            if clicked {
+                self.timer = Some(Instant::now() + Duration::from_secs(u64::from(*minutes) * 60));
+                self.alarm = false;
             }
-            if ui.button("Stumm").clicked() {
-                self.helper.send("key 173");
-            }
-            for (label, target) in [("WLAN", "ms-settings:network"), ("Bluetooth", "ms-settings:bluetooth"), ("Screenshot", "ms-screenclip:"), ("Rechner", "calculator:"), ("Einstellungen", "ms-settings:")] {
-                if ui.button(label).clicked() {
-                    let _ = quiet("explorer.exe").arg(target).spawn();
-                }
-            }
-            if ui.button("Sperren").clicked() {
-                let _ = quiet("rundll32.exe").arg("user32.dll,LockWorkStation").spawn();
-            }
-        });
-        ui.horizontal(|ui| {
-            for m in self.cfg.timers.clone() {
-                if ui.button(format!("{m} min")).clicked() {
-                    self.timer = Some(Instant::now() + Duration::from_secs(u64::from(m) * 60));
-                    self.alarm = false;
-                }
-            }
-            if ui.button(if self.stopwatch.is_some() { "Stoppuhr aus" } else { "Stoppuhr" }).clicked() {
+            p.rect_filled(Rect::from_center_size(c, Vec2::new(48.0, 38.0)), CornerRadius::same(19), ORANGE.gamma_multiply(if hover { 0.35 } else { 0.2 }));
+            let n = text(&p, c - Vec2::new(5.0, 0.0), Align2::CENTER_CENTER, &minutes.to_string(), bold(15.0), ORANGE, 40.0);
+            p.text(Pos2::new(n.right() + 1.0, c.y + 1.0), Align2::LEFT_CENTER, "min", font(9.5), ORANGE);
+        }
+        for (i, icon) in [STOPWATCH, STOP].iter().enumerate() {
+            let b = Rect::from_min_size(r.min + Vec2::new(12.0 + 109.0 * i as f32, 84.0), Vec2::new(103.0, 28.0));
+            let (clicked, hover) = button(ui, b, ("timer button", i));
+            if clicked && i == 0 {
                 self.stopwatch = if self.stopwatch.is_some() { None } else { Some(Instant::now()) };
-            }
-            if ui.button("■").clicked() {
+            } else if clicked {
                 self.timer = None;
                 self.alarm = false;
             }
-        });
-        if let Some(end) = self.timer {
-            ui.label(format!("Timer: {}", clock(end.saturating_duration_since(Instant::now()).as_secs() + 1)));
-        }
-        if let Some(s) = self.stopwatch {
-            ui.label(format!("Stoppuhr: {}", clock(s.elapsed().as_secs())));
-        }
-        let mut sensors = vec![];
-        sensors.extend(self.calls.iter().map(|c| format!("🎤 {}", c.0)));
-        if self.camera {
-            sensors.push("● Kamera an".into());
-        }
-        if self.location {
-            sensors.push("● Standort wird genutzt".into());
-        }
-        if !sensors.is_empty() {
-            ui.colored_label(Color32::from_rgb(52, 199, 89), sensors.join("   "));
+            p.rect_filled(b, CornerRadius::same(14), white(if hover { 45 } else { 28 }));
+            self.icons.line(&p, icon, b.center(), 16.0, WHITE);
         }
     }
 
@@ -439,55 +583,65 @@ impl eframe::App for Island {
         self.poll(&ctx);
 
         // grows and shrinks smoothly
-        let t = ctx.animate_bool_with_time(egui::Id::unique("open"), self.open, 0.22);
-        let size = SMALL + (OPEN - SMALL) * egui::emath::easing::cubic_out(t);
+        let t = ctx.animate_bool_with_time(egui::Id::unique("open"), self.open, 0.28);
+        let playing = self.media.as_ref().is_some_and(|m| m.playing);
+        let small = Vec2::new(if playing { 300.0 } else { 196.0 }, 36.0);
+        let size = small + (OPEN - small) * egui::emath::easing::cubic_out(t);
+        let call = self.calls.first().filter(|_| self.cfg.calls && t == 0.0).cloned();
+        let extra = if call.is_some() { BUBBLE + 10.0 } else { 0.0 };
         // the window is only as big as the island, so it never blocks clicks around it
-        let window = (size + Vec2::splat(4.0)).ceil();
+        let window = (size + Vec2::new(4.0 + extra, 4.0)).ceil();
         let hidden = self.fullscreen && self.cfg.hide_fullscreen && !self.open;
         if let Some(screen) = ctx.input(|i| i.viewport().monitor_size).filter(|_| (window, hidden) != self.window) {
             let y = if hidden { -1000.0 } else { 6.0 };
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(window));
-            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(Pos2::new((screen.x - window.x) / 2.0, y)));
+            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(Pos2::new((screen.x - size.x - 4.0) / 2.0, y)));
             self.window = (window, hidden);
         }
 
-        let top = Pos2::new(ui.max_rect().center().x, ui.max_rect().top() + 2.0);
-        let rect = Rect::from_min_size(top - Vec2::new(size.x / 2.0, 0.0), size);
-        let radius = (size.y / 2.0).min(32.0) as u8;
+        let max = ui.max_rect();
+        let left = (max.left() + (max.width() - extra - size.x) / 2.0).max(max.left());
+        let rect = Rect::from_min_size(Pos2::new(left, max.top() + 2.0), size);
+        let radius = (size.y / 2.0).min(34.0) as u8;
         let alpha = (f32::from(self.cfg.opacity) * 2.55) as u8;
         ui.painter().rect_filled(rect, CornerRadius::same(radius), Color32::from_black_alpha(alpha));
+        ui.painter().rect_stroke(rect, CornerRadius::same(radius), egui::Stroke::new(1.0, white(31)), egui::StrokeKind::Inside);
 
         // stays open while a text field or colour picker is in use
         let pointer = ctx.input(|i| i.pointer.hover_pos());
-        let busy = ctx.egui_wants_keyboard_input() || ctx.any_popup_open();
+        let busy = ctx.egui_wants_keyboard_input() || ctx.any_popup_open() || ctx.input(|i| i.pointer.any_down());
         self.open = pointer.is_some_and(|p| rect.contains(p)) || (self.open && busy);
 
-        if t < 0.5 {
-            let (left, right) = self.pill();
-            let font = FontId::proportional(15.0);
-            if right.is_empty() {
-                ui.painter().text(rect.center(), Align2::CENTER_CENTER, left, font, Color32::WHITE);
-            } else {
-                ui.painter().text(rect.left_center() + Vec2::new(18.0, 0.0), Align2::LEFT_CENTER, left, font.clone(), Color32::WHITE);
-                ui.painter().text(rect.right_center() - Vec2::new(18.0, 0.0), Align2::RIGHT_CENTER, right, font, self.accent());
+        if t < 0.35 {
+            let painter = ui.painter().clone();
+            self.pill(&painter, rect);
+            if let Some((name, since)) = call {
+                let r = Rect::from_min_size(Pos2::new(rect.right() + 10.0, rect.top()), Vec2::new(BUBBLE, 36.0));
+                self.bubble(&painter, r, since, &name);
             }
-        } else if t > 0.95 {
-            ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink2(Vec2::new(18.0, 12.0))), |ui| {
+        } else if t > 0.6 {
+            let o = rect.min;
+            let inner = Rect::from_min_max(o + Vec2::new(22.0, 66.0), o + OPEN - Vec2::new(22.0, 14.0));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                ui.set_opacity((t - 0.6) / 0.4);
+                ui.set_clip_rect(rect);
                 ui.visuals_mut().selection.bg_fill = self.accent();
-                ui.horizontal(|ui| {
-                    for (i, name) in TABS.iter().enumerate() {
-                        ui.selectable_value(&mut self.tab, i, *name);
-                    }
-                });
-                ui.separator();
-                egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| match self.tab {
-                    0 => self.start_tab(ui),
-                    1 => self.music_tab(ui),
-                    2 => self.weather_tab(ui),
-                    3 => {
-                        ui.add(egui::TextEdit::multiline(&mut self.cfg.notes).desired_width(f32::INFINITY).desired_rows(11).hint_text("Notiz …"));
-                    }
-                    _ => self.settings_tab(ui),
+                self.header(ui, o);
+                if self.tab == 0 {
+                    return self.start_tab(ui, o);
+                }
+                ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| match self.tab {
+                        1 => self.music_tab(ui),
+                        2 => self.weather_tab(ui),
+                        3 => {
+                            ui.add(egui::TextEdit::multiline(&mut self.cfg.notes).desired_width(f32::INFINITY).desired_rows(14).hint_text("Notiz …"));
+                        }
+                        4 => {
+                            ui.label("Nachrichten gibt es in der Rust-Testversion noch nicht.");
+                        }
+                        _ => self.settings_tab(ui),
+                    });
                 });
             });
         }
@@ -509,7 +663,7 @@ impl eframe::App for Island {
 
 fn main() -> eframe::Result {
     let viewport = egui::ViewportBuilder::default()
-        .with_inner_size(SMALL + Vec2::splat(4.0))
+        .with_inner_size(Vec2::new(200.0, 40.0))
         .with_decorations(false)
         .with_transparent(true)
         .with_resizable(false)
@@ -518,6 +672,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native("Dynamic Island (Rust)", options, Box::new(|cc| {
         cc.egui_ctx.set_visuals(egui::Visuals::dark());
+        look::fonts(&cc.egui_ctx);
         Ok(Box::new(Island::new(&cc.egui_ctx)))
     }))
 }
