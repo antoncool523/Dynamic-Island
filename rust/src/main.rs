@@ -2,6 +2,7 @@
 
 mod data;
 mod look;
+mod notify;
 
 use base64::Engine;
 use chrono::{Datelike, Local};
@@ -71,13 +72,20 @@ struct Island {
     cpu: f32,
     ram: f32,
     icons: Icons,
+    toasts: Receiver<notify::Toast>,
+    messages: Vec<notify::Toast>, // newest first
+    banner: Option<Instant>,      // until when the newest message is shown
 }
 
 impl Island {
     fn new(ctx: &egui::Context) -> Self {
         let cfg = Config::load();
         let wake = ctx.clone();
+        let wake_toast = ctx.clone();
         Self {
+            toasts: notify::watch(move || wake_toast.request_repaint()),
+            messages: vec![],
+            banner: None,
             saved: cfg.clone(),
             cfg,
             helper: Helper::start(move || wake.request_repaint()),
@@ -177,6 +185,13 @@ impl Island {
     }
 
     fn poll(&mut self, ctx: &egui::Context) {
+        while let Ok(t) = self.toasts.try_recv() {
+            if self.cfg.notify {
+                self.messages.insert(0, t);
+                self.messages.truncate(30);
+                self.banner = Some(Instant::now() + Duration::from_secs(6));
+            }
+        }
         while let Ok(v) = self.helper.lines.try_recv() {
             self.message(ctx, v);
         }
@@ -287,6 +302,50 @@ impl Island {
         let mic = Pos2::new(r.right() - 20.0, y);
         p.circle_filled(mic, 14.0, ORANGE.gamma_multiply(0.22));
         self.icons.line(p, MIC, mic, 17.0, ORANGE);
+    }
+
+    /// A new message: the island grows and shows who wrote what
+    fn show_banner(&mut self, ui: &mut egui::Ui, r: Rect) {
+        let Some(m) = self.messages.first() else { return };
+        let (app, title, body, command) = (m.app.clone(), m.title.clone(), m.body.clone(), m.open.clone());
+        let p = ui.painter().clone();
+        let c = Pos2::new(r.left() + 40.0, r.center().y);
+        p.circle_filled(c, 23.0, self.accent().gamma_multiply(0.35));
+        p.text(c, Align2::CENTER_CENTER, app.chars().take(1).collect::<String>(), bold(19.0), WHITE);
+        let x = r.left() + 78.0;
+        let max = r.right() - x - 22.0;
+        text(&p, Pos2::new(x, r.top() + 20.0), Align2::LEFT_CENTER, &app, font(11.5), DIM, max);
+        text(&p, Pos2::new(x, r.top() + 39.0), Align2::LEFT_CENTER, &title, bold(14.0), WHITE, max);
+        text(&p, Pos2::new(x, r.top() + 58.0), Align2::LEFT_CENTER, &body, font(13.0), DIM, max);
+        if button(ui, r, "banner").0 {
+            self.helper.send(&command);
+            self.banner = None;
+        }
+    }
+
+    fn messages_tab(&mut self, ui: &mut egui::Ui) {
+        if self.messages.is_empty() {
+            ui.label("Keine neuen Nachrichten");
+            return;
+        }
+        if ui.button("Alle löschen").clicked() {
+            self.messages.clear();
+        }
+        let mut open = None;
+        for m in &self.messages {
+            let row = egui::Frame::new().fill(white(13)).corner_radius(14).inner_margin(10).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.weak(&m.app);
+                ui.add(egui::Label::new(RichText::new(&m.title).strong()).truncate().selectable(false));
+                ui.add(egui::Label::new(&m.body).truncate().selectable(false));
+            });
+            if row.response.interact(Sense::click()).clicked() {
+                open = Some(m.open.clone());
+            }
+        }
+        if let Some(command) = open {
+            self.helper.send(&command);
+        }
     }
 
     fn header(&mut self, ui: &mut egui::Ui, o: Pos2) {
@@ -541,6 +600,7 @@ impl Island {
         ui.checkbox(&mut c.hour12, "12-Stunden-Uhr");
         ui.checkbox(&mut c.fahrenheit, "Fahrenheit");
         ui.checkbox(&mut c.lyrics, "Liedtext anzeigen (Titel geht an lrclib.net)");
+        ui.checkbox(&mut c.notify, "Nachrichten von Apps anzeigen");
         ui.checkbox(&mut c.calls, "Anruf anzeigen, wenn eine App das Mikrofon nutzt");
         ui.checkbox(&mut c.hide_fullscreen, "Bei Vollbild-Spielen verstecken");
         ui.checkbox(&mut c.auto_place, "Ort automatisch finden (IP geht an geojs.io)");
@@ -585,13 +645,14 @@ impl eframe::App for Island {
         // grows and shrinks smoothly
         let t = ctx.animate_bool_with_time(egui::Id::unique("open"), self.open, 0.28);
         let playing = self.media.as_ref().is_some_and(|m| m.playing);
-        let small = Vec2::new(if playing { 300.0 } else { 196.0 }, 36.0);
+        let banner = self.banner.is_some_and(|until| Instant::now() < until) && t == 0.0;
+        let small = if banner { Vec2::new(400.0, 78.0) } else { Vec2::new(if playing { 300.0 } else { 196.0 }, 36.0) };
         let size = small + (OPEN - small) * egui::emath::easing::cubic_out(t);
-        let call = self.calls.first().filter(|_| self.cfg.calls && t == 0.0).cloned();
+        let call = self.calls.first().filter(|_| self.cfg.calls && t == 0.0 && !banner).cloned();
         let extra = if call.is_some() { BUBBLE + 10.0 } else { 0.0 };
         // the window is only as big as the island, so it never blocks clicks around it
         let window = (size + Vec2::new(4.0 + extra, 4.0)).ceil();
-        let hidden = self.fullscreen && self.cfg.hide_fullscreen && !self.open;
+        let hidden = self.fullscreen && self.cfg.hide_fullscreen && !self.open && !banner;
         if let Some(screen) = ctx.input(|i| i.viewport().monitor_size).filter(|_| (window, hidden) != self.window) {
             let y = if hidden { -1000.0 } else { 6.0 };
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(window));
@@ -610,9 +671,12 @@ impl eframe::App for Island {
         // stays open while a text field or colour picker is in use
         let pointer = ctx.input(|i| i.pointer.hover_pos());
         let busy = ctx.egui_wants_keyboard_input() || ctx.any_popup_open() || ctx.input(|i| i.pointer.any_down());
-        self.open = pointer.is_some_and(|p| rect.contains(p)) || (self.open && busy);
+        // a banner is clicked, not opened by pointing at it
+        self.open = !banner && (pointer.is_some_and(|p| rect.contains(p)) || (self.open && busy));
 
-        if t < 0.35 {
+        if banner {
+            self.show_banner(ui, rect);
+        } else if t < 0.35 {
             let painter = ui.painter().clone();
             self.pill(&painter, rect);
             if let Some((name, since)) = call {
@@ -637,9 +701,7 @@ impl eframe::App for Island {
                         3 => {
                             ui.add(egui::TextEdit::multiline(&mut self.cfg.notes).desired_width(f32::INFINITY).desired_rows(14).hint_text("Notiz …"));
                         }
-                        4 => {
-                            ui.label("Nachrichten gibt es in der Rust-Testversion noch nicht.");
-                        }
+                        4 => self.messages_tab(ui),
                         _ => self.settings_tab(ui),
                     });
                 });
