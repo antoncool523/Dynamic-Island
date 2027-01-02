@@ -1,0 +1,16 @@
+name: Rust test build
+on:
+  push:
+    branches: [rust]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+        working-directory: rust
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dynamic-Island-Rust
+          path: rust/target/release/dynamic-island.exe
+          if-no-files-found: error

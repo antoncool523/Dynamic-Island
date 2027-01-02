@@ -1,0 +1,13 @@
+[package]
+name = "dynamic-island"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = "0.4.46"
+eframe = "0.38.1"
+
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
