@@ -26,5 +26,5 @@
     }
     const now = JSON.stringify(rects);
     if (now !== last) { last = now; post('rects', rects); }
-  }, 50);
+  }, 100);
 })();

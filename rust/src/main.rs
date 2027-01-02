@@ -147,6 +147,12 @@ fn build_view(window: Window, who: Who, page: &str, proxy: &Proxy, lang: &Arc<Mu
             wry::http::Response::builder().header("Content-Type", format!("{mime}; charset=utf-8")).body(body).expect("response")
         })
         .with_url(format!("di://localhost/{page}"));
+    // like app.disableHardwareAcceleration() in main.js: the GPU stays free for games, no lag with the transparent window
+    #[cfg(windows)]
+    let builder = {
+        use wry::WebViewBuilderExtWindows;
+        builder.with_additional_browser_args("--disable-gpu --disable-gpu-compositing --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection")
+    };
     #[cfg(not(target_os = "linux"))]
     let web = builder.build(&window)?;
     #[cfg(target_os = "linux")]
