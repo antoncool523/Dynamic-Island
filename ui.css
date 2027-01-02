@@ -454,7 +454,10 @@ body.lyc-cover :is(#lylist p.on, #ly, #pk-ly) span.on { color: var(--art); }
 body:not(:has(#home.on)) #editb { display: none; }
 body.editing #editb { background: var(--accent); color: #fff; }
 body.editing #home .wrow > * { position: relative; cursor: grab; outline: 1.5px dashed color-mix(in srgb, var(--accent) 80%, transparent); outline-offset: -2px; touch-action: none; }
-body.editing #home .wrow > :not(#tiles) > :not(.ebadge) { pointer-events: none; }
+body.editing #home .wrow > :not(#tiles) > :not(.ebadge, .esize) { pointer-events: none; }
+body.editing #home .esize { position: absolute; right: 1px; top: 50%; translate: 0 -50%; z-index: 3; width: 7px; height: 34px; border-radius: 4px; background: #fff; opacity: .85; cursor: ew-resize; }
+#home .wrow > #tiles.sized { width: auto; grid-template-columns: repeat(auto-fill, var(--tile)) !important; grid-auto-rows: var(--tile) !important; gap: 6px !important; justify-content: center; }
+#home .wrow > #tiles.sized button { width: var(--tile) !important; height: var(--tile) !important; }
 body.editing #home .wrow > .off { opacity: .35; }
 body.editing #home .ebadge { position: absolute; top: 2px; right: 2px; z-index: 3; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; font: 700 14px/1 sans-serif; font-style: normal; cursor: pointer; }
 body.editing #home #tiles { grid-template-columns: repeat(5, 30px); grid-auto-rows: 30px; gap: 6px; }

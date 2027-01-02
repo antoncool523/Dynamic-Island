@@ -344,6 +344,7 @@ Switched on, the app is shown as a call while it uses the microphone.|Eingeschal
 Microphone|Mikrofon|Micrófono|Micro|Microfono|Microfone|Mikrofon|Mikrofon|Микрофон|Microfoon
 Add|Hinzufügen|Añadir|Ajouter|Aggiungi|Adicionar|Ekle|Dodaj|Добавить|Toevoegen
 Edit start page|Startseite bearbeiten|Editar inicio|Modifier l’accueil|Modifica la home|Editar início|Ana sayfayı düzenle|Edytuj stronę główną|Изменить главную|Startpagina bewerken
+Drag to resize|Ziehen zum Ändern der Größe|Arrastra para cambiar el tamaño|Glisser pour redimensionner|Trascina per ridimensionare|Arraste para redimensionar|Boyutlandırmak için sürükle|Przeciągnij, aby zmienić rozmiar|Потяните, чтобы изменить размер|Sleep om het formaat te wijzigen
 Done|Fertig|Listo|Terminé|Fine|Concluído|Bitti|Gotowe|Готово|Klaar
 Show or hide|Ein- oder ausblenden|Mostrar u ocultar|Afficher ou masquer|Mostra o nascondi|Mostrar ou ocultar|Göster veya gizle|Pokaż lub ukryj|Показать или скрыть|Tonen of verbergen
 Muted apps|Stumme Apps|Apps silenciadas|Apps en sourdine|App silenziate|Apps silenciadas|Sessize alınanlar|Wyciszone aplikacje|Заглушённые приложения|Gedempte apps
