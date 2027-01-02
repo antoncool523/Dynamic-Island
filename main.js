@@ -28,7 +28,7 @@ const DEFAULTS = {
   color: '#7c8cff', scale: 100, top: 8, opacity: 95, lights: false,
   weather: true, bubble: true, wave: true, cover: true, seconds: false,
   hour12: false, fahrenheit: false, place: '',
-  tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'], homeOrder: [],
+  tiles: ['wifi', 'bluetooth', 'focus', 'dark', 'display', 'sound', 'snip', 'record', 'calc', 'files', 'tasks', 'lock'], homeOrder: [], homeSize: [],
   timers: [1, 5, 10, 25], beep: true, clipOn: true, clipMax: 12, autoinstall: true,
   hideBrowser: false, browserMode: 'avoid', browserFade: 40, hideFullscreen: true, hideAlways: false, hideApps: [], hideZone: 60,
   startTab: 'home', theme: 'black', design: 'ios26', designMig: false, look26Mig: false, lang: 'auto', wordlight: true, lyExact: true, webCover: true, lyOff: 0, hideMig: false, hatMig: false, notify: true, actMode: 'beside', offsetX: 0, offsetY: 0, lockPos: false, hideReveal: false, welcomed: false, magnet: true, call: true, hat: false, act: true,

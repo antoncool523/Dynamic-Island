@@ -498,6 +498,23 @@
   const rowEls = () => [...document.querySelectorAll('#home .wrow')];
   const fits = ids => ids.reduce((w, id) => w + MINW[id] + 10, -10) <= rowEls()[0].clientWidth;
   let editing = false;
+  // Own widths, saved as "id:px"; every card except the volume slider
+  const sizes = () => Object.fromEntries((cfg.homeSize || []).map(s => s.split(':')));
+  function sizeDraw() {
+    const own = sizes();
+    for (const [id] of CARDS) {
+      const el = card$(id), w = +own[id] || 0;
+      el.style.flex = w ? `0 1 ${w}px` : '';
+      el.style.minWidth = w && id === 'tiles' ? '90px' : '';
+      el.classList.toggle('sized', !!w);
+      if (w && id === 'tiles') {   // narrower card, smaller buttons: all of them have to fit
+        const wide = el.offsetWidth || w, high = el.parentElement.clientHeight || 152;
+        let s = 44;
+        while (s > 20 && Math.floor((wide + 6) / (s + 6)) * Math.floor((high + 6) / (s + 6)) < el.children.length) s--;
+        el.style.setProperty('--tile', s + 'px');
+      }
+    }
+  }
   function editDraw() {
     const rows = homeRows(), els = rowEls();
     rows.forEach((ids, r) => ids.forEach((id, n) => { const el = card$(id); if (els[r].children[n] !== el) els[r].insertBefore(el, els[r].children[n] || null); }));
@@ -509,9 +526,10 @@
     for (const [id, k] of CARDS) {
       const el = card$(id), off = cfg[k] === false;
       el.classList.toggle('off', editing && off);
-      el.querySelector(':scope > .ebadge')?.remove();
-      if (editing) el.insertAdjacentHTML('beforeend', `<i class="ebadge" title="Show or hide">${off ? '+' : '−'}</i>`);
+      el.querySelectorAll(':scope > .ebadge, :scope > .esize').forEach(b => b.remove());
+      if (editing) el.insertAdjacentHTML('beforeend', `<i class="ebadge" title="Show or hide">${off ? '+' : '−'}</i>` + (id === 'vol' ? '' : '<i class="esize" title="Drag to resize"></i>'));
     }
+    sizeDraw();
   }
   function setEdit(on) {
     editing = on;
@@ -953,6 +971,8 @@
   $('home').addEventListener('click', e => { if (editing) { e.preventDefault(); e.stopPropagation(); } }, true);
   $('home').addEventListener('pointerdown', e => {
     if (!editing || e.button !== 0) return;
+    const handle = e.target.closest('.esize');
+    if (handle) { const el = handle.parentElement, p = spot(el); grab = { el, size: cardId(el), x: e.clientX, w: p.w / p.k, k: p.k }; return; }
     const el = e.target.closest('#tiles button') || CARDS.map(c => card$(c[0])).find(c => c.contains(e.target));
     if (el) grab = { el, x: e.clientX, y: e.clientY, moved: false, badge: !!e.target.closest('.ebadge') };
   });
@@ -971,6 +991,13 @@
   const follow = e => { const p = spot(grab.el); grab.el.style.translate = `${(e.clientX - grab.ox - p.x) / p.k}px ${(e.clientY - grab.oy - p.y) / p.k}px`; };
   document.addEventListener('pointermove', e => {
     if (!grab) return;
+    if (grab.size) {
+      const row = grab.el.parentElement, id = grab.size;
+      const rest = [...row.children].filter(c => c !== grab.el && c.offsetWidth).reduce((w, c) => w + MINW[cardId(c)] + 10, 0);
+      const w = Math.round(Math.max(id === 'tiles' ? 90 : MINW[id], Math.min(row.clientWidth - rest, grab.w + (e.clientX - grab.x) / grab.k)));
+      cfg.homeSize = [...(cfg.homeSize || []).filter(s => !s.startsWith(id + ':')), `${id}:${w}`];
+      return sizeDraw();
+    }
     if (!grab.moved) {
       if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
       const p = spot(grab.el);
@@ -1012,7 +1039,8 @@
   });
   const drop = () => {
     if (!grab) return;
-    const { el, moved, badge } = grab, a = el.dataset.action; grab = null;
+    const { el, moved, badge, size } = grab, a = el.dataset.action; grab = null;
+    if (size) return bridge?.setCfg({ homeSize: cfg.homeSize || [] });
     if (moved) {
       const t = el.style.translate; el.style.translate = ''; el.classList.remove('grabbed');
       el.animate([{ translate: t }, { translate: '0px 0px' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -1023,6 +1051,13 @@
   };
   document.addEventListener('pointerup', drop);
   document.addEventListener('pointercancel', drop);
+  // double click on the handle: automatic width again
+  $('home').addEventListener('dblclick', e => {
+    const id = e.target.closest('.esize') && cardId(e.target.parentElement);
+    if (!id) return;
+    cfg.homeSize = (cfg.homeSize || []).filter(s => !s.startsWith(id + ':'));
+    sizeDraw(); bridge?.setCfg({ homeSize: cfg.homeSize });
+  });
   $('note').value = store.get('note', ''); $('note').oninput = e => store.set('note', e.target.value);
   bridge?.getCfg().then(c => { cfg = c; applyCfg(); if (!c.welcomed) { $('tip').hidden = false; setTimeout(() => { $('tip').hidden = true; bridge?.setCfg({ welcomed: true }); }, 14000); } });
   bridge?.on('cfg', c => { cfg = c; applyCfg(); });
